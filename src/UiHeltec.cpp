@@ -27,7 +27,7 @@
 #if defined(MM_HIRES)
 #include "UiIcons.h"
 #endif
-#if defined(MM_HIRES) || defined(MM_PANEL_ST7735)
+#if defined(MM_HIRES) || defined(MM_PANEL_ST7735) || defined(MM_PANEL_SSD1351)
 #include "Palette.h" // colour screens: the palette, emoji colours too
 #endif
 #if defined(MM_NRF52)
@@ -72,14 +72,14 @@ void notice(const String& value){action=value;actionAt=millis();dirty=true;}
 // SetFont resets transparency; the monochrome canvas treats any non-zero colour as lit.
 void useFont(const uint8_t* f){if(f!=activeFont){hardware.font.setFont(f);hardware.font.setFontMode(1);activeFont=f;}}
 // Emoji (Emoji.h), two columns (and the 1 px gap) wide: 12 px (8 px in the small fonts) from 1 px under the baseline. The colour
-// TFTs (Tracker, T096) draw the picture's colours, monochrome panels its lit group in `color`. An emoji
+// screens (Tracker, T096, XC3726) draw the picture's colours, monochrome panels its lit group in `color`. An emoji
 // without a picture here gets a frame. -1: not an emoji.
 int emojiGlyph(int x,int y,uint32_t cp,const uint8_t* f,uint16_t color,bool paint){
  if(emoji::modifier(cp))return 0;
  int e=emoji::find(cp);if(e<0)return -1;
  int s=f==small||f==u8g2_font_4x6_t_cyrillic?8:emoji::Size;uint8_t px[emoji::Size*emoji::Size];
  if(!paint||!emoji::decode(e,px))return s+1;
-#if defined(MM_PANEL_ST7735)
+#if defined(MM_PANEL_ST7735) || defined(MM_PANEL_SSD1351)
  (void)color;emoji::draw(px,x,y-s+1+s/12,s,[](int a,int b,uint8_t v){hardware.canvas->drawPixel(a,b,ColEmoji0+v-1);});
 #else
  emoji::mono(px);emoji::draw(px,x,y-s+1+s/12,s,[color](int a,int b,uint8_t){hardware.canvas->drawPixel(a,b,color);});

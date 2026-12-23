@@ -27,7 +27,7 @@ but their targets have not been added.
 | `tlora_v2_1_6` | LilyGO T-LoRa V2.1-1.6 | ESP32, 4 MB / — | SX1276 | OLED SSD1306, BOOT | like Heltec V4 |
 | `xiao_s3_wio` | Seeed XIAO ESP32S3 + Wio-SX1262 | ESP32-S3, 8 MB / 8 MB | SX1262 | no screen, BOOT | web, BLE, USB |
 | `station_g2` | B&Q Station G2 | ESP32-S3, 16 MB / 8 MB | SX1262 + amplifier | OLED SH1106, USER; GPS — external module | like Heltec V4 |
-| `esp32s3_xc4392` | ESP32-S3-DevKitC-1 or another ESP32-S3-WROOM-1-N16R8 board + Jaycar XC4392 shield | ESP32-S3, 16 MB / 8 MB | SX1276, 915 MHz | OLED SSD1306 if fitted, BOOT | like Heltec V4; [wiring](esp32s3-xc4392.md) |
+| `esp32s3_xc4392` | ESP32-S3-DevKitC-1 or another ESP32-S3-WROOM-1-N16R8 board + Jaycar XC4392 shield | ESP32-S3, 16 MB / 8 MB | SX1276, 915 MHz | OLED SSD1351 128×128 (Jaycar XC3726) if fitted, BOOT | like Heltec V4; [wiring](esp32s3-xc4392.md) |
 | `thinknode_m2` | Elecrow ThinkNode M2 | ESP32-S3, 4 MB / — | SX1262 | OLED SH1106, button, buzzer | like Heltec V4 |
 | `heltec_e213` | Heltec Vision Master E213 | ESP32-S3, 16 MB / 8 MB | SX1262 | e-ink 2.13" 250×122, BOOT | like Heltec V4 (128×64, scaled up) |
 | `heltec_t096` | Heltec Mesh Node T096 | nRF52840, 1 MB / — | SX1262 + KCT8103L | TFT ST7735 160×80, USER; GPS UC6580 | like Heltec V4 (128×64 centred) |
