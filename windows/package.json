@@ -1,7 +1,7 @@
 {
   "name": "meshmesh-windows",
   "productName": "MeshMesh",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "MeshMesh for Windows",
   "author": "MeshMesh",
   "private": true,

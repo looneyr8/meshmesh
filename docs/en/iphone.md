@@ -40,7 +40,7 @@ most 3 such apps. With a paid Apple Developer account a signature lasts up to a 
 | Android | iPhone |
 |---|---|
 | USB cable to the board | none: iOS gives apps no serial port. The bridge on a computer |
-| Firmware update over USB | from a computer |
+| Firmware update over USB | the app says when one is out; install it from a computer or an Android phone |
 | The app lists and joins `MM-…` networks | you join in Settings. The app can join by itself only when signed with a paid account and the Hotspot entitlement |
 | Notifications while the app is in the background | over Bluetooth while iOS keeps the app running; over Wi-Fi iOS stops the app after about half a minute. None after the app is swiped away |
 | BACK | a swipe from the left edge |

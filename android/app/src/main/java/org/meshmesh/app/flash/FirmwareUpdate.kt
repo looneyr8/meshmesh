@@ -13,6 +13,7 @@ import org.meshmesh.app.link.UsbLink
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 
 /** Where the board is: the phone's USB port or a computer's (tools/usb_tcp_bridge.py). */
 sealed class FlashPort {
@@ -66,7 +67,10 @@ class FirmwareUpdate(private val context: Context, private val port: FlashPort, 
                      private val access: suspend (UsbDevice) -> Boolean, private val onState: (JSONObject) -> Unit) {
     /** ESP32: [parts] with their offsets; nRF52: [dfu], the application and its init packet (site paths). */
     class Target(val env: String, val name: String, val chip: String, val flashSize: Int, val version: String,
-                 val parts: List<Pair<String, Int>>, val dfu: Pair<String, String>? = null)
+                 val parts: List<Part>, val root: String, val dfu: Pair<String, String>? = null)
+    /** [sha256] is empty where the site does not give it. */
+    class Part(val path: String, val offset: Int, val sha256: String)
+    private class NotFound(message: String) : IOException(message)
 
     private fun state(message: String, progress: Int? = null) =
         onState(JSONObject().put("state", "flashing").put("kind", port.kind).put("message", message).put("progress", progress ?: JSONObject.NULL))
@@ -78,10 +82,13 @@ class FirmwareUpdate(private val context: Context, private val port: FlashPort, 
         try {
             state(I18n.t("Загрузка прошивки с сайта…"))
             val target = target(env, lang)
-            target.dfu?.let { (bin, dat) -> nrf(get(ROOT + bin), get(ROOT + dat)); return@withContext target }
-            val parts = target.parts.mapIndexed { i, (path, offset) ->
-                state(I18n.t("Загрузка {0} ({1}/{2})…", path, i + 1, target.parts.size))
-                EspLoader.Part(offset, get(SITE + "${target.env}/$path"), path)
+            target.dfu?.let { (bin, dat) -> nrf(get(target.root + bin), get(target.root + dat)); return@withContext target }
+            val parts = target.parts.mapIndexed { i, p ->
+                state(I18n.t("Загрузка {0} ({1}/{2})…", p.path, i + 1, target.parts.size))
+                val data = get(target.root + "firmware/${target.env}/${p.path}")
+                if (p.sha256.isNotEmpty() && MessageDigest.getInstance("SHA-256").digest(data).joinToString("") { "%02x".format(it) } != p.sha256)
+                    throw IOException(I18n.t("Файлы прошивки с сайта не сходятся: обновление отменено"))
+                EspLoader.Part(p.offset, data, p.path)
             }
             check(parts)
             state(I18n.t("Перевод платы в загрузчик…"))
@@ -125,8 +132,8 @@ class FirmwareUpdate(private val context: Context, private val port: FlashPort, 
     }
 
     companion object {
-        const val ROOT = "https://ikrasnodymov.github.io/meshmesh/"
-        const val SITE = ROOT + "firmware/"
+        /** This fork's builds first (branch "firmware", .github/workflows/firmware.yml), then the original project's site. */
+        private val FEEDS = listOf("https://raw.githubusercontent.com/looneyr8/meshmesh/firmware/", "https://ikrasnodymov.github.io/meshmesh/")
 
         /** The site's build for this board: [env] is status "board"; Heltec V4 R8 reports heltec_v4 too. */
         fun envFor(status: JSONObject): String {
@@ -145,27 +152,35 @@ class FirmwareUpdate(private val context: Context, private val port: FlashPort, 
 
         /** [lang]: an nRF52 board gets the image with that screen language (lang_images; en and ru are in every one). */
         fun target(env: String, lang: String? = null): Target {
-            val boards = JSONObject(String(get(SITE + "boards.json")))
-            val list = boards.getJSONArray("boards")
-            val b = (0 until list.length()).map { list.getJSONObject(it) }.firstOrNull { it.optString("env") == env }
-                ?: throw IOException(I18n.t("На сайте нет прошивки для этой платы ({0})", env))
+            for (root in FEEDS) {
+                val boards = try { JSONObject(String(get(root + "firmware/boards.json"))) } catch (e: NotFound) { continue } // nothing published there yet
+                val list = boards.getJSONArray("boards")
+                val b = (0 until list.length()).map { list.getJSONObject(it) }.firstOrNull { it.optString("env") == env } ?: continue
+                return target(root, boards.optString("version"), b, lang)
+            }
+            throw IOException(I18n.t("На сайте нет прошивки для этой платы ({0})", env))
+        }
+
+        private fun target(root: String, version: String, b: JSONObject, lang: String?): Target {
+            val env = b.getString("env")
             b.optJSONObject("dfu")?.let { base ->
                 val d = lang?.let { b.optJSONObject("lang_images")?.optJSONObject(it) } ?: base
-                return Target(env, b.optString("name"), b.optString("chip"), 0, boards.optString("version"), emptyList(), d.getString("bin") to d.getString("dat"))
+                return Target(env, b.optString("name"), b.optString("chip"), 0, version, emptyList(), root, d.getString("bin") to d.getString("dat"))
             }
-            val manifest = JSONObject(String(get(SITE + "$env/manifest.json")))
+            val manifest = JSONObject(String(get(root + "firmware/$env/manifest.json")))
             val build = manifest.getJSONArray("builds").getJSONObject(0)
-            val parts = build.getJSONArray("parts").let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("path") to a.getJSONObject(it).getInt("offset") } }
-            if (parts.map { it.first } != listOf("bootloader.bin", "partitions.bin", "boot_app0.bin", "firmware.bin"))
+            val parts = build.getJSONArray("parts").let { a -> (0 until a.length()).map { a.getJSONObject(it) }.map { Part(it.getString("path"), it.getInt("offset"), it.optString("sha256")) } }
+            if (parts.map { it.path } != listOf("bootloader.bin", "partitions.bin", "boot_app0.bin", "firmware.bin"))
                 throw IOException(I18n.t("Неожиданный состав прошивки на сайте"))
             val size = Regex("(\\d+)MB").find(b.optString("flash"))?.groupValues?.get(1)?.toInt() ?: throw IOException(I18n.t("Неизвестный объём flash"))
-            return Target(env, b.optString("name"), build.getString("chipFamily"), size shl 20, boards.optString("version"), parts)
+            return Target(env, b.optString("name"), build.getString("chipFamily"), size shl 20, version, parts, root)
         }
 
         private fun get(url: String): ByteArray {
             val c = URL(url).openConnection() as HttpURLConnection
             c.connectTimeout = 10_000; c.readTimeout = 30_000; c.useCaches = false
             try {
+                if (c.responseCode == 404) throw NotFound(I18n.t("Сайт ответил {0} на {1}", 404, url.substringAfterLast('/')))
                 if (c.responseCode != 200) throw IOException(I18n.t("Сайт ответил {0} на {1}", c.responseCode, url.substringAfterLast('/')))
                 return c.inputStream.use { it.readBytes() }
             } catch (e: java.net.UnknownHostException) {

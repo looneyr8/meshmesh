@@ -38,8 +38,10 @@ menu. Alt+Left or the mouse's back button goes back.
 | Updates of the app from the site | none: install a newer version over the old one |
 | 15 languages | the same; a few texts still speak of Android or are in English in languages other than English |
 
-Firmware over USB comes from the original project's site, as on Android. The site has no build for
-`esp32s3_xc4392`: write that board with esptool ([its guide](esp32s3-xc4392.md)).
+The app looks for newer board firmware each time it connects and twice a day after that, over any link, and says so once.
+**Connectivity → Board firmware** shows both versions; **Update firmware** there writes it over a USB cable and keeps the
+settings. Firmware for `esp32s3_xc4392` comes from this repository's branch `firmware` ([how it is
+published](esp32s3-xc4392.md#updates)), for other boards from the original project's site.
 
 Settings, message history and maps are in `%APPDATA%\MeshMesh`. The board's Wi-Fi password is stored there as plain text.
 

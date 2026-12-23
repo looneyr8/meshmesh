@@ -71,7 +71,7 @@ WebView debugging is enabled (`chrome://inspect`).
   once to allow installs from MeshMesh and checks the signature itself. Updates are enabled only in a
   build signed with the project key.
 - `flash/` — firmware of an ESP32 board over USB from the website: «Connections → Board firmware» while
-  connected over USB (or through the bridge on a computer). `FirmwareUpdate` takes `firmware/boards.json`
+  connected over USB (or through the bridge on a computer). `FirmwareUpdate` takes (first from this fork's branch `firmware`, then from the original site) `firmware/boards.json`
   and the board's `manifest.json` — the same four files and offsets the browser installer writes
   (without a language mark) — and checks them (DIO bootloader, partition table, application).
   `EspLoader` speaks to the ROM loader as esptool 5.4 does without its stub: entry by DTR/RTS (the USB

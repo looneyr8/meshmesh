@@ -91,7 +91,7 @@ function connect(spec){N.connect(JSON.stringify(spec))}
 // and one notice per run of the app, on entering the device or when the check finishes later.
 const UPD_NOTE=L('Вышла новая версия приложения: «Связь» → «Обновить»');
 function updatePending(){return ['available','downloading','ready'].includes(H.upd.state)}
-function markConnect(list){if(!updatePending())return;const t=$(list).querySelector('[data-go="connect"]');if(t)t.insertAdjacentHTML('beforeend','<span class="hdot"></span>')}
+function markConnect(list){if(!updatePending()&&!fwNewer())return;const t=$(list).querySelector('[data-go="connect"]');if(t)t.insertAdjacentHTML('beforeend','<span class="hdot"></span>')}
 const pageRenderHome=window.renderHome,pageRenderSettings=window.renderSettings;
 window.renderHome=function(){pageRenderHome();markConnect('tiles');renderHomeLink()};
 window.renderSettings=function(){pageRenderSettings();markConnect('settingsList')};
@@ -101,16 +101,40 @@ function updateCard(always){const u=H.upd,st=u.state,mb=u.size?L` · ${(u.size/1
  const btn=st==='available'?`<button class="btn primary" data-hupd="install">${L`Обновить`}</button>`:st==='ready'?`<button class="btn primary" data-hupd="install">${L`Установить`}</button>`:st==='downloading'||st==='checking'?'':`<button class="btn soft" data-hupd="check">${L`Проверить обновления`}</button>`;
  return `<div class="card conn"><div class="top"><span class="icbox">${ic('down',st==='available'||st==='ready'?'acc':'info')}</span><div><b>${L`Приложение MeshMesh`}</b><small>${text}</small></div></div>${st==='downloading'?`<progress value="${(u.progress|0)/100}" style="width:100%"></progress>`:''}${btn?`<div class="extra"><div class="btns">${btn}</div></div>`:''}</div>`}
 // Firmware of the site over the USB link (MeshService.flashFirmware → flash/FirmwareUpdate): ESP32 boards
-// by their ROM loader, nRF52 (GAT562, T114) by its serial DFU bootloader.
-let fwSite=null;
-function loadFwSite(){if(fwSite)return;fwSite={};netFetch('https://ikrasnodymov.github.io/meshmesh/firmware/boards.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{fwSite=j}).catch(()=>{fwSite={error:true}}).finally(()=>{if(H.inApp&&route==='connect')renderConnect()})}
+// by their ROM loader, nRF52 (GAT562, T114) by its serial DFU bootloader. This fork's builds come first
+// (branch "firmware", .github/workflows/firmware.yml); a board it does not build gets the original project's.
+// Checked at every connection and twice a day while connected, over any link. On the board's own access point
+// there may be no internet: the last answer is kept.
+const FW_FEEDS=['https://raw.githubusercontent.com/looneyr8/meshmesh/firmware/','https://ikrasnodymov.github.io/meshmesh/'];
+const FW_EVERY=12*3600e3,FW_RETRY=10*60e3;
+let fw=null,fwBusy=false; // {env,at,version,board} | {env,at,none} ; error: the last check failed
 function newerVersion(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
-function firmwareCard(){const s=H.state;if(!H.inApp||!['usb','tcp'].includes(s.kind))return'';loadFwSite();
- const env=status.board==='heltec_v4'&&status.psram>3e6?'heltec_v4_r8':status.board,b=fwSite.boards?.find(x=>x.env===env),cur=String(status.firmware||'').replace(/^MeshMesh\s*/,''),esp=b&&(b.install!=='uf2'||!!b.dfu),newer=esp&&newerVersion(fwSite.version,cur);
- const text=fwSite.error?L('Сайт недоступен: для обновления нужен интернет'):!fwSite.boards?L('Проверка версии на сайте…'):!b?L('На сайте нет прошивки для этой платы'):!esp?L`На сайте ${fwSite.version}: эта плата обновляется с сайта или компьютера`:L`Установлена ${esc(cur)} · на сайте ${esc(fwSite.version)}`;
- return `<div class="card conn"><div class="top"><span class="icbox">${ic('bolt',newer?'acc':'info')}</span><div><b>${L`Прошивка платы`}</b><small>${text}</small></div></div>${esp?`<div class="extra"><div class="btns"><button class="btn ${newer?'primary':'soft'}" data-hflash="go">${newer?L('Обновить прошивку'):L('Переустановить')}</button></div><small class="muted">${L`По USB с сайта, ${esc(b.name)}; данные платы сохраняются`}</small></div>`:''}</div>`}
+function fwEnv(){return status.board==='heltec_v4'&&status.psram>3e6?'heltec_v4_r8':status.board}
+function fwInstalled(){return String(status.firmware||'').replace(/^MeshMesh\s*/,'')}
+function fwNewer(){return !!(H.inApp&&fw&&fw.version&&fw.env===fwEnv()&&fwInstalled()&&newerVersion(fw.version,fwInstalled()))}
+function fwSaved(env){try{const v=JSON.parse(localStorage.getItem('mm-fw-'+env));return v&&v.version&&v.board?v:null}catch{return null}}
+async function findFirmware(env){
+ for(const feed of FW_FEEDS){const r=await netFetch(feed+'firmware/boards.json',{cache:'no-store'});if(r.status===404)continue; // nothing published yet
+  if(!r.ok)throw Error(r.status);const j=await r.json(),board=j.boards.find(x=>x.env===env);if(board)return{version:j.version,board}}
+ return{none:true}}
+async function checkFirmware(now){
+ const env=H.inApp&&fwEnv();if(!env||fwBusy||!now&&fw&&fw.env===env&&Date.now()-fw.at<(fw.error?FW_RETRY:FW_EVERY))return;
+ fwBusy=true;const known=fw&&fw.env===env&&fw.version?fw:fwSaved(env);if(!fw||fw.env!==env)fw=known&&{...known,env,at:0};
+ try{const found=await findFirmware(env);fw={env,at:Date.now(),...found};if(found.version)try{localStorage.setItem('mm-fw-'+env,JSON.stringify(found))}catch{}}
+ catch{fw={...known,env,at:Date.now(),error:true}}
+ fwBusy=false;if(!H.inApp)return;
+ if(fwNewer()&&H.fwNoted!==fw.version){H.fwNoted=fw.version;notify(L`Вышла прошивка ${esc(fw.version)}: откройте «Связь»`,'accent')}
+ if(route==='connect')renderConnect();else if(route==='home')renderHome();else if(route==='settings')renderSettings()}
+setInterval(()=>checkFirmware(false),60000);
+function firmwareCard(){if(!H.inApp)return'';
+ const cable=CABLE&&['usb','tcp'].includes(H.state.kind),f=fw&&fw.env===fwEnv()?fw:null,b=f&&f.board,cur=fwInstalled(),usb=b&&(b.install!=='uf2'||!!b.dfu),newer=usb&&fwNewer();
+ const text=!f?L('Проверка версии на сайте…'):b?usb?L`Установлена ${esc(cur)} · на сайте ${esc(f.version)}`:L`На сайте ${esc(f.version)}: эта плата обновляется с сайта или компьютера`:f.error?L('Сайт недоступен: для обновления нужен интернет'):L('На сайте нет прошивки для этой платы');
+ const extra=usb&&cable?`<div class="btns"><button class="btn ${newer?'primary':'soft'}" data-hflash="go">${newer?L('Обновить прошивку'):L('Переустановить')}</button></div><small class="muted">${L`По USB с сайта, ${esc(b.name)}; данные платы сохраняются`}</small>`
+  :newer?`<small class="muted">${L`Для обновления подключите плату кабелем USB к компьютеру или телефону с Android`}</small>`:f?`<div class="btns"><button class="btn soft" data-hflash="check">${L`Проверить обновления`}</button></div>`:'';
+ return `<div class="card conn"><div class="top"><span class="icbox">${ic('bolt',newer?'acc':'info')}</span><div><b>${L`Прошивка платы`}</b><small>${text}</small></div></div>${extra?`<div class="extra">${extra}</div>`:''}</div>`}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-hflash]');if(!t)return;
  if(t.dataset.hflash==='retry'){N.flashFirmware(true);return}
+ if(t.dataset.hflash==='check'){t.disabled=true;checkFirmware(true).then(()=>{if(fw&&fw.error)notify(L('Сайт недоступен: для обновления нужен интернет'),'warn');else if(fw&&fw.none)notify(L('На сайте нет прошивки для этой платы'),'muted');else if(!fwNewer())notify(L`Установлена ${esc(fwInstalled())} · на сайте ${esc(fw.version)}`,'ok')});return}
  if(Date.now()-H.armed>6000){H.armed=Date.now();notify(L`Нажмите ещё раз: плата перезапустится в загрузчик, запись займёт 1–3 минуты${status.wifi_radio===false?L(' (Android может спросить доступ к USB загрузчика — разрешите)'):''}. Ключ, настройки, контакты и история сохранятся`,'warn');return}
  H.armed=0;N.flashFirmware(false)});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-hupd]');if(!t)return;
@@ -138,7 +162,7 @@ async function enterApp(){
  try{config=await request('/api/config')}catch(e){H.inApp=false;auth='';N.disconnect();notify(L`Устройство не ответило: ${e.message}`,'bad');return}
  $('login').hidden=true;$('app').hidden=false;await refresh();clearInterval(timer);timer=setInterval(refresh,H.state.kind==='ble'?4000:3000);route='';show();
  const note=updatePending()&&!H.updNoted;if(note)H.updNoted=true;
- notify(L`Подключено: ${H.state.label||''}${note?'. '+UPD_NOTE:''}`,note?'accent':'ok');openLink()}
+ notify(L`Подключено: ${H.state.label||''}${note?'. '+UPD_NOTE:''}`,note?'accent':'ok');openLink();checkFirmware(true)}
 function leaveApp(message,tone){
  H.inApp=false;auth='';clearInterval(timer);if(radarTimer){clearInterval(radarTimer);radarTimer=null;radarData=null}
  for(const [,p] of pending)p.reject(new TypeError(L('нет связи')));pending.clear();

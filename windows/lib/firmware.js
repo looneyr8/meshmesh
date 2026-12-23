@@ -1,12 +1,14 @@
 'use strict';
 // Firmware of the site over the USB link (android flash/FirmwareUpdate.kt): the files the browser installer writes.
+const crypto = require('crypto');
 const { t } = require('./i18n');
 const { sleep } = require('./util');
 const serial = require('./serial');
 const { TcpSerialIo } = require('./tcp');
 const { EspLoader } = require('./esploader');
 const nrfdfu = require('./nrfdfu');
-const ROOT = 'https://ikrasnodymov.github.io/meshmesh/', SITE = ROOT + 'firmware/';
+// This fork's builds first (branch "firmware", .github/workflows/firmware.yml), then the original project's site.
+const FEEDS = ['https://raw.githubusercontent.com/looneyr8/meshmesh/firmware/', 'https://ikrasnodymov.github.io/meshmesh/'];
 
 /** Where the board is: this computer's USB port or another one's (tools/usb_tcp_bridge.py). */
 class UsbFlashPort {
@@ -42,7 +44,7 @@ class TcpFlashPort {
 
 async function get(url) {
   let r; try { r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(60000) }); } catch { throw new Error(t('Нет интернета: прошивка скачивается с сайта')); }
-  if (!r.ok) throw new Error(t('Сайт ответил {0} на {1}', r.status, url.split('/').pop()));
+  if (!r.ok) throw Object.assign(new Error(t('Сайт ответил {0} на {1}', r.status, url.split('/').pop())), { status: r.status });
   return Buffer.from(await r.arrayBuffer());
 }
 const json = async url => JSON.parse((await get(url)).toString('utf8'));
@@ -55,13 +57,17 @@ async function langFor(status, config) {
   try { return (await config()).lang || null; } catch { return null; }
 }
 async function target(env, lang) {
-  const boards = await json(SITE + 'boards.json'), b = boards.boards.find(x => x.env === env);
+  let root, boards, b;
+  for (root of FEEDS) {
+    try { boards = await json(root + 'firmware/boards.json'); } catch (e) { if (e.status === 404) continue; throw e; } // nothing published there yet
+    if ((b = boards.boards.find(x => x.env === env))) break;
+  }
   if (!b) throw new Error(t('На сайте нет прошивки для этой платы ({0})', env));
-  if (b.dfu) return { version: boards.version, dfu: b.lang_images?.[lang] || b.dfu };
-  const build = (await json(`${SITE}${env}/manifest.json`)).builds[0];
+  if (b.dfu) return { root, version: boards.version, dfu: b.lang_images?.[lang] || b.dfu };
+  const build = (await json(`${root}firmware/${env}/manifest.json`)).builds[0];
   if (build.parts.map(p => p.path).join() !== 'bootloader.bin,partitions.bin,boot_app0.bin,firmware.bin') throw new Error(t('Неожиданный состав прошивки на сайте'));
   const mb = /(\d+)MB/.exec(b.flash || ''); if (!mb) throw new Error(t('Неизвестный объём flash'));
-  return { version: boards.version, chip: build.chipFamily, flashSize: mb[1] * 1048576, parts: build.parts };
+  return { root, version: boards.version, chip: build.chipFamily, flashSize: mb[1] * 1048576, parts: build.parts };
 }
 /** The files must be what the site's installer writes: DIO bootloader, partition table, application. */
 function check(parts) {
@@ -75,7 +81,7 @@ async function update(port, env, lang, state) {
   state(t('Загрузка прошивки с сайта…'));
   const goal = await target(env, lang);
   if (goal.dfu) {
-    const image = await get(ROOT + goal.dfu.bin), init = await get(ROOT + goal.dfu.dat);
+    const image = await get(goal.root + goal.dfu.bin), init = await get(goal.root + goal.dfu.dat);
     if (!nrfdfu.initMatches(image, init) || image.length < 100000 || image.length > 0xc0000) throw new Error(t('Файлы прошивки с сайта не сходятся: обновление отменено'));
     state(t('Перевод платы в загрузчик…'));
     const io = await port.nrfBootloader(); try { await nrfdfu.flash(io, image, init, state); } finally { await io.close(); }
@@ -84,7 +90,9 @@ async function update(port, env, lang, state) {
   const parts = [];
   for (const [i, p] of goal.parts.entries()) {
     state(t('Загрузка {0} ({1}/{2})…', p.path, i + 1, goal.parts.length));
-    parts.push({ name: p.path, offset: p.offset, data: await get(`${SITE}${env}/${p.path}`) });
+    const data = await get(`${goal.root}firmware/${env}/${p.path}`);
+    if (p.sha256 && crypto.createHash('sha256').update(data).digest('hex') !== p.sha256) throw new Error(t('Файлы прошивки с сайта не сходятся: обновление отменено'));
+    parts.push({ name: p.path, offset: p.offset, data });
   }
   check(parts);
   state(t('Перевод платы в загрузчик…'));
@@ -98,4 +106,4 @@ async function update(port, env, lang, state) {
   } finally { await io.close(); }
   return goal.version;
 }
-module.exports = { UsbFlashPort, TcpFlashPort, envFor, langFor, update, check };
+module.exports = { UsbFlashPort, TcpFlashPort, envFor, langFor, target, update, check };

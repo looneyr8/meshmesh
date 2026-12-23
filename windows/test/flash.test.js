@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict'), crypt
 const { EspLoader, Slip } = require('../lib/esploader');
 const nrf = require('../lib/nrfdfu');
 const { Inbox } = require('../lib/serial');
-const { check } = require('../lib/firmware');
+const { check, target, update } = require('../lib/firmware');
 
 test('SLIP: an escaped frame after boot text, one byte at a time; two frames in one read', () => {
   const packet = Buffer.from([1, 0x13, 0xc0, 0xdb, 0, 0xdb, 0xdc]), wire = Buffer.concat([Buffer.from('rst:0x15\r\n'), Slip.encode(packet)]);
@@ -51,4 +51,35 @@ test('ESP32-S3 loader: enters, writes, repeats a failed block, verifies', async 
 test('a file that is not firmware is refused', () => {
   assert.throws(() => check([{ name: 'bootloader.bin', data: Buffer.alloc(2000) }])); assert.throws(() => check([{ name: 'other.bin', data: Buffer.alloc(9) }]));
   assert.doesNotThrow(() => check([{ name: 'boot_app0.bin', data: Buffer.alloc(8192) }]));
+});
+
+/** The two feeds: this fork's (null: nothing published, 404) and the original project's, each {version, boards: {env: parts}}. */
+function feeds(t, own, original) {
+  const sha = d => crypto.createHash('sha256').update(d).digest('hex'), offsets = { 'bootloader.bin': 0, 'partitions.bin': 0x8000, 'boot_app0.bin': 0xe000, 'firmware.bin': 0x10000 };
+  t.mock.method(globalThis, 'fetch', async url => {
+    const feed = url.startsWith('https://raw.githubusercontent.com/looneyr8/meshmesh/firmware/firmware/') ? own : url.startsWith('https://ikrasnodymov.github.io/meshmesh/firmware/') ? original : null;
+    const [file, env] = url.split('/').reverse(), parts = feed?.boards[env];
+    if (feed && file === 'boards.json') return Response.json({ version: feed.version, boards: Object.keys(feed.boards).map(env => ({ env, name: env, flash: '16MB' })) });
+    if (parts && file === 'manifest.json') return Response.json({ builds: [{ chipFamily: 'ESP32-S3', parts: Object.keys(offsets).map(path => ({ path, offset: offsets[path], sha256: (feed.sums || {})[path] || sha(parts[path]) })) }] });
+    return parts?.[file] ? new Response(parts[file]) : new Response('404', { status: 404 });
+  });
+}
+const image = (size, head) => { const d = crypto.randomBytes(size); Buffer.from(head).copy(d); return d; };
+const parts = () => ({ 'bootloader.bin': image(14032, [0xe9, 3, 2]), 'partitions.bin': image(3072, [0xaa, 0x50]), 'boot_app0.bin': image(8192, []), 'firmware.bin': image(150001, [0xe9]) });
+test('an update comes from this fork, and from the original project for a board the fork does not build', async t => {
+  feeds(t, { version: '0.34.1', boards: { esp32s3_xc4392: parts() } }, { version: '0.35.0', boards: { m9: parts() } });
+  assert.equal((await target('esp32s3_xc4392')).version, '0.34.1'); assert.equal((await target('m9')).version, '0.35.0'); await assert.rejects(target('other'));
+});
+test('before the fork publishes anything the original project is asked', async t => {
+  feeds(t, null, { version: '0.35.0', boards: { m9: parts() } });
+  assert.equal((await target('m9')).version, '0.35.0'); await assert.rejects(target('esp32s3_xc4392'));
+});
+test('an update is written to the board, settings untouched; a file that differs from the manifest is not', async t => {
+  const files = parts(), io = new FakeRom(), port = { open: async () => io }; io.flash = Buffer.alloc(0x40000, 0x55);
+  feeds(t, { version: '0.34.1', boards: { esp32s3_xc4392: files } }, null);
+  assert.equal(await update(port, 'esp32s3_xc4392', null, () => {}), '0.34.1');
+  for (const [name, at] of [['bootloader.bin', 0], ['partitions.bin', 0x8000], ['boot_app0.bin', 0xe000], ['firmware.bin', 0x10000]]) assert.ok(io.flash.subarray(at, at + files[name].length).equals(files[name]), name);
+  assert.ok(io.flash.subarray(0x9000, 0xe000).every(b => b === 0x55)); // NVS: the key and the settings
+  const other = new FakeRom(); feeds(t, { version: '0.34.1', boards: { esp32s3_xc4392: files }, sums: { 'firmware.bin': '0'.repeat(64) } }, null);
+  await assert.rejects(update({ open: async () => other }, 'esp32s3_xc4392', null, () => {})); assert.equal(other.seen.length, 0);
 });
