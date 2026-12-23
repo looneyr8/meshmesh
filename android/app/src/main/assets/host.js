@@ -6,6 +6,7 @@ const N=window.MeshNative;if(!N)return;
 if(N.language)N.language(LANG); // the app's own texts and notifications in the page's language
 const H={tab:null,devices:{wifi:[],ble:[],usb:[]},scanning:{},done:{},state:{state:'idle'},prefs:{},sel:'',inApp:false,armed:0,upd:{state:'idle'},manual:false,updNoted:false};
 const KIND={wifi:['wifi','Wi-Fi'],ble:['ble','Bluetooth'],usb:['bolt','USB'],tcp:['bolt',L('USB через компьютер')]};
+const CABLE=!N.noUsb;if(!CABLE)KIND.usb=['bolt',L('Мост')]; // an iPhone has no serial port: only the bridge on a computer
 
 // fetch('/api/…') → the app; everything else (OpenStreetMap for map preparation) → the network.
 const pending=new Map();let seq=0;const netFetch=window.fetch.bind(window);
@@ -59,11 +60,11 @@ function row(attrs,icon,cls,name,detail,side,sel){return `<button class="hrow${s
 function scanButton(kind,text){const busy=H.scanning[kind];return `<button class="btn save" data-hscan="${kind}"${busy?' disabled':''}>${busy?L('Поиск…'):text}</button>`}
 function renderPanel(){
  const tab=H.tab,s=H.state,flashing=s.state==='flashing',busy=s.state==='connecting'||flashing;
- let h=`<div class="tabs">${['wifi','ble','usb'].map(k=>`<button data-htab="${k}" class="${k===tab?'on':''}">${ic(KIND[k][0])}${KIND[k][1]}</button>`).join('')}</div><div class="card hbody">`;
+ let h=`<div class="tabs">${(CABLE?['wifi','ble','usb']:['ble','wifi','usb']).map(k=>`<button data-htab="${k}" class="${k===tab?'on':''}">${ic(KIND[k][0])}${KIND[k][1]}</button>`).join('')}</div><div class="card hbody">`;
  if(tab==='wifi'){const list=H.devices.wifi,pass=H.prefs.passwords||{};
   h+=`<div class="hlink">${ic('wifi','info')}<span>${L`Включите точку доступа на устройстве: M9 — «Связь», Heltec — страница Wi-Fi.`}</span></div>`;
   h+=list.length?list.map(d=>row(`data-hwifi="${esc(d.id)}"`,'wifi','info',d.name,pass[d.id]?L('пароль сохранён'):L('нужен пароль'),rssiBars(d.rssi),d.id===H.sel)).join(''):`<div class="hempty">${H.done.wifi?L('Точки MM-… не найдены. Можно подключиться и без списка — Android покажет найденные сети.'):L('Найдите точку MM-… или подключитесь через запрос Android.')}</div>`;
-  h+=scanButton('wifi',L('Искать точки MM-…'));
+  if(CABLE)h+=scanButton('wifi',L('Искать точки MM-…')); // iOS does not list networks
   h+=`<label class="field">${L`Пароль Wi-Fi${H.sel?L` для ${esc(H.sel)}`:''}`}<input id="hPass" type="password" autocomplete="off" value="${esc(pass[H.sel]||'')}"></label><p class="small muted">${L`Пароль показан на устройстве. Если раньше подключались по USB или Bluetooth, приложение уже знает пароль текущей загрузки.`}</p>`;
   h+=`<button class="btn primary save" data-hgo="wifi"${busy?' disabled':''}>${L`Подключиться`}</button>`;
   h+=`<details class="more" style="background:var(--bg)"><summary>${L`Другой адрес`}</summary><label class="field">${L`Адрес устройства`}<input id="hAddr" value="${esc(H.prefs.address||'192.168.4.1')}" autocomplete="off"></label><p class="small muted">${L`192.168.4.1 — точка доступа MeshMesh. Другой адрес — устройство в сети, к которой телефон уже подключён.`}</p></details>`}
@@ -72,11 +73,11 @@ function renderPanel(){
   h+=list.length?list.map(d=>row(`data-hble="${esc(d.id)}"`,'ble','info',d.name,d.bonded?L('сопряжено'):L('новое устройство'),rssiBars(d.rssi))).join(''):`<div class="hempty">${H.scanning.ble?L('Ищу устройства MeshMesh…'):H.done.ble?L('Устройства MeshMesh не найдены: включён ли BLE на плате?'):L('Нажмите «Искать», чтобы найти устройства рядом.')}</div>`;
   h+=scanButton('ble',L('Искать устройства'))}
  else{const list=H.devices.usb;
-  h+=`<div class="hlink">${ic('bolt','acc')}<span>${L`Подключите плату кабелем USB-C через OTG-переходник.`}</span></div>`;
+  if(CABLE){h+=`<div class="hlink">${ic('bolt','acc')}<span>${L`Подключите плату кабелем USB-C через OTG-переходник.`}</span></div>`;
   h+=list.length?list.map(d=>row(`data-husb="${esc(d.id)}"`,'bolt','acc',d.name,L('Нажмите, чтобы подключиться'),ic('next','faint'))).join(''):`<div class="hempty">${L`Плата по USB не найдена.`}</div>`;
-  h+=`<button class="btn save" data-hscan="usb">${L`Обновить список`}</button>`;
+  h+=`<button class="btn save" data-hscan="usb">${L`Обновить список`}</button>`}
   const [host,port]=(H.prefs.bridge||'10.0.2.2:8771').split(':');
-  h+=`<details class="more" style="background:var(--bg)"><summary>${L`USB через компьютер`}</summary><p class="small muted">${L`Плата подключена к компьютеру, на нём запущен`} <span class="mono">tools/usb_tcp_bridge.py</span>${L`; 10.0.2.2 — компьютер для эмулятора Android.`}</p><div class="two"><label class="field">${L`Адрес`}<input id="hHost" value="${esc(host)}"></label><label class="field">${L`Порт`}<input id="hPort" type="number" value="${esc(port||8771)}"></label></div><button class="btn save" data-hgo="tcp"${busy?' disabled':''}>${L`Подключиться к мосту`}</button></details>`}
+  h+=`<details class="more" style="background:var(--bg)"${CABLE?'':' open'}><summary>${L`USB через компьютер`}</summary><p class="small muted">${L`Плата подключена к компьютеру, на нём запущен`} <span class="mono">tools/usb_tcp_bridge.py</span>${L`; 10.0.2.2 — компьютер для эмулятора Android.`}</p><div class="two"><label class="field">${L`Адрес`}<input id="hHost" value="${esc(host)}"></label><label class="field">${L`Порт`}<input id="hPort" type="number" value="${esc(port||8771)}"></label></div><button class="btn save" data-hgo="tcp"${busy?' disabled':''}>${L`Подключиться к мосту`}</button></details>`}
  h+='</div>';
  if(flashing)h=`<div class="card conn"><div class="top"><span class="icbox"><span class="spin"></span></span><div><b>${L`Обновление прошивки`}</b><small>${esc(s.message||'')}</small></div></div>${s.progress!=null?`<progress value="${s.progress/100}" style="width:100%;margin-top:10px"></progress>`:''}<p class="small muted" style="margin:8px 0 0">${L`Не отключайте кабель и не закрывайте приложение. Ключ, настройки, контакты и история сохранятся.`}</p></div>`+h;
  else if(busy)h+=`<div class="card hstate"><span class="spin"></span><div style="flex:1">${esc(s.message||L('Подключение…'))}</div><button class="btn" data-hstop>${L`Отмена`}</button></div>`;
@@ -199,7 +200,7 @@ $('standalone').textContent=L('Открыть карты');
 
 H.upd=JSON.parse(N.updateInfo());
 H.prefs=JSON.parse(N.prefs());const last=H.prefs.last;
-H.tab=last&&KIND[last.kind]&&last.kind!=='tcp'?last.kind:'usb';
+H.tab=last&&KIND[last.kind]&&last.kind!=='tcp'?last.kind:CABLE?'usb':'ble';
 loginHud();renderPanel();N.scan('usb');if(H.tab!=='usb'&&H.tab==='ble'&&last)H.done.ble=false;
 const s=JSON.parse(N.state());if(s.state!=='idle')MeshHost.state(s);
 for(const v of document.querySelectorAll('.version'))v.textContent=N.version();

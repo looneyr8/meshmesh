@@ -1,0 +1,4 @@
+/* iPhone: no zoom into a field smaller than 16 px, no grey flash or callout on buttons. */
+input,textarea,select{font-size:max(16px,1em)!important}
+button,a{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html{-webkit-text-size-adjust:100%}

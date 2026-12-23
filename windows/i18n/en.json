@@ -1,4 +1,5 @@
 {
+ "Подключение к {0}…": "Connecting to {0}…",
  "По времени телефона или компьютера": "By computer time",
  "Настройки хранятся в приложении; когда оно в фоне, уведомления присылает Android.": "Settings are stored in the app; when it is in the background, Windows shows the notifications.",
  "Нет позиции: нужен GPS-фикс или позиция телефона из приложения": "No position: needs a GPS fix or this computer's position from the app",
