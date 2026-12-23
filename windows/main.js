@@ -1,7 +1,7 @@
 'use strict';
 // MeshMesh for Windows: the device's own page (web/index.html) with the Android app's connection screen (host.js),
 // and the link to the board in this process (android MainActivity.kt; lib/service.js is MeshService).
-const { app, BrowserWindow, Menu, Notification, Tray, clipboard, dialog, ipcMain, nativeImage, net, powerSaveBlocker, protocol, session, shell } = require('electron');
+const { app, BrowserWindow, crashReporter, Menu, Notification, Tray, clipboard, dialog, ipcMain, nativeImage, net, powerSaveBlocker, protocol, session, shell } = require('electron');
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const i18n = require('./lib/i18n'), { t } = i18n;
 const { Prefs } = require('./lib/prefs');
@@ -15,8 +15,19 @@ const ORIGIN = 'app://meshmesh', WEB = path.join(__dirname, 'web'); // web/: too
 const SMOKE = process.argv.find(a => a.startsWith('--smoke=')); // the build's check: starts, writes a report, quits
 app.setAppUserModelId('org.meshmesh.windows');
 if (SMOKE) app.setPath('userData', fs.mkdtempSync(path.join(app.getPath('temp'), 'meshmesh-smoke-')));
+crashReporter.start({ uploadToServer: false }); // nothing is sent: the dumps and meshmesh.log stay in the settings folder
 if (!SMOKE && !app.requestSingleInstanceLock()) app.exit(0);
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
+
+/** Steps of a connection, written at once so that they outlive a crash. Never a PIN, a password or a message. */
+function log(...words) {
+  try {
+    const file = path.join(app.getPath('userData'), 'meshmesh.log');
+    if (fs.statSync(file, { throwIfNoEntry: false })?.size > 200000) fs.renameSync(file, file + '.old');
+    fs.appendFileSync(file, `${new Date().toISOString()} ${words.join(' ').replace(/\s+/g, ' ')}\n`);
+  } catch {}
+}
+process.on('uncaughtExceptionMonitor', e => log('error', e.stack || e));
 
 let win = null, tray = null, service = null, bluetooth = null, prefs = null, maps = null, ready = false, quitting = false;
 let pendingLink = null, located = {}, stopLocate = null, awake = null;
@@ -146,6 +157,7 @@ function createWindow() {
   const outside = url => { if (/^https?:/i.test(url)) shell.openExternal(url); };
   web.setWindowOpenHandler(({ url }) => { outside(url); return { action: 'deny' }; });
   web.on('will-navigate', (e, url) => { if (!url.startsWith(ORIGIN + '/')) { e.preventDefault(); if (/^meshcore:/i.test(url)) channelLink(url); else outside(url); } });
+  web.on('render-process-gone', (e, d) => { log('page gone', d.reason, d.exitCode); if (!quitting) win.reload(); });
   web.on('select-bluetooth-device', (e, devices, choose) => { e.preventDefault(); bluetooth.select(devices, choose); });
   // Alt+Left and the mouse's back button do what Android's back does.
   const back = () => { if (ready) page('MeshHost.back()').then(handled => { if (!handled) win.minimize(); }, () => {}); };
@@ -200,10 +212,13 @@ app.whenReady().then(() => {
   i18n.init(path.join(WEB, 'i18n'), path.join(__dirname, 'i18n'), prefs.get('lang') || system || 'en');
   maps = new MapStore({ phone: path.join(dir, 'maps') });
   bluetooth = new Bluetooth(page, (list, done) => js(`MeshHost.devices('ble',${q(list)},${done})`), id => prefs.get('ble_paired', []).includes(id));
+  bluetooth.log = (...w) => log('bluetooth:', ...w);
+  log('start', app.getVersion(), 'Electron', process.versions.electron, process.getSystemVersion());
   bluetooth.onError = text => toast(text, 'warn');
   service = new MeshService({ dir, prefs, serial, tcp: TcpLink, bluetooth, wifi, watchLocation: location.watch, notify,
     keepAwake: on => { if (on) awake = powerSaveBlocker.start('prevent-app-suspension'); else if (awake !== null) { powerSaveBlocker.stop(awake); awake = null; } } });
-  service.onState = s => { js(`MeshHost.state(${q(s)})`); trayMenu(); };
+  let last = '';
+  service.onState = s => { if (last !== (last = [s.state, s.kind, s.message || ''].join(' '))) log('state', last); js(`MeshHost.state(${q(s)})`); trayMenu(); };
 
   const ours = frame => { try { return new URL(frame.url).origin === ORIGIN || frame.url.startsWith(ORIGIN + '/'); } catch { return false; } };
   ipcMain.on('ask', (e, name, args) => { e.returnValue = ours(e.senderFrame) && Object.hasOwn(asks, name) ? asks[name](...args) : null; });
@@ -214,7 +229,12 @@ app.whenReady().then(() => {
   s.protocol.handle('app', serve);
   s.setPermissionRequestHandler((web, name, done, d) => done((d.requestingUrl || '').startsWith(ORIGIN + '/') && ((name === 'media' && !d.mediaTypes?.includes('audio')) || name === 'clipboard-sanitized-write' || name === 'fullscreen')));
   // The PIN shown on the board, asked for by Windows' pairing.
-  s.setBluetoothPairingHandler((d, done) => {
+  // Only the newest question is answered: Chromium gives an answer to whatever pairing is under way, and one that comes
+  // too early or twice crashes it.
+  let asked = 0;
+  s.setBluetoothPairingHandler((d, reply) => {
+    const n = ++asked, done = r => { if (n !== asked) return; asked++; log('pairing answer', r.confirmed ? 'yes' : 'no'); reply(r); };
+    log('pairing', d.pairingKind);
     if (d.pairingKind === 'providePin') { open(); page('MeshWin.askPin()').then(pin => done({ confirmed: !!pin, pin: pin || undefined }), () => done({ confirmed: false })); }
     else if (d.pairingKind === 'confirmPin') page(`MeshWin.confirmPin(${q(String(d.pin))})`).then(ok => done({ confirmed: !!ok }), () => done({ confirmed: false }));
     else done({ confirmed: true });

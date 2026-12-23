@@ -1,7 +1,7 @@
 // MeshMesh for Windows, after host.js: Bluetooth through the browser engine, and the dialogs Android has of its own.
 (()=>{'use strict';
 const SERVICE='7a9e0001-98bd-4d56-89a8-c4eab4179010',RX='7a9e0002-98bd-4d56-89a8-c4eab4179010',TX='7a9e0003-98bd-4d56-89a8-c4eab4179010';
-let device=null,rx=null,tx=null;
+let device=null,rx=null,tx=null,closePin=null,refused=false;
 const b64=v=>{let s='';for(const b of new Uint8Array(v.buffer,v.byteOffset,v.byteLength))s+=String.fromCharCode(b);return btoa(s)};
 const data=e=>MeshDesktop.ble('data',b64(e.target.value));
 const gone=()=>{rx=tx=null;MeshDesktop.ble('closed')};
@@ -15,18 +15,18 @@ window.MeshBle={
   try{const d=await navigator.bluetooth.requestDevice({filters:[{manufacturerData:[{companyIdentifier:0xFFFF,dataPrefix:new Uint8Array([0x4D,0x4D])}]},{services:[SERVICE]},{namePrefix:'MeshCore-'},{namePrefix:'MeshMesh '}],optionalServices:[SERVICE]});
    drop();device=d;return{id:d.id}}catch(e){return{error:e.name}}},
  async open(){
-  const d=device;if(!d)return{error:'NotFoundError'};
+  const d=device;if(!d)return{error:'NotFoundError'};refused=false;
   try{d.addEventListener('gattserverdisconnected',gone);
    const server=await d.gatt.connect();let s;
    try{s=await server.getPrimaryService(SERVICE)}catch(e){if(e.name==='NotFoundError')return{error:'service'};throw e}
    const r=await s.getCharacteristic(RX),t=await s.getCharacteristic(TX);
    // A protected read starts pairing; Windows asks for the PIN (main.js setBluetoothPairingHandler).
    MeshDesktop.ble('stage','pair');
-   for(let i=0;;i++)try{await t.readValue();break}catch(e){if(i>=2||!d.gatt.connected)return{error:'pair'};await new Promise(f=>setTimeout(f,1000))}
+   for(let i=0;;i++)try{await t.readValue();break}catch(e){if(i>=2||refused||!d.gatt.connected)return{error:'pair'};await new Promise(f=>setTimeout(f,1000))}
    MeshDesktop.ble('stage','listen');
    t.addEventListener('characteristicvaluechanged',data);await t.startNotifications();
    if(device!==d||!d.gatt.connected)return{error:'NetworkError'};
-   rx=r;tx=t;return{}}catch(e){return{error:e.message||e.name}}},
+   rx=r;tx=t;return{}}catch(e){return{error:e.message||e.name}}finally{closePin?.()}},
  async write(text){if(!rx)return{error:'closed'};
   const v=Uint8Array.from(atob(text),c=>c.charCodeAt(0));
   for(let i=0;;i++)try{await rx.writeValueWithResponse(v);return{}}catch(e){if(i>=2||e.name!=='NetworkError'||!rx)return{error:e.message||e.name};await new Promise(f=>setTimeout(f,100))}},
@@ -37,8 +37,9 @@ function ask(html,setup){return new Promise(done=>{const d=document.createElemen
  d.addEventListener('cancel',e=>{e.preventDefault();end(null)});d.querySelector('[data-no]').onclick=()=>end(null);stop=setup(d,end)||stop;if(!d.open)d.showModal()})}
 const buttons=ok=>`<div class="btns"><button class="btn" data-no>${L('Отмена')}</button>${ok}</div>`;
 window.MeshWin={
- askPin:()=>ask(`<form><h2>${L('PIN платы')}</h2><p>${L('Введите 6 цифр со страницы Bluetooth на экране платы.')}</p><input type="text" inputmode="numeric" maxlength="6" autocomplete="off">${buttons(`<button class="btn primary">${L('Подключиться')}</button>`)}</form>`,(d,end)=>{
-  d.querySelector('[data-no]').type='button';d.querySelector('form').onsubmit=e=>{e.preventDefault();const v=d.querySelector('input').value.trim();if(/^\d{6}$/.test(v))end(v);else d.querySelector('input').select()}}),
+ // One at a time: a repeated pairing brings its own.
+ askPin:()=>{closePin?.();let shut;const p=ask(`<form><h2>${L('PIN платы')}</h2><p>${L('Введите 6 цифр со страницы Bluetooth на экране платы.')}</p><input type="text" inputmode="numeric" maxlength="6" autocomplete="off">${buttons(`<button class="btn primary">${L('Подключиться')}</button>`)}</form>`,(d,end)=>{
+  shut=closePin=()=>end(undefined);d.querySelector('[data-no]').type='button';d.querySelector('form').onsubmit=e=>{e.preventDefault();const v=d.querySelector('input').value.trim();if(/^\d{6}$/.test(v))end(v);else d.querySelector('input').select()}});return p.then(v=>{if(closePin===shut)closePin=null;if(v===null)refused=true;return v})},
  confirmPin:pin=>ask(`<h2>${L('PIN платы')}</h2><p>${L('На экране платы тот же PIN?')}</p><h2>${esc(pin)}</h2>${buttons(`<button class="btn primary" data-ok>${L('Подключиться')}</button>`)}`,(d,end)=>{d.querySelector('[data-ok]').onclick=()=>end(true)}),
  // A QR code from the camera or from a picture; the text or null.
  scanQr:()=>ask(`<h2>${L('Сканировать QR')}</h2><video playsinline muted></video><p></p>${buttons(`<button class="btn primary" data-file>${L('Открыть картинку')}</button>`)}<input type="file" accept="image/*" hidden>`,(d,end)=>{

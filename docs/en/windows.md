@@ -4,9 +4,10 @@ The Android app's screens and functions in a Windows program (Windows 10 and 11,
 It shows the device's own page (`web/index.html`) with the Android app's connection screen (`host.js`), so both
 apps change together. It works with every MeshMesh board.
 
-**Not yet tried with a real board.** Checked: it builds and starts on Windows; the unit tests, the screens against a simulated board over Wi-Fi's HTTP
-API, and the command protocol over a TCP bridge and a simulated serial port. Bluetooth pairing, joining the access
-point, location and writing firmware need a Windows computer and a board.
+**Tried with a real board: USB.** Checked otherwise: it builds and starts on Windows; the unit tests, the screens
+against a simulated board over Wi-Fi's HTTP API, the command protocol over a TCP bridge and a simulated serial port, and
+a Bluetooth connection to a simulated board on Linux. Windows' Bluetooth pairing, joining the access point, location and
+writing firmware are still to be tried with a board.
 
 ## Install
 
@@ -58,3 +59,8 @@ npm run dist       # dist/: installer and portable program; on Linux this needs 
 named at the top of each file: a change in `android/.../link`, `api`, `flash` or `MeshService.kt` belongs there too.
 Windows texts are in `windows/i18n/en.json`, over `i18n/web`. The version is in `windows/package.json`.
 `.github/workflows/windows.yml` builds and starts the program on Windows.
+
+## If something fails
+
+`%APPDATA%\MeshMesh\meshmesh.log` lists the steps of each connection (no PINs, passwords or messages; a network's or
+computer's name may be in it). If the program closes by itself, the last lines show where. Nothing is sent anywhere.
