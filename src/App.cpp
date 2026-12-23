@@ -323,6 +323,9 @@ String executeCommand(const String& input) {
     for(unsigned i=0;i<hex.length()/2;i++) {String part=hex.substring(i*2,i*2+2);char* end;unsigned long v=strtoul(part.c_str(),&end,16);if(*end || !isxdigit(part[0]) || !isxdigit(part[1]))return "ERR hex";bytes[i]=v;}
     return meshRadio.diagnosticIngest(bytes,hex.length()/2)?"OK diagnostic frame accepted (USB, not RF)":"ERR diagnostic frame rejected";
   }
+#if defined(MM_COMPACT) && !defined(MM_NRF52)
+  if(line=="gps test")return hardware.gpsTest();
+#endif
   if(line=="recalibrate")return meshRadio.recalibrate()?"OK radio set up again":"ERR radio busy with a packet";
   if(line=="selftest")return meshRadio.selfTest()?"OK crypto/UTF-8/tamper selftest":"ERR selftest";
   if(line=="wifi") {portalToggle();return portalActive()?"OK Wi-Fi portal on; credentials on device":"OK Wi-Fi off";}
