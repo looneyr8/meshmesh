@@ -31,7 +31,6 @@ jobs:
       - run: |
           dist/win-unpacked/MeshMesh.exe --smoke="$(cygpath -w "$RUNNER_TEMP/smoke.json")"
           cat "$RUNNER_TEMP/smoke.json"
-          echo "::notice title=Start test::$(tr -d '\r\n' < "$RUNNER_TEMP/smoke.json")"
       - uses: actions/upload-artifact@v4
         with:
           name: meshmesh-windows
