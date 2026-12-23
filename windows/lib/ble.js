@@ -1,6 +1,7 @@
 'use strict';
 // The MeshMesh GATT service (src/Portal.cpp, android link/BleLink.kt). Chromium's Web Bluetooth does the radio part in
 // the page (page/win.js MeshBle); this side chooses the device, moves the bytes and closes the link.
+const { execFile } = require('child_process');
 const { t } = require('./i18n');
 const { LinkClosed } = require('./transport');
 const { within, TIMEOUT } = require('./util');
@@ -62,11 +63,18 @@ class Bluetooth {
       if (r === TIMEOUT) throw new Error(t('Сопряжение не завершено: введите PIN с экрана устройства'));
       if (r?.error === 'service') throw new Error(t('Это не MeshMesh: нет сервиса MeshMesh BLE'));
       if (r?.error === 'pair') throw new Error(t('Сопряжение не удалось. Если плату прошивали заново, удалите её в параметрах Bluetooth Windows и повторите'));
+      if (r?.error === 'dropped') { this.#logPairing(id); throw new Error(t('Плата разрывает связь Bluetooth сразу после подключения. Удалите её в параметрах Bluetooth Windows, отключите от неё телефон и повторите')); }
       if (r?.error) throw new Error(`Bluetooth: ${r.error}`);
       return link;
     } catch (e) { link.close(); throw e; }
   }
-  /** From the page: 'stage', 'data' (base64) or 'closed'. */
+  /** For the log: does Windows keep a pairing with this board? One the board has forgotten makes the link drop. */
+  #logPairing(id) {
+    const address = id.replace(/:/g, '').toUpperCase(); if (process.platform !== 'win32' || !/^[0-9A-F]{12}$/.test(address)) return;
+    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `@(Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object InstanceId -like 'BTHLE\\DEV_${address}*').Count`], { windowsHide: true, timeout: 20000 },
+      (e, out) => this.log('Windows keeps a pairing:', e ? 'unknown' : Number(out) ? 'yes' : 'no'));
+  }
+  /** From the page: 'stage', 'data' (base64), 'closed' or 'note' (for the log). */
   event(kind, value) {
     if (kind !== 'data') this.log(kind, value || '');
     if (kind === 'data') this.link?.onBytes(Buffer.from(value, 'base64'));

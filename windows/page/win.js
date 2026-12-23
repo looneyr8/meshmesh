@@ -6,6 +6,18 @@ const b64=v=>{let s='';for(const b of new Uint8Array(v.buffer,v.byteOffset,v.byt
 const data=e=>MeshDesktop.ble('data',b64(e.target.value));
 const gone=()=>{rx=tx=null;MeshDesktop.ble('closed')};
 function drop(){const d=device;device=rx=null;if(tx)tx.removeEventListener('characteristicvaluechanged',data);tx=null;if(d){d.removeEventListener('gattserverdisconnected',gone);try{d.gatt.disconnect()}catch{}}}
+/** Connects, pairs and subscribes; an error's name, or nothing once commands can be sent. */
+async function link(d,step){
+ const server=await d.gatt.connect();step('services');let s;
+ try{s=await server.getPrimaryService(SERVICE)}catch(e){if(e.name==='NotFoundError')return'service';throw e}
+ const r=await s.getCharacteristic(RX),t=await s.getCharacteristic(TX);
+ // A protected read starts pairing; Windows asks for the PIN (main.js setBluetoothPairingHandler).
+ step('pair');MeshDesktop.ble('stage','pair');
+ for(let i=0;;i++)try{await t.readValue();break}catch(e){if(i>=2||refused||!d.gatt.connected)return'pair';await new Promise(f=>setTimeout(f,1000))}
+ step('listen');MeshDesktop.ble('stage','listen');
+ t.addEventListener('characteristicvaluechanged',data);await t.startNotifications();
+ if(device!==d||!d.gatt.connected){t.removeEventListener('characteristicvaluechanged',data);return'NetworkError'}
+ rx=r;tx=t}
 // lib/ble.js calls these; an error comes back as {error}.
 window.MeshBle={
  // Boards since firmware 0.9.0 advertise the "MM" mark (company 0xFFFF), older ones the service. The names are
@@ -14,19 +26,20 @@ window.MeshBle={
   if(!navigator.bluetooth||!await navigator.bluetooth.getAvailability())return{error:'off'};
   try{const d=await navigator.bluetooth.requestDevice({filters:[{manufacturerData:[{companyIdentifier:0xFFFF,dataPrefix:new Uint8Array([0x4D,0x4D])}]},{services:[SERVICE]},{namePrefix:'MeshCore-'},{namePrefix:'MeshMesh '}],optionalServices:[SERVICE]});
    drop();device=d;return{id:d.id}}catch(e){return{error:e.name}}},
+ // Windows may drop a new link while it reads the services or pairs: the whole connection is made again then.
  async open(){
   const d=device;if(!d)return{error:'NotFoundError'};refused=false;
-  try{d.addEventListener('gattserverdisconnected',gone);
-   const server=await d.gatt.connect();let s;
-   try{s=await server.getPrimaryService(SERVICE)}catch(e){if(e.name==='NotFoundError')return{error:'service'};throw e}
-   const r=await s.getCharacteristic(RX),t=await s.getCharacteristic(TX);
-   // A protected read starts pairing; Windows asks for the PIN (main.js setBluetoothPairingHandler).
-   MeshDesktop.ble('stage','pair');
-   for(let i=0;;i++)try{await t.readValue();break}catch(e){if(i>=2||refused||!d.gatt.connected)return{error:'pair'};await new Promise(f=>setTimeout(f,1000))}
-   MeshDesktop.ble('stage','listen');
-   t.addEventListener('characteristicvaluechanged',data);await t.startNotifications();
-   if(device!==d||!d.gatt.connected)return{error:'NetworkError'};
-   rx=r;tx=t;return{}}catch(e){return{error:e.message||e.name}}finally{closePin?.()}},
+  const from=Date.now(),note=text=>MeshDesktop.ble('note',`${text} after ${Date.now()-from} ms`);
+  try{for(let n=1;;n++){
+   let step='connect';
+   try{const e=await link(d,s=>{step=s;note(s)});if(!e){d.addEventListener('gattserverdisconnected',gone);return{}}
+    if(d.gatt.connected||refused)return{error:e};note(`link lost at ${step} (${n})`)}
+   catch(e){note(`link lost at ${step} (${n}): ${e.name} ${e.message}`);if(d.gatt.connected&&e.name!=='NetworkError')return{error:e.message||e.name}}
+   if(device!==d)return{error:'closed'};
+   if(n>=4)return{error:'dropped'};
+   try{d.gatt.disconnect()}catch{}
+   await new Promise(f=>setTimeout(f,1000*n));if(device!==d)return{error:'closed'}}}
+  finally{closePin?.()}},
  async write(text){if(!rx)return{error:'closed'};
   const v=Uint8Array.from(atob(text),c=>c.charCodeAt(0));
   for(let i=0;;i++)try{await rx.writeValueWithResponse(v);return{}}catch(e){if(i>=2||e.name!=='NetworkError'||!rx)return{error:e.message||e.name};await new Promise(f=>setTimeout(f,100))}},

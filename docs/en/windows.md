@@ -64,3 +64,7 @@ Windows texts are in `windows/i18n/en.json`, over `i18n/web`. The version is in 
 
 `%APPDATA%\MeshMesh\meshmesh.log` lists the steps of each connection (no PINs, passwords or messages; a network's or
 computer's name may be in it). If the program closes by itself, the last lines show where. Nothing is sent anywhere.
+
+**The Bluetooth link drops right after it connects:** the app tries four times. If it still fails, remove the board in
+Windows' Bluetooth settings, disconnect any phone from it and connect again. Windows may hold a pairing that the board
+no longer has, as after its flash was erased.
