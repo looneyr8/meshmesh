@@ -66,6 +66,9 @@ class Hardware {
 #endif
   void brightness(uint8_t level);
   void setGps(bool enabled);
+#if defined(MM_COMPACT) && !defined(MM_NRF52)
+  String gpsTest(); // what the GPS pins receive, for finding a wiring fault; holds the main loop for about 3 s
+#endif
   void beep();
   void ping(uint16_t hz,uint16_t ms);
   void flush();

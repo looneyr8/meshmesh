@@ -86,7 +86,8 @@
 #define MM_RADIO_BW 125.f
 #define MM_RADIO_SF 9
 #define MM_RADIO_CR 5
-#define MM_ABSENT 1,2,4,5,6,7,
+#define MM_GPS_DEFAULT true
+#define MM_ABSENT 1,2,4,6,7, // GPS: optional module
 #elif defined(MM_BOARD_THINKNODE_M2)
 #define MM_BOARD_ID "thinknode_m2"
 #define MM_BOARD_NAME "Elecrow ThinkNode M2"

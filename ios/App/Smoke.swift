@@ -1,0 +1,25 @@
+import UIKit
+
+/// The build's check in the simulator: `-smoke '{"kind":"wifi",…}'` connects as the page would and writes what the page
+/// shows to smoke.json in the app's folder.
+enum Smoke {
+    static func startIfAsked(_ engine: Engine, _ screen: WebScreen) {
+        #if targetEnvironment(simulator)
+        guard let at = CommandLine.arguments.firstIndex(of: "-smoke"), at + 1 < CommandLine.arguments.count else { return }
+        let spec = CommandLine.arguments[at + 1], end = Date().addingTimeInterval(120)
+        var asked = false
+        Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { timer in
+            screen.web.evaluateJavaScript("""
+            JSON.stringify({host:!!window.MeshHost,lang:document.documentElement.lang,panel:document.getElementById('hostPanel')?.innerText||'',
+             state:window.MeshHost?JSON.parse(MeshNative.state()):null,version:MeshNative.version(),storages:MeshNative.mapStorages(),app:!document.getElementById('app').hidden,home:document.getElementById('tiles')?.innerText||''})
+            """) { value, error in
+                let text = value as? String ?? "{\"error\":\(Engine.json(error?.localizedDescription ?? "none"))}", o = Engine.object(text) ?? [:]
+                if o["host"] as? Bool == true, !asked { asked = true; engine.call("connect", "[\(Engine.json(spec))]") }
+                let state = (o["state"] as? [String: Any])?["state"] as? String
+                guard (asked && (state == "failed" || o["home"] as? String ?? "" != "")) || Date() > end else { return }
+                timer.invalidate(); try? Data(text.utf8).write(to: Engine.folder.appendingPathComponent("smoke.json"))
+            }
+        }
+        #endif
+    }
+}

@@ -1,0 +1,6 @@
+/* iPhone: no zoom into a field smaller than 16 px, no grey flash or callout on buttons. */
+input,textarea,select{font-size:max(16px,1em)!important}
+button,a{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html{-webkit-text-size-adjust:100%}
+/* The top bar keeps its 46 px below the notch. */
+body .hud{height:calc(46px + env(safe-area-inset-top))}

@@ -1,0 +1,31 @@
+'use strict';
+// Gathers Resources/ (not in git): engine.js, one file with js/ and the shared windows/lib for JavaScriptCore, and web/
+// with the firmware's page, the Android app's connection screen, page/ and the texts.
+const fs = require('fs'), path = require('path');
+const repo = path.join(__dirname, '..'), out = path.join(__dirname, 'Resources'), web = path.join(out, 'web');
+const lib = path.join(repo, 'windows/lib'), js = path.join(__dirname, 'js');
+// What the iPhone has in another form, and Node's modules that windows/lib uses.
+const OWN = { [path.join(lib, 'firmware.js')]: path.join(js, 'firmware.js') };
+const NODE = { fs: 'node.js', path: 'node.js', zlib: 'node.js', http: 'node.js' };
+
+const modules = new Map();
+function add(file) {
+  file = OWN[file] || file; if (modules.has(file)) return modules.get(file).id;
+  const m = { id: modules.size, code: '' }; modules.set(file, m);
+  m.code = fs.readFileSync(file, 'utf8').replace(/\brequire\('([^']+)'\)/g, (all, name) => {
+    if (NODE[name]) return `require(${add(path.join(js, NODE[name]))})[${JSON.stringify(name)}]`;
+    if (name.startsWith('.')) return `require(${add(require.resolve(path.resolve(path.dirname(file), name)))})`;
+    return `require(${add(require.resolve(name + (name === 'buffer' ? '/' : ''), { paths: [path.dirname(file)] }))})`;
+  });
+  return m.id;
+}
+const start = add(path.join(js, 'engine.js'));
+fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(path.join(web, 'i18n'), { recursive: true });
+fs.writeFileSync(path.join(out, 'engine.js'), `(()=>{const defs=[${[...modules].map(([f, m]) => `\n// ${path.relative(repo, f)}\n(module,exports,require)=>{${m.code}\n}`)}];
+const made=[];const require=i=>{if(!made[i]){made[i]={exports:{}};defs[i](made[i],made[i].exports,require)}return made[i].exports};globalThis.Engine=require(${start});})();\n`);
+
+const copy = (from, to = path.basename(from)) => fs.copyFileSync(from, path.join(web, to));
+for (const f of ['web/index.html', 'site/networks.json', 'android/app/src/main/assets/host.js', 'android/app/src/main/assets/host.css']) copy(path.join(repo, f));
+for (const f of ['native.js', 'ios.css']) copy(path.join(__dirname, 'page', f));
+for (const f of fs.readdirSync(path.join(repo, 'i18n/web')).filter(f => f.endsWith('.json'))) copy(path.join(repo, 'i18n/web', f), 'i18n/' + f);
+fs.mkdirSync(path.join(out, 'own')); fs.copyFileSync(path.join(__dirname, 'i18n/en.json'), path.join(out, 'own/en.json'));

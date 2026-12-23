@@ -25,7 +25,7 @@
 | `tlora_v2_1_6` | LilyGO T-LoRa V2.1-1.6 | ESP32, 4 МБ / — | SX1276 | OLED SSD1306, BOOT | как Heltec V4 |
 | `xiao_s3_wio` | Seeed XIAO ESP32S3 + Wio-SX1262 | ESP32-S3, 8 МБ / 8 МБ | SX1262 | экрана нет, BOOT | веб, BLE, USB |
 | `station_g2` | B&Q Station G2 | ESP32-S3, 16 МБ / 8 МБ | SX1262 + усилитель | OLED SH1106, USER; GPS — внешний модуль | как Heltec V4 |
-| `esp32s3_xc4392` | ESP32-S3-DevKitC-1 или другая плата с ESP32-S3-WROOM-1-N16R8 + шилд Jaycar XC4392 | ESP32-S3, 16 МБ / 8 МБ | SX1276, 915 МГц | OLED SSD1351 128×128 (Jaycar XC3726), если установлен, BOOT | как Heltec V4; [подключение](en/esp32s3-xc4392.md) |
+| `esp32s3_xc4392` | ESP32-S3-DevKitC-1 или другая плата с ESP32-S3-WROOM-1-N16R8 + шилд Jaycar XC4392 | ESP32-S3, 16 МБ / 8 МБ | SX1276, 915 МГц | OLED SSD1351 128×128 (Jaycar XC3726), если установлен, BOOT, GPS по желанию | как Heltec V4; [подключение](en/esp32s3-xc4392.md) |
 | `thinknode_m2` | Elecrow ThinkNode M2 | ESP32-S3, 4 МБ / — | SX1262 | OLED SH1106, кнопка, зуммер | как Heltec V4 |
 | `heltec_e213` | Heltec Vision Master E213 | ESP32-S3, 16 МБ / 8 МБ | SX1262 | e-ink 2,13" 250×122, BOOT | как Heltec V4 (128×64, увеличено) |
 | `heltec_t096` | Heltec Mesh Node T096 | nRF52840, 1 МБ / — | SX1262 + KCT8103L | TFT ST7735 160×80, USER; GPS UC6580 | как Heltec V4 (128×64 по центру) |

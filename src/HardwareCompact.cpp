@@ -140,6 +140,28 @@ void Hardware::setGps(bool enabled) {
 #endif
   if(enabled)gpsPort.open(gps);else gpsPort.close();
 }
+String Hardware::gpsTest() {
+  if(pins::gpsRx<0)return "ERR no GPS pins on this board";
+  String out="OK GPS switch "+String(gpsEnabled?"on":"off")+", bytes "+String(gpsBytes)+", sentences "+String(gps.passedChecksum());
+  gpsPort.close();
+  for(int pin:{pins::gpsRx,pins::gpsTx}) {
+    if(pin<0)continue;
+    // The pull-down tells an open or unpowered wire (low) from the idle level of a serial output (high).
+    pinMode(pin,INPUT_PULLDOWN);delay(5);
+    // A receiver sends every second. The shortest pulse is one bit: 104 us at 9600 baud, 26 at 38400, 9 at 115200.
+    uint32_t edges=0,shortest=UINT32_MAX,high=0,samples=0,start=millis(),changed=micros();int level=digitalRead(pin);
+    while(millis()-start<1300) {
+      int now=digitalRead(pin);samples++;high+=now;
+      if(now!=level){uint32_t t=micros(),width=t-changed;if(edges++&&width>=4&&width<shortest)shortest=width;changed=t;level=now;}
+    }
+    pinMode(pin,INPUT);
+    out+="; GPIO"+String(pin)+": ";
+    if(edges>=20)out+="data, "+String(edges)+" edges, about "+String(1000000UL/shortest)+" baud";
+    else out+=high>samples/2?"high, no data":"low: not connected or no power";
+  }
+  if(gpsEnabled)gpsPort.open(gps);
+  return out;
+}
 void Hardware::begin() {
   gpio_deep_sleep_hold_dis();
   // Peripheral power: a short off period resets screens that kept their state over a reset.

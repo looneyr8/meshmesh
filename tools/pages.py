@@ -141,7 +141,7 @@ def main():
         name = board_json['name'].removeprefix('MeshMesh / ')
         manifest = {'name': f'MeshMesh — {name}', 'version': version, 'new_install_prompt_erase': True,
                     'builds': [{'chipFamily': 'ESP32' if chip == 'esp32' else 'ESP32-S3',
-                                'parts': [{'path': n, 'offset': o} for n, o in parts]}]}
+                                'parts': [{'path': n, 'offset': o, 'sha256': hashlib.sha256((package/n).read_bytes()).hexdigest()} for n, o in parts]}]}
         (target/'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
         table = (package/'partitions.bin').read_bytes()
         if len(table) > LANG_AT or table[LANG_AT - 32:].strip(b'\xff'):
@@ -151,6 +151,7 @@ def main():
             localized = json.loads(json.dumps(manifest))
             assert localized['builds'][0]['parts'][1]['path'] == 'partitions.bin'
             localized['builds'][0]['parts'][1]['path'] = f'partitions-{code}.bin'
+            localized['builds'][0]['parts'][1]['sha256'] = hashlib.sha256((target/f'partitions-{code}.bin').read_bytes()).hexdigest()
             (target/f'manifest-{code}.json').write_text(json.dumps(localized, indent=2) + '\n')
         archive = out/'firmware'/f'meshmesh-{TARGETS[env]}-{version}.zip'
         with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:

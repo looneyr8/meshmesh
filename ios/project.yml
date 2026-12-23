@@ -1,0 +1,41 @@
+# XcodeGen's description of the project (xcodegen generate writes MeshMesh.xcodeproj).
+name: MeshMesh
+options: { bundleIdPrefix: org.meshmesh, deploymentTarget: { iOS: "16.0" } }
+targets:
+  MeshMesh:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - { path: Resources/engine.js, buildPhase: resources }
+      - { path: Resources/web, type: folder, buildPhase: resources }
+      - { path: Resources/own, type: folder, buildPhase: resources }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.meshmesh.ios
+        MARKETING_VERSION: "0.1.1"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: MeshMesh
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleURLTypes: [{ CFBundleURLName: org.meshmesh.link, CFBundleURLSchemes: [meshcore] }]
+        ITSAppUsesNonExemptEncryption: false
+        UIFileSharingEnabled: true # meshmesh.log in the Files app
+        LSSupportsOpeningDocumentsInPlace: true
+        UILaunchScreen: { UIColorName: Launch }
+        UIUserInterfaceStyle: Dark
+        UIBackgroundModes: [bluetooth-central]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSBluetoothAlwaysUsageDescription: MeshMesh connects to your board over Bluetooth.
+        NSLocalNetworkUsageDescription: MeshMesh connects to your board over Wi-Fi.
+        NSCameraUsageDescription: MeshMesh scans QR codes of channels and contacts.
+        NSLocationWhenInUseUsageDescription: MeshMesh finds the nearest networks and adds your position to the wardrive log when you ask for it.
+        NSAppTransportSecurity: { NSAllowsArbitraryLoads: true } # the board and any address typed for it speak plain HTTP

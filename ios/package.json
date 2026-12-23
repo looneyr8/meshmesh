@@ -1,0 +1,9 @@
+{
+  "name": "meshmesh-ios",
+  "version": "0.1.1",
+  "private": true,
+  "description": "MeshMesh for iPhone: the shared logic (windows/lib) bundled for JavaScriptCore",
+  "license": "MIT",
+  "scripts": { "build": "node bundle.js", "test": "node bundle.js && node --test --test-force-exit test/*.test.js" },
+  "devDependencies": { "buffer": "6.0.3" }
+}

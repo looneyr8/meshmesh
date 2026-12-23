@@ -86,12 +86,12 @@ constexpr int led=-1, ledOn=HIGH;
 // The wiring of the custom PCB between an ESP32-S3 N16R8 board and the XC4392 shield. Free of the
 // octal PSRAM (GPIO33-37), USB (19, 20), the UART (43, 44), the RGB LED (38 or 48) and the strapping pins (0, 3, 45,
 // 46). DIO0 signals packets; DIO1 (GPIO15) and DIO2 (GPIO16) are wired but MeshCore does not use them. The button is
-// BOOT. The XC3726 screen has its own SPI bus (not the radio's).
+// BOOT. The XC3726 screen has its own SPI bus (not the radio's). GPS (u-blox NEO-6M or NEO-7M, 9600 baud) is optional.
 constexpr int spiClock=12, spiMiso=13, spiMosi=11, radioCs=10, radioIrq=14, radioReset=21, radioBusy=15, radioRxEn=-1;
 constexpr float radioTcxo=0.f;
 constexpr int sda=-1, scl=-1, oledReset=-1, button=0, vext=-1, vextOn=HIGH;
 constexpr int tftClock=9, tftData=8, tftReset=7, tftDc=6, tftCs=5;
-constexpr int battery=-1, adcEnable=-1, gpsRx=-1, gpsTx=-1, gpsEnable=-1, gpsOn=HIGH, gpsReset=-1, buzzer=-1;
+constexpr int battery=-1, adcEnable=-1, gpsRx=18, gpsTx=17, gpsEnable=-1, gpsOn=HIGH, gpsReset=-1, buzzer=-1;
 constexpr float batteryScale=1.f;
 constexpr int led=-1, ledOn=HIGH;
 #elif defined(MM_BOARD_THINKNODE_M2)

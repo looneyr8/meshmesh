@@ -1,0 +1,58 @@
+# This fork's firmware for its own board. A push to main with a higher firmware version in versions.properties builds it
+# and puts it on the branch "firmware", where the apps look for updates (FEEDS in windows/lib/firmware.js,
+# FirmwareUpdate.kt and host.js). Other branches only build it.
+name: Firmware
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['versions.properties', '.github/workflows/firmware.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: firmware-${{ github.ref }}
+
+env:
+  BOARDS: esp32s3_xc4392
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-fork-${{ hashFiles('platformio.ini') }}
+          restore-keys: pio-fork-
+      - run: python tools/version.py --check
+      - run: pip install platformio esptool
+      - run: for b in $BOARDS; do pio run -e $b && python tools/package.py $b || exit 1; done
+      - run: python tools/pages.py _site $BOARDS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: _site/firmware
+      # One commit without history: the branch stays the size of one release.
+      - name: Publish
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^firmware=//p' versions.properties)
+          old=$(curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/firmware/firmware/boards.json" | python -c "import json,sys; print(json.load(sys.stdin)['version'])" || echo 0.0.0)
+          if ! python -c "import sys; v=[[int(n) for n in a.split('.')] for a in sys.argv[1:]]; sys.exit(v[0] <= v[1])" "$version" "$old"; then
+            echo "Published already: $old. Raise firmware= in versions.properties to publish a new one."; exit 0
+          fi
+          mkdir _publish && cp -r _site/firmware _publish/firmware
+          printf '# Firmware %s\n\nBuilt from %s. The MeshMesh apps read this branch to find updates.\n' "$version" "$GITHUB_SHA" > _publish/README.md
+          cd _publish && git init -q -b firmware && git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Firmware $version"
+          git push -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" firmware

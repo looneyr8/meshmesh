@@ -1,0 +1,4 @@
+Resources/
+*.xcodeproj/
+build/
+App/Info.plist
