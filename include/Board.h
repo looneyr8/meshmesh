@@ -72,6 +72,21 @@
 // The power amplifier adds about 8 dB; more than 19 dBm into it damages it.
 #define MM_MAX_POWER 19
 #define MM_ABSENT 1,2,4,6,7, // GPS: optional module on the expansion header
+#elif defined(MM_BOARD_ESP32S3_XC4392)
+// ESP32-S3 N16R8 (ESP32-S3-DevKitC-1 or another board with the ESP32-S3-WROOM-1-N16R8 module) wired to a Jaycar
+// XC4392 LoRa shield: an SX1276 matched to 915 MHz, no TCXO. Wiring: docs/en/esp32s3-xc4392.md.
+#define MM_BOARD_ID "esp32s3_xc4392"
+#define MM_BOARD_NAME "ESP32-S3 N16R8 + XC4392"
+#define MM_BUTTON "BOOT"
+#define MM_NODE_NAME "ESP32-S3"
+#define MM_MAX_POWER 20
+#define MM_BAND_915 1
+// Australia (Mid), the profile of most of New South Wales (nswmesh.au, May 2026).
+#define MM_RADIO_FREQ 915.075f
+#define MM_RADIO_BW 125.f
+#define MM_RADIO_SF 9
+#define MM_RADIO_CR 5
+#define MM_ABSENT 1,2,4,5,6,7,
 #elif defined(MM_BOARD_THINKNODE_M2)
 #define MM_BOARD_ID "thinknode_m2"
 #define MM_BOARD_NAME "Elecrow ThinkNode M2"
@@ -136,8 +151,15 @@
 #ifndef MM_MAX_POWER
 #define MM_MAX_POWER 22
 #endif
+// The radio profile of a new board (Config.h).
+#ifndef MM_RADIO_FREQ
+#define MM_RADIO_FREQ 868.731f
+#define MM_RADIO_BW 62.5f
+#define MM_RADIO_SF 8
+#define MM_RADIO_CR 6
+#endif
 // LoRa transceiver.
-#if defined(MM_BOARD_TLORA)
+#if defined(MM_BOARD_TLORA) || defined(MM_BOARD_ESP32S3_XC4392)
 #define MM_RADIO_SX1276 1
 #elif defined(MM_COMPACT) || defined(MM_BOARD_TDECK)
 #define MM_RADIO_SX1262 1

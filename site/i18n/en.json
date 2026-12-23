@@ -306,7 +306,7 @@
  "net.already": "The board already has these settings",
  "net.previous": "Return the previous ones ({radio})",
  "net.disconnect": "Disconnect",
- "net.outOfRange": "MeshMesh works in 863–870 MHz: this network cannot be written to a MeshMesh board.",
+ "net.outOfRange": "MeshMesh works in 863–870, 915–928 MHz: this network cannot be written to a MeshMesh board.",
  "net.badBandwidth": "MeshMesh supports a bandwidth of 62.5, 125, 250 or 500 kHz.",
  "net.noCatalogue": "No catalogue: press “Update the catalogue” (needs internet).",
  "net.more": "Show more ({n})",

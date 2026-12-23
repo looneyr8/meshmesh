@@ -306,7 +306,7 @@
  "net.already": "Die Platine hat diese Einstellungen schon",
  "net.previous": "Vorige wiederherstellen ({radio})",
  "net.disconnect": "Trennen",
- "net.outOfRange": "MeshMesh arbeitet in 863–870 MHz: Dieses Netz lässt sich nicht auf eine Platine mit MeshMesh schreiben.",
+ "net.outOfRange": "MeshMesh arbeitet in 863–870, 915–928 MHz: Dieses Netz lässt sich nicht auf eine Platine mit MeshMesh schreiben.",
  "net.badBandwidth": "MeshMesh unterstützt eine Bandbreite von 62.5, 125, 250 oder 500 kHz.",
  "net.noCatalogue": "Kein Verzeichnis: „Verzeichnis aktualisieren“ drücken (Internet nötig).",
  "net.more": "Mehr zeigen ({n})",

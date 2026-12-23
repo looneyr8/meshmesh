@@ -306,7 +306,7 @@
  "net.already": "La placa ya tiene estos ajustes",
  "net.previous": "Volver a los anteriores ({radio})",
  "net.disconnect": "Desconectar",
- "net.outOfRange": "MeshMesh funciona en 863–870 MHz: esta red no se puede escribir en una placa con MeshMesh.",
+ "net.outOfRange": "MeshMesh funciona en 863–870, 915–928 MHz: esta red no se puede escribir en una placa con MeshMesh.",
  "net.badBandwidth": "MeshMesh admite un ancho de banda de 62.5, 125, 250 o 500 kHz.",
  "net.noCatalogue": "No hay catálogo: pulsa «Actualizar catálogo» (requiere internet).",
  "net.more": "Mostrar más ({n})",

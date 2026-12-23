@@ -24,6 +24,7 @@ COMMUNITY = {
     'tlora_v2_1_6': ('tlora-v2-1-6', 'esp32', '4MB'),
     'xiao_s3_wio': ('xiao-s3-wio', 'esp32s3', '8MB'),
     'station_g2': ('station-g2', 'esp32s3', '16MB'),
+    'esp32s3_xc4392': ('esp32s3-xc4392', 'esp32s3', '16MB'),
     'thinknode_m2': ('thinknode-m2', 'esp32s3', '4MB'),
     'heltec_e213': ('heltec-e213', 'esp32s3', '16MB'),
 }

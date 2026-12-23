@@ -1106,6 +1106,139 @@
      "community_url": "https://t.me/meshcore_dnr"
     }
    ]
+  },
+  {
+   "id": "au-nsw-sydney",
+   "name": "Sydney",
+   "country": "AU",
+   "region": "New South Wales",
+   "lat": -33.8688,
+   "lon": 151.2093,
+   "local": true,
+   "networks": [
+    {
+     "id": "au-nsw-sydney-01",
+     "name": "Australia (Mid)",
+     "band": "915",
+     "radio": {
+      "frequency_hz": 915075000,
+      "bandwidth_hz": 125000,
+      "sf": 9,
+      "cr": 5
+     },
+     "updated": "2026-12-23",
+     "community_url": "https://nswmesh.au/meshcore/frequency"
+    },
+    {
+     "id": "au-nsw-sydney-02",
+     "name": "Australia (Narrow)",
+     "band": "915",
+     "radio": {
+      "frequency_hz": 916575000,
+      "bandwidth_hz": 62500,
+      "sf": 7,
+      "cr": 8
+     },
+     "updated": "2026-12-23",
+     "community_url": "https://nswmesh.au/meshcore/frequency"
+    }
+   ]
+  },
+  {
+   "id": "au-vic-melbourne",
+   "name": "Melbourne",
+   "country": "AU",
+   "region": "Victoria",
+   "lat": -37.8136,
+   "lon": 144.9631,
+   "local": true,
+   "networks": [
+    {
+     "id": "au-vic-melbourne-01",
+     "name": "Australia (Narrow)",
+     "band": "915",
+     "radio": {
+      "frequency_hz": 916575000,
+      "bandwidth_hz": 62500,
+      "sf": 7,
+      "cr": 8
+     },
+     "updated": "2026-12-23",
+     "community_url": "https://nswmesh.au/meshcore/frequency"
+    }
+   ]
+  },
+  {
+   "id": "au-qld-brisbane",
+   "name": "Brisbane",
+   "country": "AU",
+   "region": "Queensland",
+   "lat": -27.4698,
+   "lon": 153.0251,
+   "local": true,
+   "networks": [
+    {
+     "id": "au-qld-brisbane-01",
+     "name": "Australia: QLD",
+     "band": "915",
+     "radio": {
+      "frequency_hz": 923125000,
+      "bandwidth_hz": 62500,
+      "sf": 8,
+      "cr": 5
+     },
+     "updated": "2026-12-23",
+     "community_url": "https://meshcore.ninja/networks/"
+    }
+   ]
+  },
+  {
+   "id": "au-sa-adelaide",
+   "name": "Adelaide",
+   "country": "AU",
+   "region": "South Australia",
+   "lat": -34.9285,
+   "lon": 138.6007,
+   "local": true,
+   "networks": [
+    {
+     "id": "au-sa-adelaide-01",
+     "name": "Australia: SA, WA",
+     "band": "915",
+     "radio": {
+      "frequency_hz": 923125000,
+      "bandwidth_hz": 62500,
+      "sf": 8,
+      "cr": 8
+     },
+     "updated": "2026-12-23",
+     "community_url": "https://meshcore.ninja/networks/"
+    }
+   ]
+  },
+  {
+   "id": "au-wa-perth",
+   "name": "Perth",
+   "country": "AU",
+   "region": "Western Australia",
+   "lat": -31.9523,
+   "lon": 115.8613,
+   "local": true,
+   "networks": [
+    {
+     "id": "au-wa-perth-01",
+     "name": "Australia: SA, WA",
+     "band": "915",
+     "radio": {
+      "frequency_hz": 923125000,
+      "bandwidth_hz": 62500,
+      "sf": 8,
+      "cr": 8
+     },
+     "updated": "2026-12-23",
+     "community_url": "https://meshcore.ninja/networks/"
+    }
+   ]
   }
  ]
 }

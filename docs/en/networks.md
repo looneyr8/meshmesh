@@ -11,7 +11,7 @@ Only the four parameters a network shares: frequency, bandwidth, SF and CR. Powe
 region, keys and contacts stay. Installing firmware never changes radio settings. A profile is written to a board
 only when the user has chosen a network and confirmed the write.
 
-MeshMesh works in 863–870 MHz with a bandwidth of 62.5, 125, 250 or 500 kHz. Networks outside that range (433 MHz,
+MeshMesh works in 863–870 and 915–928 MHz with a bandwidth of 62.5, 125, 250 or 500 kHz. Networks outside that range (433 MHz,
 for example) are listed but cannot be written to a MeshMesh board.
 
 ## Catalogue
@@ -42,7 +42,8 @@ opening it shows two steps.
    talks the MeshCore companion protocol, so it works with MeshMesh 0.9.0+ and the stock MeshCore companion alike.
 3. The site shows the board's name, model and firmware, its current and the new settings. When the network is in another
    band than the board's current frequency (433 / 868 / 915 MHz), writing needs the box "The board and antenna are
-   made for … MHz". A MeshMesh board cannot get a frequency outside 863–870 MHz.
+   made for … MHz". A MeshMesh board cannot get a frequency outside its bands
+   (863–870 and 915–928 MHz; `esp32s3_xc4392` only the second).
 4. "Write to this board" confirms each board. The site checks what was written, keeps the board's previous settings
    (by its key) and disconnects, so the next board can be connected. Connecting the same board again offers "Return
    the previous ones".
@@ -69,6 +70,9 @@ count too.
 
 ## Board
 
+- Australia: Sydney, Melbourne, Brisbane, Adelaide and Perth are our own additions (`site/networks-au.json`,
+  `tools/networks.py merge`); the pages keep them when they fetch a newer catalogue. A search of all profiles stays in the
+  band of the current frequency, as it transmits.
 - USB/BLE/HTTP commands (`/api/command`): `radio try {"frequency":868.731,"bandwidth":62.5,"sf":7,"cr":7}`,
   `radio keep`, `radio revert`, `radio previous` (`src/App.cpp`, `radioCommand`).
 - `config` gives `radio_prev` (the previous profile) and `radio_trial` (the saved profile during a test).
@@ -80,7 +84,7 @@ count too.
 ## Network search on air (0.29.0)
 
 The board finds by itself which catalogue profile can be heard nearby (`src/NetFind.inc`, `include/NetFind.h`). The
-firmware carries an extract of the catalogue: the places and the profiles of the 863–870 MHz band
+firmware carries an extract of the catalogue: the places and the profiles of the 863–870 and 915–928 MHz bands
 (`include/NetCatalog.h`). `tools/networks.py update` writes it together with `site/networks.json`, and
 `tools/networks.py check` compares it with the copy.
 

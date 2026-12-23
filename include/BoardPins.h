@@ -82,6 +82,16 @@ constexpr int sda=5, scl=6, oledReset=-1, button=38, vext=-1, vextOn=HIGH;
 constexpr int battery=-1, adcEnable=-1, gpsRx=7, gpsTx=15, gpsEnable=-1, gpsOn=HIGH, gpsReset=-1, buzzer=-1;
 constexpr float batteryScale=1.f;
 constexpr int led=-1, ledOn=HIGH;
+#elif defined(MM_BOARD_ESP32S3_XC4392)
+// Jumper wires from an ESP32-S3 N16R8 board to the XC4392 shield, all on one header of the DevKitC-1. Free of the
+// octal PSRAM (GPIO33-37), USB (19, 20), the UART (43, 44), the RGB LED (38 or 48) and the strapping pins (0, 3, 45,
+// 46). DIO1 is not wired: the SX1276 needs only DIO0 here. The OLED on I2C is optional; the button is BOOT.
+constexpr int spiClock=12, spiMiso=13, spiMosi=11, radioCs=10, radioIrq=9, radioReset=14, radioBusy=-1, radioRxEn=-1;
+constexpr float radioTcxo=0.f;
+constexpr int sda=17, scl=18, oledReset=-1, button=0, vext=-1, vextOn=HIGH;
+constexpr int battery=-1, adcEnable=-1, gpsRx=-1, gpsTx=-1, gpsEnable=-1, gpsOn=HIGH, gpsReset=-1, buzzer=-1;
+constexpr float batteryScale=1.f;
+constexpr int led=-1, ledOn=HIGH;
 #elif defined(MM_BOARD_THINKNODE_M2)
 constexpr int spiClock=12, spiMiso=13, spiMosi=11, radioCs=10, radioIrq=3, radioReset=21, radioBusy=14, radioRxEn=-1;
 constexpr float radioTcxo=3.3f;

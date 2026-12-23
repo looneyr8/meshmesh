@@ -14,15 +14,17 @@ const same=(a,b)=>Math.abs(a.frequency-b.frequency)<.0005&&a.bandwidth===b.bandw
 const text=r=>`${Number(r.frequency).toFixed(3)} ${T('net.mhz')} · BW ${r.bandwidth} · SF${r.sf} · CR 4/${r.cr}`;
 const bandOf=f=>f<500?'433':f<900?'868':'915';
 
+let local=[];const withLocal=c=>c&&{...c,locations:[...c.locations.filter(l=>!l.local),...local]}; // our places (networks-au.json) stay over a fetched catalogue
 let cat=null,q='',shown=5,pos=null,posNote='',link=null,ack=false,busy=false,result=null;
 // {id, place, name, radio}: the chosen network, as it was when chosen.
 let choice=store('mm-net');
 
 async function load(){
  let bundled=null;try{const r=await fetch('networks.json',{cache:'no-cache'});if(r.ok)bundled=valid(await r.json())}catch{}
- cat=[valid(store('mm-networks')),bundled].filter(Boolean).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)))[0]||null;render()}
+ local=(bundled?.locations||[]).filter(l=>l.local);
+ cat=withLocal([valid(store('mm-networks')),bundled].filter(Boolean).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)))[0])||null;render()}
 async function update(){
- try{const r=await fetch(NET_URL,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const c=valid(await r.json());if(!c)throw Error('format');store('mm-networks',c);cat=c;say(fill('net.updated',{date:c.updated}),'ok')}
+ try{const r=await fetch(NET_URL,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const c=valid(await r.json());if(!c)throw Error('format');store('mm-networks',c);cat=withLocal(c);say(fill('net.updated',{date:c.updated}),'ok')}
  catch(e){say(T('net.updateFailed')+' '+e.message,'warn')}render()}
 function all(){const out=[];for(const l of cat?.locations||[])for(const n of l.networks||[])out.push({l,n});return out}
 const find=id=>all().find(x=>x.n.id===id);
@@ -74,7 +76,7 @@ class Link{
 }
 
 // Why this profile cannot go to the connected board, or ''.
-function blocked(r){if(link&&link.meshmesh&&!(r.frequency>=863&&r.frequency<=870))return T('net.outOfRange');
+function blocked(r){if(link&&link.meshmesh&&!(r.frequency>=863&&r.frequency<=870||r.frequency>=915&&r.frequency<=928))return T('net.outOfRange');
  if(link&&link.meshmesh&&![62.5,125,250,500].includes(r.bandwidth))return T('net.badBandwidth');return ''}
 async function connect(kind){if(busy)return;busy=true;result=null;ack=false;render();
  try{await disconnect();link=new Link();say(T('net.connecting'));if(kind==='ble')await link.ble();else await link.usb();await link.hello();say('')}

@@ -3,7 +3,7 @@
 > Translated from the Russian original [docs/boards.md](../boards.md); when they differ, the original is current.
 
 Besides the ThinkNode M9 and Heltec V4, which are tested on hardware, MeshMesh builds
-for thirteen popular MeshCore/Meshtastic boards. We do not have devices of these models:
+for fourteen popular MeshCore/Meshtastic boards. We do not have devices of these models:
 **the firmware is verified only on a computer** (build, emulator, web page).
 Operation on the board is confirmed by owners; reports are added to this file.
 
@@ -27,6 +27,7 @@ but their targets have not been added.
 | `tlora_v2_1_6` | LilyGO T-LoRa V2.1-1.6 | ESP32, 4 MB / — | SX1276 | OLED SSD1306, BOOT | like Heltec V4 |
 | `xiao_s3_wio` | Seeed XIAO ESP32S3 + Wio-SX1262 | ESP32-S3, 8 MB / 8 MB | SX1262 | no screen, BOOT | web, BLE, USB |
 | `station_g2` | B&Q Station G2 | ESP32-S3, 16 MB / 8 MB | SX1262 + amplifier | OLED SH1106, USER; GPS — external module | like Heltec V4 |
+| `esp32s3_xc4392` | ESP32-S3-DevKitC-1 or another ESP32-S3-WROOM-1-N16R8 board + Jaycar XC4392 shield | ESP32-S3, 16 MB / 8 MB | SX1276, 915 MHz | OLED SSD1306 if fitted, BOOT | like Heltec V4; [wiring](esp32s3-xc4392.md) |
 | `thinknode_m2` | Elecrow ThinkNode M2 | ESP32-S3, 4 MB / — | SX1262 | OLED SH1106, button, buzzer | like Heltec V4 |
 | `heltec_e213` | Heltec Vision Master E213 | ESP32-S3, 16 MB / 8 MB | SX1262 | e-ink 2.13" 250×122, BOOT | like Heltec V4 (128×64, scaled up) |
 | `heltec_t096` | Heltec Mesh Node T096 | nRF52840, 1 MB / — | SX1262 + KCT8103L | TFT ST7735 160×80, USER; GPS UC6580 | like Heltec V4 (128×64 centred) |
@@ -54,9 +55,11 @@ On boards without PSRAM (Heltec V3, Wireless Tracker, T-LoRa, ThinkNode M2) the 
 about 9 KB (repeater) or 14 KB (room server) of internal memory. On these boards the modes
 are verified only by building.
 
-The default radio parameters are shared (868.731 MHz, 62.5 kHz, SF8, CR4/6, 10 dBm).
+The default radio parameters are shared (868.731 MHz, 62.5 kHz, SF8, CR4/6, 10 dBm), except
+`esp32s3_xc4392`: 915.075 MHz, 125 kHz, SF9, CR4/5. Boards take 863–870 and 915–928 MHz (`include/Band.h`),
+`esp32s3_xc4392` only 915–928. The firmware cannot tell which band a board's antenna and radio module are made for.
 Power limit: Station G2 — 19 dBm (amplifier output about 27 dBm; more at its input
-damages it), T-LoRa (SX1276) — 20 dBm, the rest — 22 dBm.
+damages it), T-LoRa and XC4392 (SX1276) — 20 dBm, the rest — 22 dBm.
 
 ## Installation
 

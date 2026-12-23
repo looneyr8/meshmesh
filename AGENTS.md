@@ -59,6 +59,7 @@ Wi-Fi-пароли, BLE PIN, реальные адреса узлов и коо�
   (Meshtastic 2.7.15, владелец разрешил её не сохранять) — `backups/t114/`.
 - Платы сообщества (`docs/boards.md`): `heltec_v3`, `heltec_tracker`, `tdeck`,
   `tbeam`, `tbeam_supreme`, `t3s3`, `tlora_v2_1_6`, `xiao_s3_wio`, `station_g2`,
+  `esp32s3_xc4392` (ESP32-S3 N16R8 + шилд Jaycar XC4392 на проводах, только 915–928 МГц, `docs/en/esp32s3-xc4392.md`),
   `thinknode_m2`, `heltec_e213` (e-ink 250×122: `src/EinkE213.cpp`, библиотека heltec-eink-modules как у MeshCore,
   обновление в своей задаче), на nRF52 — `heltec_t096` (`src/nrf52/HardwareT096.cpp`, усилитель KCT8103L)
   и `faketec` (`src/nrf52/HardwareFaketec.cpp`, ProMicro, выводы MeshCore `promicro` в номерах GPIO). Устройств нет:
@@ -76,6 +77,9 @@ Wi-Fi-пароли, BLE PIN, реальные адреса узлов и коо�
   мощность, пересылки и relay — у каждой платы свои (1 октября: M9 — 14 dBm, hops 3, relay
   выкл.; Heltec — 10 dBm, hops 3). При обновлении сохранять его настройки; проверки сравнивают
   между платами только профиль.
+
+Диапазоны частот — `include/Band.h` (863–870 и 915–928 МГц; `MM_BAND_915` — только второй), страница берёт их из `status.bands`,
+`tools/networks.py` `fits` повторяет. Австралийские сети — `site/networks-au.json` (`tools/networks.py merge`).
 
 ## Контакты
 

@@ -356,15 +356,15 @@ String radioValue(const Config& c,int i){
  case RowFind:{auto& s=regions::search;return regions::searching()?String(s.repeaters)+t(" rpt..."," ретр..."):s.state==regions::Search::Done?plural(s.count,"found","found","найден","найдено","найдено"):String("");}}return "";
 }
 bool radioChanged(){for(int i=0;i<RowSave;i++)if(radioValue(radioDraft,i)!=radioValue(config,i))return true;return false;}
-// The frequency digit being set: 0 - megahertz (863..870), 1..3 - the kilohertz digits.
+// The frequency digit being set: 0 - megahertz (the bands of Band.h), 1..3 - the kilohertz digits.
 void radioDigitSpan(const String& v,unsigned& from,unsigned& to){if(radioDigit==0){from=0;to=v.indexOf('.');}else{from=v.indexOf('.')+radioDigit;to=from+1;}}
 void radioStep(int dir){
  auto& d=radioDraft;
  switch(radioRow){
  case RowFreq:{long k=lroundf(d.frequency*1000);
-  if(radioDigit==0){k+=dir*1000L;if(k>=871000)k-=8000;if(k<863000)k+=8000;}
-  else{long unit=radioDigit==1?100:radioDigit==2?10:1;int digit=k/unit%10;k+=((digit+dir+10)%10-digit)*unit;}
-  d.frequency=constrain(k,863000L,870000L)/1000.f;break;}
+  if(radioDigit==0)k=bandStep(k,dir*1000L,true);
+  else{long unit=radioDigit==1?100:radioDigit==2?10:1;int digit=k/unit%10;long next=k+((digit+dir+10)%10-digit)*unit;k=bandOf(next/1000.f)>=0?next:k/1000*1000;} // past the end: the band's last frequency
+  d.frequency=k/1000.f;break;}
  case RowBw:{const float bw[]={62.5f,125,250,500};int i=0;while(i<3&&d.bandwidth!=bw[i])i++;d.bandwidth=bw[(i+dir+4)%4];break;}
  case RowSf:d.sf=7+(d.sf-7+dir+6)%6;break;
  case RowCr:d.cr=5+(d.cr-5+dir+4)%4;break;
