@@ -8,7 +8,7 @@
   "main": "main.js",
   "scripts": {
     "start": "node collect.js && electron .",
-    "test": "node --test",
+    "test": "node --test --test-force-exit",
     "dist": "node collect.js && electron-builder --win --x64 --publish never"
   },
   "dependencies": { "serialport": "13.0.0" },

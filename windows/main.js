@@ -179,6 +179,9 @@ async function smoke() {
     await new Promise(r => setTimeout(r, 1500));
     Object.assign(report, await page(`({title:document.title,panel:document.getElementById('hostPanel')?.innerText||'',lang:document.documentElement.lang,secure:isSecureContext,bluetooth:!!navigator.bluetooth,dict:!!window.MeshMeshWebDict,ble:!!window.MeshBle,storages:MeshNative.mapStorages()})`));
     report.ports = (await serial.list()).length; // the native serial module loads
+    // What Windows answers about the position and Wi-Fi; a build machine usually has neither.
+    report.location = await new Promise(r => { const stop = location.watch(f => { stop(); r(Object.keys(f).join() + ' ' + (f.error || '')); }); setTimeout(r, 15000, 'no answer'); });
+    report.wifi = await wifi.scan().then(l => l.length, e => e.message);
     fs.writeFileSync(SMOKE.slice(8) + '.png', (await win.webContents.capturePage()).toPNG());
   } catch (e) { report.error = e.message; }
   fs.writeFileSync(SMOKE.slice(8), JSON.stringify(report, null, 1)); quitting = true; app.exit(report.error ? 1 : 0);
