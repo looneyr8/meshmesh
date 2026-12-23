@@ -4,10 +4,8 @@ The Android app's screens and functions in a Windows program (Windows 10 and 11,
 It shows the device's own page (`web/index.html`) with the Android app's connection screen (`host.js`), so both
 apps change together. It works with every MeshMesh board.
 
-**Tried with a real board: USB.** Checked otherwise: it builds and starts on Windows; the unit tests, the screens
-against a simulated board over Wi-Fi's HTTP API, the command protocol over a TCP bridge and a simulated serial port, and
-a Bluetooth connection to a simulated board on Linux. Windows' Bluetooth pairing, joining the access point, location and
-writing firmware are still to be tried with a board.
+**Tried with a real board:** connecting over USB, Wi-Fi and Bluetooth (ESP32-S3 with an XC4392). Not yet: location, writing
+firmware and messages over the air. The rest is checked by unit tests and simulated boards.
 
 ## Install
 
