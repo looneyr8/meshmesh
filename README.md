@@ -54,7 +54,7 @@ MeshCore nodes.
 | Heltec WiFi LoRa 32 V4 (OLED, one button) | tested on hardware |
 | GAT562 30S Mesh Kit (nRF52840, OLED, joystick; no Wi-Fi) | tested on hardware (our unit has no GPS module fitted) — [docs/en/gat562.md](docs/en/gat562.md) |
 | Heltec Mesh Node T114 (nRF52840, 240×135 colour TFT, one button; no Wi-Fi) | tested on hardware — [docs/en/t114.md](docs/en/t114.md) |
-| Heltec V4-R8, Heltec V3, Heltec Wireless Tracker, LilyGO T-Deck, T-Beam, T-Beam Supreme, T3-S3, T-LoRa V2.1-1.6, Seeed XIAO ESP32S3 + Wio-SX1262, B&Q Station G2, Elecrow ThinkNode M2, Heltec Vision Master E213, Heltec Mesh Node T096, fakeTec (ProMicro nRF52840) | builds only, not yet run on hardware — reports welcome |
+| Heltec V4-R8, Heltec V3, Heltec Wireless Tracker, LilyGO T-Deck, T-Beam, T-Beam Supreme, T3-S3, T-LoRa V2.1-1.6, Seeed XIAO ESP32S3 + Wio-SX1262, B&Q Station G2, Elecrow ThinkNode M2, Heltec Vision Master E213, Heltec Mesh Node T096, fakeTec (ProMicro nRF52840), ESP32-S3 N16R8 + Jaycar XC4392 shield | builds only, not yet run on hardware — reports welcome |
 
 ESP32 boards have every feature. The GAT562 (nRF52840) has no Wi-Fi: no access point, Wi-Fi radar,
 motion sensor or internet client; the phone connects through the Android app over Bluetooth or USB.
@@ -79,7 +79,10 @@ python -m esptool --chip esp32s3 --port PORT write-flash --flash-mode dio --flas
 with other firmware first needs RESET pressed twice. Or press RESET twice — a `GAT562-BOOT` drive
 appears — and copy `firmware.uf2` from the website onto it. Later updates: `python tools/nrf52.py flash PACKAGE` ([docs/en/gat562.md](docs/en/gat562.md)).
 
-Default radio: 868.731 MHz, BW 62.5 kHz, SF8, CR4/6 — change it in Settings → Radio; all nodes
+**ESP32-S3 with a Jaycar XC4392 shield (Australia, 915 MHz):** wiring and install are in
+[docs/en/esp32s3-xc4392.md](docs/en/esp32s3-xc4392.md). It starts on 915.075 MHz, BW 125 kHz, SF9, CR4/5.
+
+Default radio of the other boards: 868.731 MHz, BW 62.5 kHz, SF8, CR4/6 — change it in Settings → Radio; all nodes
 of a network must match. Follow your country's radio regulations.
 
 ## Build
@@ -92,6 +95,8 @@ python3 -m venv .venv
 ```
 
 Android app: `cd android && ./gradlew testDebugUnitTest assembleRelease` ([docs/en/android.md](docs/en/android.md)).
+
+Windows app: `cd windows && npm ci && npm test && npm run dist` ([docs/en/windows.md](docs/en/windows.md)).
 The screen UI can be rendered on a computer without a board: `tools/ui_preview/build.sh m9 OUTDIR en`.
 
 ## Documentation

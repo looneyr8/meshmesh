@@ -1,5 +1,5 @@
 // One-button boards other than Heltec V4: Heltec V3, Wireless Tracker and Vision Master E213, LilyGO T-Beam,
-// T-Beam Supreme, T3-S3 and T-LoRa, XIAO ESP32S3 + Wio-SX1262, Station G2, ThinkNode M2.
+// T-Beam Supreme, T3-S3 and T-LoRa, XIAO ESP32S3 + Wio-SX1262, Station G2, ThinkNode M2, ESP32-S3 + XC4392.
 // The interface draws a 128x64 canvas (UiHeltec.cpp); this file puts it on the board's
 // screen, powers the peripherals and reads the button, battery and GPS.
 #include "Hardware.h"
@@ -18,6 +18,8 @@
 #include <Adafruit_SH110X.h>
 #elif defined(MM_PANEL_ST7735)
 #include <Adafruit_ST7735.h>
+#elif defined(MM_PANEL_SSD1351)
+#include <Adafruit_SSD1351.h>
 #elif defined(MM_PANEL_EINK)
 #include "Eink.h"
 #endif
@@ -39,6 +41,10 @@ class TrackerTft:public Adafruit_ST7735 {
   void begin() {initR(INITR_MINI160x80_PLUGIN);setColRowStart(26,1);setRotation(1);} // Heltec's panel offsets
 };
 TrackerTft tft;
+#elif defined(MM_PANEL_SSD1351)
+// Jaycar XC3726: 1.5" 128x128 colour OLED on its own SPI bus. The 128x64 canvas is centred.
+SPIClass tftBus(HSPI);
+Adafruit_SSD1351 tft(128,128,&tftBus,pins::tftCs,pins::tftDc,pins::tftReset);
 #elif defined(MM_PANEL_EINK)
 // Vision Master E213: the 128x64 canvas scaled to the 250x122 panel (x 1.95, y 1.91), ink in black on white.
 uint8_t einkFrame[eink::Stride*eink::Height];
@@ -117,6 +123,9 @@ void Hardware::brightness(uint8_t level) {
   if(!panel)return;if(!level){oled.oled_command(SH110X_DISPLAYOFF);return;}oled.oled_command(SH110X_DISPLAYON);oledLevel(level,true,[](uint8_t c){oled.oled_command(c);});
 #elif defined(MM_PANEL_ST7735)
   ledcWrite(6,level);
+#elif defined(MM_PANEL_SSD1351)
+  if(!panel)return;tft.enableDisplay(level>0);if(!level)return;
+  uint8_t current=level>>4;tft.sendCommand(SSD1351_CMD_CONTRASTMASTER,&current,1); // 16 steps of the segment current
 #elif defined(MM_PANEL_EINK)
   if(level)einkActive=millis(); // no light: the image stays; a wake (key, message) refreshes it without delay
 #else
@@ -154,6 +163,9 @@ void Hardware::begin() {
 #elif defined(MM_PANEL_ST7735)
   output(pins::tftLight,LOW);tftBus.begin(pins::tftClock,-1,pins::tftData,pins::tftCs);tft.begin();tft.fillScreen(0);panel=&tft;
   ledcSetup(6,5000,8);ledcAttachPin(pins::tftLight,6);
+#elif defined(MM_PANEL_SSD1351)
+  // Write-only: a missing screen cannot be told from a fitted one, and is simply not seen.
+  tftBus.begin(pins::tftClock,-1,pins::tftData,pins::tftCs);tft.begin(16000000);tft.fillScreen(0);panel=&tft;
 #endif
   brightness(config.brightness);
   canvas=new GFXcanvas16(128,64);if(!canvas || !canvas->getBuffer()) {Serial.println("FATAL framebuffer");while(true)delay(1000);}
@@ -239,9 +251,9 @@ void Hardware::ping(uint16_t hz,uint16_t ms) {if(pins::buzzer>=0&&config.sound)t
 void Hardware::flush() {
 #if defined(MM_PANEL_SSD1306) || defined(MM_PANEL_SH1106)
   if(!panel)return;oled.clearDisplay();for(int y=0;y<64;y++)for(int x=0;x<128;x++)if(canvas->getPixel(x,y))oled.drawPixel(x,y,1);oled.display();
-#elif defined(MM_PANEL_ST7735)
+#elif defined(MM_PANEL_ST7735) || defined(MM_PANEL_SSD1351)
   // The interface draws with 0 and 1 (Palette.h): 1 is white, not RGB565 0x0001.
-  static uint16_t row[128];const uint16_t* px=canvas->getBuffer();tft.startWrite();tft.setAddrWindow(16,8,128,64);
+  static uint16_t row[128];const uint16_t* px=canvas->getBuffer();tft.startWrite();tft.setAddrWindow((tft.width()-128)/2,(tft.height()-64)/2,128,64);
   for(int y=0;y<64;y++,px+=128){for(int x=0;x<128;x++)row[x]=px[x]<ColCount?palette565[px[x]]:px[x];tft.writePixels(row,128);}
   tft.endWrite();
 #elif defined(MM_PANEL_EINK)

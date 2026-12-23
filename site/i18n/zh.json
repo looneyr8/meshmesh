@@ -306,7 +306,7 @@
  "net.already": "开发板已是这些设置",
  "net.previous": "恢复原设置（{radio}）",
  "net.disconnect": "断开",
- "net.outOfRange": "MeshMesh 工作在 863–870 MHz：此网络无法写入运行 MeshMesh 的开发板。",
+ "net.outOfRange": "MeshMesh 工作在 863–870, 915–928 MHz：此网络无法写入运行 MeshMesh 的开发板。",
  "net.badBandwidth": "MeshMesh 支持 62.5、125、250 或 500 kHz 带宽。",
  "net.noCatalogue": "没有目录：请按“更新目录”（需要联网）。",
  "net.more": "显示更多（{n}）",

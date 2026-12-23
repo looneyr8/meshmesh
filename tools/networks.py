@@ -6,6 +6,9 @@ A copy of catalog.json of VoxMesh/meshcore-local-networks (radio profiles of loc
 the boards can tune to, for the network search of the firmware, src/NetFind.inc); `check` checks the copy and that the
 header matches it (CI). The pages keep only profiles they can apply (web/index.html netFits, site/netpick.js), but a
 malformed catalogue fails here.
+
+The Australian profiles are ours (site/networks-au.json, places marked "local"): `update` and `merge` (no download)
+add them after those of the source, and the pages keep them when they fetch a newer catalogue.
 """
 import argparse
 import json
@@ -15,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'site' / 'networks.json'
+LOCAL = ROOT / 'site' / 'networks-au.json'
 HEADER = ROOT / 'include' / 'NetCatalog.h'
 URL = 'https://raw.githubusercontent.com/VoxMesh/meshcore-local-networks/main/catalog.json'
 
@@ -54,8 +58,9 @@ def problems(c):
 
 
 def fits(r):
-    """A profile the boards can use (Config::valid): 863-870 MHz, BW 62.5/125/250/500 kHz, SF 7-12, CR 5-8."""
-    return (863_000_000 <= r['frequency_hz'] <= 870_000_000 and r['bandwidth_hz'] in (62_500, 125_000, 250_000, 500_000)
+    """A profile the boards can use (Config::valid): 863-870 or 915-928 MHz (include/Band.h), BW 62.5/125/250/500 kHz,
+    SF 7-12, CR 5-8."""
+    return (any(low <= r['frequency_hz'] <= high for low, high in ((863_000_000, 870_000_000), (915_000_000, 928_000_000))) and r['bandwidth_hz'] in (62_500, 125_000, 250_000, 500_000)
             and 7 <= r['sf'] <= 12 and 5 <= r['cr'] <= 8)
 
 
@@ -94,20 +99,32 @@ def header(c):
     return '\n'.join(out)
 
 
+def merged(c):
+    """The catalogue with our own places after those of the source."""
+    local = json.loads(LOCAL.read_text())['locations']
+    c['locations'] = [l for l in c['locations'] if not l.get('local')] + local
+    return c
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    p.add_argument('action', choices=['update', 'check'])
+    p.add_argument('action', choices=['update', 'merge', 'check'])
     a = p.parse_args()
     if a.action == 'update':
         with urllib.request.urlopen(URL, timeout=30) as r:
             c = json.load(r)
     else:
         c = json.loads(TARGET.read_text())
+    fresh = json.dumps(c, sort_keys=True)
+    c = merged(c)
+    if a.action == 'check' and json.dumps(c, sort_keys=True) != fresh:
+        print(f'{TARGET.relative_to(ROOT)} does not hold {LOCAL.relative_to(ROOT)}: run tools/networks.py merge', file=sys.stderr)
+        return 1
     bad = problems(c)
     if bad:
         print('\n'.join(bad), file=sys.stderr)
         return 1
-    if a.action == 'update':
+    if a.action != 'check':
         TARGET.write_text(json.dumps(c, ensure_ascii=False, indent=1) + '\n')
         HEADER.write_text(header(c))
     elif not HEADER.exists() or HEADER.read_text() != header(c):

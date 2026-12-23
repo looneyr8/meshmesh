@@ -306,7 +306,7 @@
  "net.already": "Papan sudah memakai pengaturan ini",
  "net.previous": "Kembalikan yang sebelumnya ({radio})",
  "net.disconnect": "Putuskan",
- "net.outOfRange": "MeshMesh bekerja di 863–870 MHz: jaringan ini tidak bisa ditulis ke papan dengan MeshMesh.",
+ "net.outOfRange": "MeshMesh bekerja di 863–870, 915–928 MHz: jaringan ini tidak bisa ditulis ke papan dengan MeshMesh.",
  "net.badBandwidth": "MeshMesh mendukung bandwidth 62.5, 125, 250, atau 500 kHz.",
  "net.noCatalogue": "Tidak ada katalog: tekan «Perbarui katalog» (perlu internet).",
  "net.more": "Tampilkan lagi ({n})",

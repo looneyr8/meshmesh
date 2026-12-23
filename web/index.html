@@ -1582,7 +1582,7 @@ async function backupRestore(todo){
  if(!restart){try{config=await request('/api/config')}catch{}refresh()}}
 function utcOptions(){const o=[];for(let m=-720;m<=840;m+=15){const a=Math.abs(m);o.push([m,(m<0?'−':'+')+two(a/60|0)+':'+two(a%60)])}return o}
 function fields(page){const h=heltec();return page==='radio'?[
- {k:'frequency',n:L('Частота, МГц'),h:L('Шаг 1 кГц; должна совпадать у всех узлов'),t:'num',min:863,max:870,step:.001},
+ {k:'frequency',n:L('Частота, МГц'),h:`${bandsText()} · ${L('Шаг 1 кГц; должна совпадать у всех узлов')}`,t:'num',min:radioBands()[0][0],max:radioBands().at(-1)[1],step:.001},
  {k:'bandwidth',n:L('Полоса'),h:L('62.5 / 125 / 250 / 500 кГц'),t:'sel',o:[[62.5,L('62.5 кГц')],[125,L('125 кГц')],[250,L('250 кГц')],[500,L('500 кГц')]]},
  {k:'sf',n:L('Фактор SF'),h:L('Больше SF — дальше, но медленнее'),t:'sel',o:[7,8,9,10,11,12].map(v=>[v,'SF'+v])},
  {k:'cr',n:L('Кодирование CR'),h:L('Избыточность кода 4/5 … 4/8'),t:'sel',o:[5,6,7,8].map(v=>[v,'4/'+v])},
@@ -1652,14 +1652,19 @@ const netRadio=n=>({frequency:n.radio.frequency_hz/1e6,bandwidth:n.radio.bandwid
 const netText=r=>L`${Number(r.frequency).toFixed(3)} МГц · BW ${r.bandwidth} · SF${r.sf} · CR 4/${r.cr}`;
 const sameRadio=(a,b)=>Math.abs(a.frequency-b.frequency)<.0005&&a.bandwidth===b.bandwidth&&a.sf===b.sf&&a.cr===b.cr;
 function fwSince(v){const a=String(status.firmware||'').split('.').map(Number),b=v.split('.').map(Number);for(let i=0;i<3;i++)if((a[i]||0)!==b[i])return (a[i]||0)>b[i];return true}
+// The bands the board takes, MHz (status.bands, include/Band.h); firmware without the list has 863-870 only.
+const radioBands=()=>Array.isArray(status.bands)&&status.bands.length?status.bands:[[863,870]],bandsText=()=>radioBands().map(b=>b.join('–')).join(', ');
+// The bundled places marked local (Australia, site/networks-au.json) are not in the source: a fetched catalogue keeps them.
+let netLocal=[];const netWithLocal=c=>c&&{...c,locations:[...c.locations.filter(l=>!l.local),...netLocal]};
 // Why a profile does not fit this board, or '' (the board's range, Config::valid).
-function netFits(r){if(!(r.frequency>=863&&r.frequency<=870))return L`${Number(r.frequency).toFixed(3)} МГц вне диапазона платы MeshMesh (863–870 МГц)`;
+function netFits(r){if(!radioBands().some(([a,b])=>r.frequency>=a&&r.frequency<=b))return L`${Number(r.frequency).toFixed(3)} МГц вне диапазона платы MeshMesh (${bandsText()} МГц)`;
  if(![62.5,125,250,500].includes(r.bandwidth))return L`Полоса ${r.bandwidth} кГц не поддерживается`;if(!(r.sf>=7&&r.sf<=12)||!(r.cr>=5&&r.cr<=8))return L('SF или CR вне допустимых значений');return ''}
 async function netLoad(){if(netCat!==undefined)return;let bundled=null;
  try{const r=await fetch('networks.json',{cache:'no-cache'});if(r.ok)bundled=netValid(await r.json())}catch{}
- netCat=[netValid(store('networks')),bundled].filter(Boolean).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)))[0]||null}
+ netLocal=(bundled?.locations||[]).filter(l=>l.local);
+ netCat=netWithLocal([netValid(store('networks')),bundled].filter(Boolean).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)))[0])||null}
 async function netUpdate(){const b=$('netUpdate');if(b)b.disabled=true;
- try{const r=await fetch(NET_URL,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const c=netValid(await r.json());if(!c)throw Error(L('неизвестный формат'));store('networks',c);netCat=c;notify(L`Справочник обновлён: ${c.updated}`,'ok')}
+ try{const r=await fetch(NET_URL,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const c=netValid(await r.json());if(!c)throw Error(L('неизвестный формат'));store('networks',c);netCat=netWithLocal(c);notify(L`Справочник обновлён: ${c.updated}`,'ok')}
  catch(e){notify(L`Справочник не обновлён: ${e.message}`,'bad')}renderNet(true)}
 function netDistance(l){const p=netPick.pos;if(!p||typeof l.lat!=='number')return null;const r=Math.PI/180,a=Math.sin((l.lat-p.lat)*r/2)**2+Math.cos(p.lat*r)*Math.cos(l.lat*r)*Math.sin((l.lon-p.lon)*r/2)**2;return 12742*Math.asin(Math.sqrt(a))}
 // The board's GPS, the phone (the app) or the browser; the nearest places come first.

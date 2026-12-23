@@ -306,7 +306,7 @@
  "net.already": "Płytka ma już te ustawienia",
  "net.previous": "Przywróć poprzednie ({radio})",
  "net.disconnect": "Odłącz",
- "net.outOfRange": "MeshMesh działa w zakresie 863–870 MHz: tej sieci nie można zapisać na płytce z MeshMesh.",
+ "net.outOfRange": "MeshMesh działa w zakresie 863–870, 915–928 MHz: tej sieci nie można zapisać na płytce z MeshMesh.",
  "net.badBandwidth": "MeshMesh obsługuje pasmo 62.5, 125, 250 lub 500 kHz.",
  "net.noCatalogue": "Brak katalogu: naciśnij „Aktualizuj katalog” (potrzebny internet).",
  "net.more": "Pokaż więcej ({n})",

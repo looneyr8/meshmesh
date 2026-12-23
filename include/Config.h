@@ -2,6 +2,7 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include "Board.h"
+#include "Band.h"
 #include "I18n.h"
 
 // Device role, chosen at boot: the usual chat device, a MeshCore repeater or room server. A change takes a restart.
@@ -13,8 +14,8 @@ struct RadioProfile {
 };
 struct Config {
   char name[25]=MM_NODE_NAME;
-  float frequency=868.731f, bandwidth=62.5f;
-  uint8_t sf=8, cr=6, hops=3, brightness=180;
+  float frequency=MM_RADIO_FREQ, bandwidth=MM_RADIO_BW;
+  uint8_t sf=MM_RADIO_SF, cr=MM_RADIO_CR, hops=3, brightness=180;
   uint8_t pathHash=2; // bytes per hop in the path of our flood packets, 1..3 (MeshCore path hash mode + 1)
   int8_t power=10;
   bool relay=true, gps=true, sound=true, batteryVolts=false;

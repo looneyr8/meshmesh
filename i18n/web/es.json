@@ -1000,7 +1000,7 @@
  "Найдено регионов: {0}": "Regiones encontradas: {0}",
  "Регионы не найдены": "No se encontraron regiones",
  "{0} МГц · BW {1} · SF{2} · CR 4/{3}": "{0} MHz · BW {1} · SF{2} · CR 4/{3}",
- "{0} МГц вне диапазона платы MeshMesh (863–870 МГц)": "{0} MHz está fuera del rango de la placa MeshMesh (863–870 MHz)",
+ "{0} МГц вне диапазона платы MeshMesh ({1} МГц)": "{0} MHz está fuera del rango de la placa MeshMesh ({1} MHz)",
  "Полоса {0} кГц не поддерживается": "El ancho de banda de {0} kHz no es compatible",
  "SF или CR вне допустимых значений": "SF o CR fuera de los valores admitidos",
  "неизвестный формат": "formato desconocido",

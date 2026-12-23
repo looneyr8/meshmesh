@@ -27,7 +27,7 @@
 #if defined(MM_HIRES)
 #include "UiIcons.h"
 #endif
-#if defined(MM_HIRES) || defined(MM_PANEL_ST7735)
+#if defined(MM_HIRES) || defined(MM_PANEL_ST7735) || defined(MM_PANEL_SSD1351)
 #include "Palette.h" // colour screens: the palette, emoji colours too
 #endif
 #if defined(MM_NRF52)
@@ -72,14 +72,14 @@ void notice(const String& value){action=value;actionAt=millis();dirty=true;}
 // SetFont resets transparency; the monochrome canvas treats any non-zero colour as lit.
 void useFont(const uint8_t* f){if(f!=activeFont){hardware.font.setFont(f);hardware.font.setFontMode(1);activeFont=f;}}
 // Emoji (Emoji.h), two columns (and the 1 px gap) wide: 12 px (8 px in the small fonts) from 1 px under the baseline. The colour
-// TFTs (Tracker, T096) draw the picture's colours, monochrome panels its lit group in `color`. An emoji
+// screens (Tracker, T096, XC3726) draw the picture's colours, monochrome panels its lit group in `color`. An emoji
 // without a picture here gets a frame. -1: not an emoji.
 int emojiGlyph(int x,int y,uint32_t cp,const uint8_t* f,uint16_t color,bool paint){
  if(emoji::modifier(cp))return 0;
  int e=emoji::find(cp);if(e<0)return -1;
  int s=f==small||f==u8g2_font_4x6_t_cyrillic?8:emoji::Size;uint8_t px[emoji::Size*emoji::Size];
  if(!paint||!emoji::decode(e,px))return s+1;
-#if defined(MM_PANEL_ST7735)
+#if defined(MM_PANEL_ST7735) || defined(MM_PANEL_SSD1351)
  (void)color;emoji::draw(px,x,y-s+1+s/12,s,[](int a,int b,uint8_t v){hardware.canvas->drawPixel(a,b,ColEmoji0+v-1);});
 #else
  emoji::mono(px);emoji::draw(px,x,y-s+1+s/12,s,[color](int a,int b,uint8_t){hardware.canvas->drawPixel(a,b,color);});
@@ -356,15 +356,15 @@ String radioValue(const Config& c,int i){
  case RowFind:{auto& s=regions::search;return regions::searching()?String(s.repeaters)+t(" rpt..."," ретр..."):s.state==regions::Search::Done?plural(s.count,"found","found","найден","найдено","найдено"):String("");}}return "";
 }
 bool radioChanged(){for(int i=0;i<RowSave;i++)if(radioValue(radioDraft,i)!=radioValue(config,i))return true;return false;}
-// The frequency digit being set: 0 - megahertz (863..870), 1..3 - the kilohertz digits.
+// The frequency digit being set: 0 - megahertz (the bands of Band.h), 1..3 - the kilohertz digits.
 void radioDigitSpan(const String& v,unsigned& from,unsigned& to){if(radioDigit==0){from=0;to=v.indexOf('.');}else{from=v.indexOf('.')+radioDigit;to=from+1;}}
 void radioStep(int dir){
  auto& d=radioDraft;
  switch(radioRow){
  case RowFreq:{long k=lroundf(d.frequency*1000);
-  if(radioDigit==0){k+=dir*1000L;if(k>=871000)k-=8000;if(k<863000)k+=8000;}
-  else{long unit=radioDigit==1?100:radioDigit==2?10:1;int digit=k/unit%10;k+=((digit+dir+10)%10-digit)*unit;}
-  d.frequency=constrain(k,863000L,870000L)/1000.f;break;}
+  if(radioDigit==0)k=bandStep(k,dir*1000L,true);
+  else{long unit=radioDigit==1?100:radioDigit==2?10:1;int digit=k/unit%10;long next=k+((digit+dir+10)%10-digit)*unit;k=bandOf(next/1000.f)>=0?next:k/1000*1000;} // past the end: the band's last frequency
+  d.frequency=k/1000.f;break;}
  case RowBw:{const float bw[]={62.5f,125,250,500};int i=0;while(i<3&&d.bandwidth!=bw[i])i++;d.bandwidth=bw[(i+dir+4)%4];break;}
  case RowSf:d.sf=7+(d.sf-7+dir+6)%6;break;
  case RowCr:d.cr=5+(d.cr-5+dir+4)%4;break;

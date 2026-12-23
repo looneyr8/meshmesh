@@ -306,7 +306,7 @@
  "net.already": "ボードはすでにこの設定です",
  "net.previous": "以前の設定に戻す（{radio}）",
  "net.disconnect": "切断",
- "net.outOfRange": "MeshMesh は 863–870 MHz で動作します: このネットワークは MeshMesh のボードに書き込めません。",
+ "net.outOfRange": "MeshMesh は 863–870, 915–928 MHz で動作します: このネットワークは MeshMesh のボードに書き込めません。",
  "net.badBandwidth": "MeshMesh が対応する帯域幅は 62.5、125、250、500 kHz です。",
  "net.noCatalogue": "カタログがありません: 「カタログを更新」を押してください（インターネットが必要）。",
  "net.more": "さらに表示（{n}）",

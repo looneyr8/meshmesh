@@ -39,6 +39,7 @@ String statusJson() {
   StaticJsonDocument<3072> d;
   d["version"]=MESHMM_VERSION;d["revision"]=MESHMM_REVISION;
   d["board"]=MM_BOARD_ID;d["board_name"]=MM_BOARD_NAME;d["max_power"]=MM_MAX_POWER;
+  {JsonArray a=d.createNestedArray("bands");for(auto& b:bands){JsonArray r=a.createNestedArray();r.add(b.low);r.add(b.high);}} // MHz (Band.h)
 #if defined(MM_COMPACT)
   d["family"]="compact";d["button"]=MM_BUTTON;
 #else
@@ -207,7 +208,7 @@ String applySettings(JsonObjectConst v) {
       if(name=="russian"&&!v.containsKey("lang")&&(n||next.lang==LangRu))next.lang=n?LangRu:LangEn; // pages from before "lang": false leaves other languages alone
     } else return "ERR unknown setting: "+name;
   }
-  if(!next.valid())return "ERR invalid settings; 868 MHz range is 863..870";
+  if(!next.valid())return "ERR invalid settings; frequency " MM_BAND_TEXT " MHz";
   if(!next.sameRadio(config.radio())){
     if(radioWrite==WriteTry){if(!config.trial.set())next.trial=config.radio();if(next.sameRadio(next.trial))next.trial=RadioProfile();}
     else if(radioWrite==WriteRevert)next.trial=RadioProfile();

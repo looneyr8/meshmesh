@@ -33,12 +33,12 @@ bool position(float& lat,float& lon){
 // The nearest place with a network; -1: none.
 int nearest(float lat,float lon,float& d){
  int best=-1;d=1e9;
- for(unsigned i=0;i<netcat::placeCount;i++){bool any=false;for(auto& n:netcat::nets)if(covers(i,n))any=true;if(!any)continue;float k=km(netcat::places[i],lat,lon);if(k<d){d=k;best=i;}}
+ for(unsigned i=0;i<netcat::placeCount;i++){bool any=false;for(auto& n:netcat::nets)if(covers(i,n)&&bandOf(n.khz/1000.f)>=0)any=true;if(!any)continue;float k=km(netcat::places[i],lat,lon);if(k<d){d=k;best=i;}}
  return best;
 }
 int placeOf(const RadioProfile& r){for(auto& n:netcat::nets)if(hears(profileOf(n),r))return n.place;return 255;}
 void add(const RadioProfile& r,uint8_t place){
- if(state.count>=MaxResults)return;for(unsigned i=0;i<state.count;i++)if(hears(state.results[i].radio,r))return;
+ if(state.count>=MaxResults||bandOf(r.frequency)<0)return;for(unsigned i=0;i<state.count;i++)if(hears(state.results[i].radio,r))return;
  auto& x=state.results[state.count++];x=Result();x.radio=r;x.place=place;
 }
 bool discover(){
@@ -73,8 +73,8 @@ bool start(bool all,const float* lat,const float* lon){
    if(p<0)break;taken[p]=true;for(auto& n:netcat::nets)if(covers(p,n))add(profileOf(n),n.place);}
   state.located=state.count>1;
  }
- if(state.count<=1){ // every profile, those of more networks first
-  bool taken[netcat::netCount]={};
+ if(state.count<=1){ // every profile of the current band (a search transmits), those of more networks first
+  bool taken[netcat::netCount]={};const int band=bandOf(config.frequency);for(unsigned i=0;i<netcat::netCount;i++)taken[i]=bandOf(netcat::nets[i].khz/1000.f)!=band;
   for(;;){int b=-1,most=0;for(unsigned i=0;i<netcat::netCount;i++){if(taken[i])continue;int c=0;for(auto& n:netcat::nets)if(hears(profileOf(n),profileOf(netcat::nets[i])))c++;if(c>most){most=c;b=i;}}
    if(b<0)break;for(unsigned i=0;i<netcat::netCount;i++)if(hears(profileOf(netcat::nets[i]),profileOf(netcat::nets[b])))taken[i]=true;add(profileOf(netcat::nets[b]),netcat::nets[b].place);}
  }

@@ -106,7 +106,7 @@ def nodes():
 
 CHANNEL_COUNT = 3
 STATUS = {
-    'version': VERSION, 'board': 'm9', 'board_name': 'Elecrow ThinkNode M9', 'max_power': 22, 'family': 'm9', 'button': '',
+    'version': VERSION, 'board': 'm9', 'board_name': 'Elecrow ThinkNode M9', 'max_power': 22, 'bands': [[863, 870], [915, 928]], 'family': 'm9', 'button': '',
     'absent': [], 'firmware': 'MeshMesh ' + VERSION, 'role': 'chat', 'node': ME, 'name': 'M9', 'network': 1,
     'build_sha256': '0' * 64, 'protocol': 'MeshCore', 'public_key': '5a7c21e0' + '0' * 56, 'channel': 'Public', 'channels': CHANNEL_COUNT,
     'public_message_limit': 133, 'unix_time': NOW, 'clock_source': 'phone', 'clock_age_seconds': 60, 'clock_conflict': False,
@@ -351,8 +351,8 @@ RADIO = ('frequency', 'bandwidth', 'sf', 'cr')
 def radio_set(values, mode='normal'):
     now = {k: CONFIG[k] for k in RADIO}
     nxt = {**now, **{k: values[k] for k in RADIO if k in values}}
-    if not 863 <= nxt['frequency'] <= 870:
-        return 'ERR invalid settings; 868 MHz range is 863..870'
+    if not any(a <= nxt['frequency'] <= b for a, b in ((863, 870), (915, 928))):
+        return 'ERR invalid settings; frequency 863-870 or 915-928 MHz'
     CONFIG.update({k: v for k, v in values.items() if k not in RADIO})
     if nxt != now:
         trial = CONFIG.get('radio_trial')

@@ -986,7 +986,7 @@
  "Найдено регионов: {0}": "Bulunan bölgeler: {0}",
  "Регионы не найдены": "Bölge bulunamadı",
  "{0} МГц · BW {1} · SF{2} · CR 4/{3}": "{0} MHz · BW {1} · SF{2} · CR 4/{3}",
- "{0} МГц вне диапазона платы MeshMesh (863–870 МГц)": "{0} MHz, MeshMesh kartının aralığı dışında (863–870 MHz)",
+ "{0} МГц вне диапазона платы MeshMesh ({1} МГц)": "{0} MHz, MeshMesh kartının aralığı dışında ({1} MHz)",
  "Полоса {0} кГц не поддерживается": "{0} kHz bant genişliği desteklenmiyor",
  "SF или CR вне допустимых значений": "SF veya CR izin verilen değerlerin dışında",
  "неизвестный формат": "bilinmeyen biçim",

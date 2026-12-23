@@ -306,7 +306,7 @@
  "net.already": "La scheda ha già queste impostazioni",
  "net.previous": "Ripristina le precedenti ({radio})",
  "net.disconnect": "Scollega",
- "net.outOfRange": "MeshMesh funziona a 863–870 MHz: questa rete non si può scrivere su una scheda con MeshMesh.",
+ "net.outOfRange": "MeshMesh funziona a 863–870, 915–928 MHz: questa rete non si può scrivere su una scheda con MeshMesh.",
  "net.badBandwidth": "MeshMesh supporta una banda di 62.5, 125, 250 o 500 kHz.",
  "net.noCatalogue": "Nessun catalogo: premi «Aggiorna catalogo» (serve internet).",
  "net.more": "Mostra altri ({n})",

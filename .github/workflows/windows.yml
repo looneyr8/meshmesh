@@ -1,0 +1,39 @@
+# The Windows app: its tests, a start on real Windows, the installer and the portable program.
+name: Windows app
+
+on:
+  push:
+    paths: ['windows/**', 'web/index.html', 'i18n/web/**', 'android/app/src/main/assets/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: windows
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: windows/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist
+      # Starts the packaged program: the page, its connection screen and the serial module must load.
+      - run: |
+          dist/win-unpacked/MeshMesh.exe --smoke="$(cygpath -w "$RUNNER_TEMP/smoke.json")"
+          cat "$RUNNER_TEMP/smoke.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meshmesh-windows
+          path: |
+            windows/dist/*.exe
+            ${{ runner.temp }}/smoke.json*
