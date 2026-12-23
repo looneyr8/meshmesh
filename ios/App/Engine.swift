@@ -141,7 +141,9 @@ final class Engine {
         case "wifi.leave": wifi.leave(a["ssid"] as? String); done(.success(nil))
         case "location.start": location.start(); done(.success(nil))
         case "location.stop": location.stop(); done(.success(nil))
-        case "notify.allow": UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in done(.success(nil)) }
+        case "notify.allow":
+            if CommandLine.arguments.contains("-smoke") { return done(.success(nil)) } // the question would cover the picture
+            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in done(.success(nil)) }
         case "notify": notify(a); done(.success(nil))
         case "qr": screen?.scanQr(done)
         case "share": screen?.share(text("text")); done(.success(nil))

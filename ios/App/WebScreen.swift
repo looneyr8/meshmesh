@@ -87,7 +87,11 @@ final class WebScreen: UIViewController, WKURLSchemeHandler, WKScriptMessageHand
         if url.scheme == "meshcore" { engine.on("link", url.absoluteString) } else if ["http", "https"].contains(url.scheme) { UIApplication.shared.open(url) }
     }
     func webView(_ w: WKWebView, didStartProvisionalNavigation n: WKNavigation!) { engine.on("page", false) }
-    func webView(_ w: WKWebView, didFinish n: WKNavigation!) { engine.on("page", true) }
+    func webView(_ w: WKWebView, didFinish n: WKNavigation!) { Engine.log("page shown"); engine.on("page", true) }
+    func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) {
+        Engine.log("page not loaded \(e.localizedDescription)")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in if self?.web.url == nil { self?.load() } }
+    }
     func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { Engine.log("page failed \(e.localizedDescription)") }
     func webViewWebContentProcessDidTerminate(_ w: WKWebView) { Engine.log("page gone"); engine.on("page", false); load() }
 

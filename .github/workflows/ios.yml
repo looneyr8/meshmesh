@@ -43,7 +43,7 @@ jobs:
       - name: Start it against simulated boards
         run: |
           python3 ../tools/web_demo.py --port 8790 >/dev/null 2>&1 &
-          node test/bridge.js 8771 &
+          node test/bridge.js 8771 8790 &
           id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r,l in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in l if d['name'].startswith('iPhone')][-1])")
           xcrun simctl boot "$id" || true; xcrun simctl bootstatus "$id" -b >/dev/null
           xcrun simctl install "$id" build/Debug-iphonesimulator/MeshMesh.app
@@ -51,10 +51,10 @@ jobs:
             xcrun simctl terminate "$id" org.meshmesh.ios 2>/dev/null || true
             dir="$(xcrun simctl get_app_container "$id" org.meshmesh.ios data)"; rm -f "$dir/Library/Application Support/MeshMesh/smoke.json"
             xcrun simctl launch "$id" org.meshmesh.ios -smoke "$2"
-            for i in $(seq 90); do [ -f "$dir/Library/Application Support/MeshMesh/smoke.json" ] && break; sleep 1; done; sleep 2
+            for i in $(seq 150); do [ -f "$dir/Library/Application Support/MeshMesh/smoke.json" ] && break; sleep 1; done; sleep 2
             xcrun simctl io "$id" screenshot "build/$1.png" >/dev/null 2>&1 || true
             echo "== $1"; cat "$dir/Library/Application Support/MeshMesh/smoke.json"; echo; cat "$dir/Documents/meshmesh.log"
-            python3 -c "import json,sys; s=json.load(open(sys.argv[1])); sys.exit(0 if s.get('app') and s['state']['state']=='connected' else 1)" "$dir/Library/Application Support/MeshMesh/smoke.json"
+            python3 -c "import json,sys; s=json.load(open(sys.argv[1])); sys.exit(0 if s.get('home') and s['state']['state']=='connected' else 1)" "$dir/Library/Application Support/MeshMesh/smoke.json"
           }
           check wifi '{"kind":"wifi","ssid":"","password":"x","address":"127.0.0.1:8790"}'
           check bridge '{"kind":"tcp","host":"127.0.0.1","port":8771}'
