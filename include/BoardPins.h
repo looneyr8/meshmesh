@@ -90,7 +90,7 @@ constexpr int led=-1, ledOn=HIGH;
 constexpr int spiClock=12, spiMiso=13, spiMosi=11, radioCs=10, radioIrq=14, radioReset=21, radioBusy=15, radioRxEn=-1;
 constexpr float radioTcxo=0.f;
 constexpr int sda=-1, scl=-1, oledReset=-1, button=0, vext=-1, vextOn=HIGH;
-constexpr int tftClock=4, tftData=5, tftReset=6, tftDc=7, tftCs=8;
+constexpr int tftClock=9, tftData=8, tftReset=7, tftDc=6, tftCs=5;
 constexpr int battery=-1, adcEnable=-1, gpsRx=-1, gpsTx=-1, gpsEnable=-1, gpsOn=HIGH, gpsReset=-1, buzzer=-1;
 constexpr float batteryScale=1.f;
 constexpr int led=-1, ledOn=HIGH;
