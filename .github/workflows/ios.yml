@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   ios:
-    runs-on: macos-26
+    runs-on: macos-26-intel # GitHub often has no Apple silicon free
     timeout-minutes: 40
     defaults:
       run:
@@ -35,7 +35,7 @@ jobs:
       - name: Build for the simulator
         run: |
           set -o pipefail
-          xcodebuild -project MeshMesh.xcodeproj -target MeshMesh -configuration Debug -sdk iphonesimulator ARCHS=arm64 CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" build | grep -E 'error:|BUILD' || exit 1
+          xcodebuild -project MeshMesh.xcodeproj -target MeshMesh -configuration Debug -sdk iphonesimulator ARCHS="$(uname -m)" CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" build | grep -E 'error:|BUILD' || exit 1
       - name: Start it against simulated boards
         run: |
           python3 ../tools/web_demo.py --port 8790 >/dev/null 2>&1 &
