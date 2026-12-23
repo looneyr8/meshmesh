@@ -43,6 +43,7 @@ jobs:
       - name: Start it against simulated boards
         run: |
           python3 ../tools/web_demo.py --port 8790 >/dev/null 2>&1 &
+          for i in $(seq 30); do curl -sf -o /dev/null http://127.0.0.1:8790/api/status && break; sleep 1; done
           node test/bridge.js 8771 8790 &
           id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r,l in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in l if d['name'].startswith('iPhone')][-1])")
           xcrun simctl boot "$id" || true; xcrun simctl bootstatus "$id" -b >/dev/null
