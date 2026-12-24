@@ -8,10 +8,10 @@ The Android app's screens and functions on an iPhone or iPad with iOS 16 or newe
 own page (`web/index.html`) with the Android app's connection screen (`host.js`). The logic behind it is the Windows
 app's (`windows/lib`), so all the apps change together.
 
-**Tested on a real iPhone** (iPhone 13 Pro Max, December 2026): 0.1.1 over Bluetooth to a board, and 1.0.0 installed over it
-with everything kept. Also checked: the shared logic by tests with simulated boards, and the app in Apple's simulator over
-HTTP and the TCP bridge. Not yet confirmed one by one on a phone: joining the board's Wi-Fi, the camera and notifications in
-the background.
+**Tested on a real iPhone** (iPhone 13 Pro Max, December 2026): 0.1.1 and 1.0.0, both over Bluetooth to a board. 1.0.0 was
+installed over 0.1.1 and kept everything. Also checked: the shared logic by tests with simulated boards, and the app in
+Apple's simulator over HTTP and the TCP bridge. Not yet confirmed one by one on a phone: joining the board's Wi-Fi, the
+camera and notifications in the background.
 
 ## Install from a Windows computer
 
