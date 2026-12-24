@@ -8,12 +8,20 @@
 import gzip
 import json
 import os
+import re
 
 try:
     Import('env')  # noqa: F821
 except NameError:  # imported by a check, not run by PlatformIO
     env = None
 LANGS = ['en', 'uk', 'es', 'pt', 'fr', 'de', 'it', 'pl', 'tr', 'zh', 'ja', 'ko', 'ar', 'id']
+
+
+def brand(text):
+    """The page and its texts say MeshMesh, as in the original project; the board shows its own name, Manymesh. The same
+    rule as windows/lib/brand.js: names of variables, the prefix of the version and the backup format stay."""
+    text = re.sub(r'MeshMesh(?!Web|Lang|\\s)', 'Manymesh', text).replace('MESHMESH', 'MANYMESH')
+    return re.sub(r"([`'])meshmesh-(?=wigle|wardrive|area|private|maps|backup-\$|\$\{g)", r'\1manymesh-', text)
 
 
 def packed(data):
@@ -34,7 +42,7 @@ def dictionaries(root):
     found = {}
     for code in LANGS:
         with open(os.path.join(root, 'i18n', 'web', code + '.json'), encoding='utf-8') as f:
-            found[code] = {k: v for k, v in json.load(f).items() if (v if isinstance(v, str) else any(v.values()))}
+            found[code] = {k: v for k, v in json.loads(brand(f.read())).items() if (v if isinstance(v, str) else any(v.values()))}
     keys = sorted(set().union(*found.values()))
     files = {}
     for code, d in found.items():
@@ -46,8 +54,8 @@ def dictionaries(root):
 def build(env):
     root = env.subst('$PROJECT_DIR')  # noqa: F821
     out_dir = os.path.join(env.subst('$BUILD_DIR'), 'web')  # noqa: F821
-    with open(os.path.join(root, 'web', 'index.html'), 'rb') as f:
-        page = f.read()
+    with open(os.path.join(root, 'web', 'index.html'), encoding='utf-8') as f:
+        page = brand(f.read()).encode()
     header = ['#pragma once\n// Made by tools/pio_web.py: web/index.html and i18n/web, gzip.\n#include <stdint.h>\n#include <stddef.h>\n',
               array('portalPage', packed(page)), 'static const size_t portalPageSize=sizeof(portalPage);\n']
     langs = []

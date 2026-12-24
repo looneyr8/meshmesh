@@ -20,7 +20,7 @@ bool decodePngTile(const uint8_t* png,size_t size,uint16_t* out,String& error);
 namespace {
 const char* DefaultTiles="https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 // OSM tile policy: identify the application; tiles are cached on SD.
-const char* Agent="MeshMesh/" MESHMM_VERSION " (ESP32-S3 ThinkNode M9 map viewer)";
+const char* Agent="Manymesh/" MESHMM_VERSION " (ESP32-S3 ThinkNode M9 map viewer)";
 char tileTemplate[160]="";
 volatile uint32_t ntpReceived=0;
 void ntpReady(struct timeval* tv){ntpReceived=uint32_t(tv->tv_sec);}

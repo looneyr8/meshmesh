@@ -319,7 +319,7 @@ class ServerMesh:public mesh::Mesh,public CommonCLICallbacks {
   }
   // CommonCLICallbacks
   void savePrefs() override{syncToConfig();if(!rejected.length())cliHandler.savePrefs(fs);}
-  const char* getFirmwareVer() override{return "v1.17.1-meshmesh";}
+  const char* getFirmwareVer() override{return "v1.17.1-manymesh";}
   const char* getBuildDate() override{return __DATE__;}
   bool formatFileSystem() override{for(auto* f:serverFiles)fs->remove(f);return true;} // only the server's files: MeshMesh data shares this file system
   void sendSelfAdvertisement(int delay,bool flood) override{mesh::Packet* p=createSelfAdvert();if(!p)return;if(flood)sendFloodScoped(defaultScope,p,delay,prefs.path_hash_mode+1);else sendZeroHop(p,delay);}

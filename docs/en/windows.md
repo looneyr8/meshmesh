@@ -9,8 +9,8 @@ and messages over the air. The rest is checked by unit tests and simulated board
 
 ## Name
 
-The program is called Manymesh from 1.0.0 (MeshMesh before). The firmware of the boards keeps the name MeshMesh, as in the
-original project. On its first start Manymesh copies the settings, message history and maps of the earlier program.
+The program is called Manymesh from 1.0.0 (MeshMesh before). The firmware of this fork's board is called Manymesh from
+0.35.0; its `status` answer still begins with `MeshMesh`, so earlier apps can compare versions. On its first start Manymesh copies the settings, message history and maps of the earlier program.
 
 ## Install
 

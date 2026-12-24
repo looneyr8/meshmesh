@@ -124,7 +124,7 @@ void drawChannelInfo(){
  text(x,y,fit(channelKind(*c),w,small),priv?violet:accent,small);y+=12;
  char hash[3];snprintf(hash,3,"%02X",channels::hashOf(c->secret));text(x,y,t("Hash ","Хеш ")+hash,faint,small);y+=16;
  if(priv){String key=channels::keyHex(c->secret);text(x,y,t("Key:","Ключ:"),dim,small);y+=10;for(int k=0;k<32;k+=16){text(x,y,key.substring(k,k+16),ink,small);y+=10;}y+=4;}
- String rows[3];unsigned n=wrap(channels::isPublic(c->secret)?t("Every MeshCore node has it","Он есть у каждого узла MeshCore"):t("Scan with MeshMesh or the MeshCore app","Сканируйте в MeshMesh или приложении MeshCore"),rows,priv&&actions>1?0:actions>1?2:3,w,small);
+ String rows[3];unsigned n=wrap(channels::isPublic(c->secret)?t("Every MeshCore node has it","Он есть у каждого узла MeshCore"):t("Scan with Manymesh or the MeshCore app","Сканируйте в Manymesh или приложении MeshCore"),rows,priv&&actions>1?0:actions>1?2:3,w,small);
  for(unsigned i=0;i<n;i++){text(x,y,rows[i],dim,small);y+=10;}
  Peer* list[MAX_CONTACTS];int people=chatContacts(list);inviteTo=people?(inviteTo%people+people)%people:0;selected=constrain(selected,0,actions-1);
  for(int i=0;i<actions;i++){int ry=218-(actions-i)*26,cx=x-2+(w+2)/2;bool focus=selected==i,danger=i==InfoLeave;target(x-2,ry,w+2,24,i);

@@ -2,15 +2,16 @@
 
 The app is called Manymesh from 1.0.0. Its name is put into the shared page and texts by the build (`windows/lib/brand.js`,
 `brand` in `android/app/build.gradle.kts`); the credit to MeshMesh and its author IKrasnodymov is on the start screen and in
-the settings (`aboutCard` in `host.js`). The boards' firmware is still called MeshMesh. Icons: `tools/app_icon.py`.
+the settings (`aboutCard` in `host.js`). The boards' firmware is called Manymesh from 0.35.0. Icons: `tools/app_icon.py`.
 
 The Android app's screens and functions on an iPhone or iPad with iOS 16 or newer, folder `ios/`. It shows the device's
 own page (`web/index.html`) with the Android app's connection screen (`host.js`). The logic behind it is the Windows
 app's (`windows/lib`), so all the apps change together.
 
-**Not yet tried on a real iPhone.** Checked: the shared logic by tests with simulated boards; the app itself in Apple's
-simulator, connected over HTTP and over the TCP bridge. The simulator has no Bluetooth: Bluetooth, pairing, joining the
-access point, the camera and notifications in the background need a real iPhone and a board.
+**Tested on a real iPhone** (iPhone 13 Pro Max, December 2026): 0.1.1 over Bluetooth to a board, and 1.0.0 installed over it
+with everything kept. Also checked: the shared logic by tests with simulated boards, and the app in Apple's simulator over
+HTTP and the TCP bridge. Not yet confirmed one by one on a phone: joining the board's Wi-Fi, the camera and notifications in
+the background.
 
 ## Install from a Windows computer
 

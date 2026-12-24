@@ -2,7 +2,7 @@
 
 The app is called Manymesh from 1.0.0. Its name is put into the shared page and texts by the build (`windows/lib/brand.js`,
 `brand` in `android/app/build.gradle.kts`); the credit to MeshMesh and its author IKrasnodymov is on the start screen and in
-the settings (`aboutCard` in `host.js`). The boards' firmware is still called MeshMesh. Icons: `tools/app_icon.py`.
+the settings (`aboutCard` in `host.js`). The boards' firmware is called Manymesh from 0.35.0. Icons: `tools/app_icon.py`.
 
 > Translated from the Russian original [docs/android.md](../android.md); when they differ, the original is current.
 

@@ -20,6 +20,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+from pio_web import brand
+
 ROOT = Path(__file__).resolve().parent.parent
 VERSION = dict(l.split('=', 1) for l in (ROOT/'versions.properties').read_text().split('\n') if '=' in l and not l.startswith('#'))['firmware'].strip()
 LANGS = ['en', 'uk', 'es', 'pt', 'fr', 'de', 'it', 'pl', 'tr', 'zh', 'ja', 'ko', 'ar', 'id']
@@ -430,7 +432,7 @@ def backup_command(line):
         if STATUS['storage']:
             return 'ERR filesystem already mounted; no format'
         STATUS.update(storage=True, radio=True)
-        return 'OK MeshMesh filesystem initialized'
+        return 'OK Manymesh filesystem initialized'
     if line.startswith('set autoadd '):
         STATUS['autoadd'] = int(line.split()[-1], 0)
         return 'OK autoadd'
@@ -520,7 +522,7 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         query = parse_qs(url.query)
         if url.path == '/':
-            page = (ROOT / 'web/index.html').read_text()
+            page = brand((ROOT / 'web/index.html').read_text())
             # Signed in already: the page keeps a login across a reload of the language this way.
             page = page.replace('<script id="i18n">', "<script>sessionStorage.setItem('mm-auth','Basic demo');"
                                 "const mmErr=m=>{document.documentElement.dataset.errors=(document.documentElement.dataset.errors||'')+m+' | '};"
@@ -536,7 +538,7 @@ class Handler(BaseHTTPRequestHandler):
             f = ROOT / 'i18n/web' / (url.path[6:-3] + '.json')
             if not f.exists():
                 return self.send(404, 'no', 'text/plain')
-            d = {k: v for k, v in json.loads(f.read_text()).items() if (v if isinstance(v, str) else any(v.values()))}
+            d = {k: v for k, v in json.loads(brand(f.read_text())).items() if (v if isinstance(v, str) else any(v.values()))}
             return self.send(200, 'globalThis.MeshMeshWebDict=' + json.dumps(d, ensure_ascii=False) + ';', 'application/javascript; charset=utf-8')
         if url.path == '/networks.json':  # the catalogue the app carries next to the page
             return self.send(200, (ROOT / 'site/networks.json').read_text(), 'application/json; charset=utf-8')

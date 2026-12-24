@@ -39,13 +39,15 @@ def lang_field(code):
 
 # Boards whose packages are installed and checked on real hardware (docs/verification.md).
 VERIFIED = {'m9', 'heltec_v4', 'gat562_30s', 'heltec_t114'}
-README = """MeshMesh {version} — {board}
+README = """Manymesh {version} — {board}
 
 Update (keeps key, settings, contacts and history):
   python -m esptool --chip {chip} --port PORT write-flash --flash-mode dio --flash-freq {freq} --flash-size {size} \\
     {boot} bootloader.bin 0x8000 partitions.bin 0xe000 boot_app0.bin 0x10000 firmware.bin
 
-Or in Chrome/Edge: https://ikrasnodymov.github.io/meshmesh/#install
+Or by USB cable in the Manymesh app for Windows or Android.
+
+Based on MeshMesh by IKrasnodymov (MIT licence): https://github.com/IKrasnodymov/meshmesh
 """
 
 
@@ -139,7 +141,7 @@ def main():
         for name, _ in parts:
             shutil.copyfile(package/name, target/name)
         name = board_json['name'].removeprefix('MeshMesh / ')
-        manifest = {'name': f'MeshMesh — {name}', 'version': version, 'new_install_prompt_erase': True,
+        manifest = {'name': f'Manymesh — {name}', 'version': version, 'new_install_prompt_erase': True,
                     'builds': [{'chipFamily': 'ESP32' if chip == 'esp32' else 'ESP32-S3',
                                 'parts': [{'path': n, 'offset': o, 'sha256': hashlib.sha256((package/n).read_bytes()).hexdigest()} for n, o in parts]}]}
         (target/'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')

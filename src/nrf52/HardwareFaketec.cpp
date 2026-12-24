@@ -38,7 +38,7 @@ void Hardware::begin() {
   if(panel){oled.clearDisplay();oled.display();}
   brightness(config.brightness);
   canvas=new GFXcanvas16(128,64);if(!canvas||!canvas->getBuffer()){Serial.println("FATAL framebuffer");while(true)delay(1000);}
-  font.begin(*canvas);font.setFont(u8g2_font_6x13_t_cyrillic);font.setFontMode(1);canvas->fillScreen(0);text(0,13,"MeshMesh");flush();
+  font.begin(*canvas);font.setFont(u8g2_font_6x13_t_cyrillic);font.setFontMode(1);canvas->fillScreen(0);text(0,13,"Manymesh");flush();
   pinMode(pins::button,INPUT_PULLUP);
   output(pins::led,!pins::ledOn);pinMode(pins::battery,INPUT);
   setGps(config.gps);
