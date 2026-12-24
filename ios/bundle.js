@@ -24,8 +24,10 @@ fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(path.join(web, 'i
 fs.writeFileSync(path.join(out, 'engine.js'), `(()=>{const defs=[${[...modules].map(([f, m]) => `\n// ${path.relative(repo, f)}\n(module,exports,require)=>{${m.code}\n}`)}];
 const made=[];const require=i=>{if(!made[i]){made[i]={exports:{}};defs[i](made[i],made[i].exports,require)}return made[i].exports};globalThis.Engine=require(${start});})();\n`);
 
+const brand = require('../windows/lib/brand');
 const copy = (from, to = path.basename(from)) => fs.copyFileSync(from, path.join(web, to));
-for (const f of ['web/index.html', 'site/networks.json', 'android/app/src/main/assets/host.js', 'android/app/src/main/assets/host.css']) copy(path.join(repo, f));
+for (const f of ['web/index.html', 'android/app/src/main/host/host.js']) fs.writeFileSync(path.join(web, path.basename(f)), brand.text(fs.readFileSync(path.join(repo, f), 'utf8')));
+for (const f of ['site/networks.json', 'android/app/src/main/assets/host.css']) copy(path.join(repo, f));
 for (const f of ['native.js', 'ios.css']) copy(path.join(__dirname, 'page', f));
 for (const f of fs.readdirSync(path.join(repo, 'i18n/web')).filter(f => f.endsWith('.json'))) copy(path.join(repo, 'i18n/web', f), 'i18n/' + f);
 fs.mkdirSync(path.join(out, 'own')); fs.copyFileSync(path.join(__dirname, 'i18n/en.json'), path.join(out, 'own/en.json'));

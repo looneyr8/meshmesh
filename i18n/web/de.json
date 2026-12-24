@@ -1830,9 +1830,9 @@
  "USB-устройство {0}": "USB-Gerät {0}",
  "Это USB-устройство не похоже на плату MeshMesh": "Dieses USB-Gerät ist keine MeshMesh-Platine",
  "Нет доступа к USB: разрешите его в запросе Android": "Kein USB-Zugriff: in der Android-Abfrage erlauben",
- "Основано на MeshMesh, автор IKrasnodymov": "Basiert auf MeshMesh von IKrasnodymov",
+ "Основано на {0}, автор IKrasnodymov": "Basiert auf {0} von IKrasnodymov",
  "Автор исходного проекта": "Autor des Originalprojekts",
- "Приложение основано на MeshMesh. Его создал IKrasnodymov вместе с участниками проекта.": "Diese App basiert auf MeshMesh, entwickelt von IKrasnodymov und den Mitwirkenden des Projekts.",
+ "Приложение основано на {0}. Его создал IKrasnodymov вместе с участниками проекта.": "Diese App basiert auf {0}, entwickelt von IKrasnodymov und den Mitwirkenden des Projekts.",
  "Исходный проект на GitHub": "Originalprojekt auf GitHub",
  "Радиосеть — MeshCore, автор Scott Powell.": "Das Funknetz ist MeshCore von Scott Powell.",
  "Лицензия (MIT)": "Lizenz (MIT)"

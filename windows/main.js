@@ -57,16 +57,15 @@ async function serve(request) {
     return data ? answer(data, 'application/octet-stream') : answer('', 'text/plain', 404);
   }
   const lang = /^i18n\/([a-z]{2})\.js$/.exec(name);
-  if (lang && i18n.LANGS.includes(lang[1])) return answer(`globalThis.MeshMeshWebDict=${q(brand.dictionary(i18n.dictionary(lang[1])))};`, TYPES.js);
+  if (lang && i18n.LANGS.includes(lang[1])) return answer(`globalThis.MeshMeshWebDict=${q(i18n.dictionary(lang[1]))};`, TYPES.js);
   if (name === 'index.html') {
     const add = (html, tag, text) => html.replace(tag, () => text + tag);
-    let html = brand.page(fs.readFileSync(path.join(WEB, name), 'utf8'));
+    let html = fs.readFileSync(path.join(WEB, name), 'utf8');
     html = add(html, '</head>', '<link rel="stylesheet" href="/host.css"><link rel="stylesheet" href="/win.css">');
     const at = html.lastIndexOf('</body>');
     return answer(html.slice(0, at) + '<script src="/host.js"></script><script src="/jsqr.js"></script><script src="/win.js"></script>' + html.slice(at), TYPES.html);
   }
   if (!['host.js', 'host.css', 'win.js', 'win.css', 'jsqr.js', 'networks.json'].includes(name)) return answer('', 'text/plain', 404);
-  if (name === 'host.js') return answer(brand.host(fs.readFileSync(path.join(WEB, name), 'utf8')), TYPES.js);
   return answer(fs.readFileSync(path.join(WEB, name)), TYPES[name.split('.').pop()]);
 }
 

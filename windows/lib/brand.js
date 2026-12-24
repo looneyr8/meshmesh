@@ -1,13 +1,8 @@
 'use strict';
-// This program is called Manymesh; the firmware of the boards and the original project are called MeshMesh. The page and
-// host.js are shared with the other apps, so the program's own name is put in where they show it.
+// The apps are called Manymesh. The page, host.js and the texts are shared with the firmware and the original project,
+// where the name is MeshMesh, so it is put in when an app is built (collect.js, ios/bundle.js, android/app/build.gradle.kts)
+// and in the texts of the program. Names of variables and the board's own "MeshMesh 0.34.1" (a pattern) stay.
 const NAME = 'Manymesh';
-const APP = 'Приложение MeshMesh', OWN = `Приложение ${NAME}`; // the card with the app's version: a key of the dictionaries
-const swap = (text, from, to) => { if (!text.includes(from)) throw new Error(`brand: "${from}" not found`); return text.replaceAll(from, () => to); };
-const PLACES = [['<p class="foot">', ' · <span'], ['<title>', '</title>'], ['class="home">', '</b>'], ["home:['", "'"], ["'')+'", "'}"], ["(${w}) ", '`'], ["`:'", "'}"]];
-/** web/index.html: the window's title and the name on the start and home screens. */
-const page = html => swap(PLACES.reduce((text, [before, after]) => swap(text, before + 'MeshMesh' + after, before + NAME + after), html), '<b>MESHMESH</b>', `<b>${NAME.toUpperCase()}</b>`);
-const host = js => swap(swap(js, "$('title').textContent='MeshMesh'", `$('title').textContent='${NAME}'`), APP, OWN);
-/** A dictionary of the page with the app's name in the texts about the app itself. */
-const dictionary = d => d && { ...d, [OWN]: (d[APP] || OWN).replace('MeshMesh', NAME) };
-module.exports = { NAME, page, host, dictionary };
+const text = s => s.replace(/MeshMesh(?!WebDict|Lang|\\s)/g, NAME).replaceAll('MESHMESH', NAME.toUpperCase())
+  .replace(/([`'])meshmesh-(?=wigle|wardrive|area|private|maps|backup-\$|\$\{g)/g, '$1manymesh-'); // saved files; the format 'meshmesh-backup' inside them stays
+module.exports = { NAME, text };

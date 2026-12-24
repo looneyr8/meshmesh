@@ -1,14 +1,19 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path');
-const brand = require('../lib/brand'), { bring } = require('../lib/move');
+const brand = require('../lib/brand'), { bring } = require('../lib/move'), i18n = require('../lib/i18n');
 const repo = path.join(__dirname, '../..'), read = f => fs.readFileSync(path.join(repo, f), 'utf8');
 
-test("the shared page and host.js show this program's name, the firmware keeps its own", () => {
-  const page = brand.page(read('web/index.html')), host = brand.host(read('android/app/src/main/assets/host.js'));
-  assert.match(page, /<title>Manymesh<\/title>/); assert.match(page, /<b>MANYMESH<\/b>/); assert.match(page, /home:\['Manymesh'/); assert.match(page, /replace\(\/\^MeshMesh/);
-  assert.match(host, /L`Приложение Manymesh`/); assert.match(host, /replace\(\/\^MeshMesh/);
-  assert.equal(brand.dictionary(JSON.parse(read('i18n/web/en.json')))['Приложение Manymesh'], 'Manymesh app');
-  assert.equal(brand.dictionary(null), null);
+test('the apps say Manymesh everywhere but in the credit to the original project', () => {
+  for (const f of ['web/index.html', 'android/app/src/main/host/host.js']) {
+    const left = brand.text(read(f)).match(/.{0,40}(MeshMesh|MESHMESH).{0,12}/g).filter(s => !/MeshMesh(WebDict|Lang)|\/\^MeshMesh\\s/.test(s));
+    assert.deepEqual(left, [], f);
+  }
+  assert.match(brand.text(read('web/index.html')), /file=`manymesh-backup-\$/); assert.match(brand.text(read('web/index.html')), /format:'meshmesh-backup'/);
+  const names = i18n.LANGS.filter(l => l !== 'ru'); i18n.init(path.join(repo, 'i18n/web'), path.join(__dirname, '../i18n'), 'en');
+  for (const l of names) for (const [k, v] of Object.entries(i18n.dictionary(l))) assert.ok(!/MeshMesh/.test(k + v), `${l}: ${k}`);
+  assert.equal(i18n.t('Это не MeshMesh: нет сервиса MeshMesh BLE'), 'Not Manymesh: no Manymesh BLE service');
+  assert.equal(i18n.t('Основано на {0}, автор IKrasnodymov', 'MeshMesh'), 'Based on MeshMesh by IKrasnodymov');
+  i18n.use('ru'); assert.equal(i18n.t('MeshMesh подключён'), 'Manymesh подключён');
 });
 test('the settings, history and maps of the earlier MeshMesh are taken over once', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mm-')), from = path.join(root, 'MeshMesh'), to = path.join(root, 'Manymesh');

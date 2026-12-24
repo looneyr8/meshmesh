@@ -1830,9 +1830,9 @@
  "USB-устройство {0}": "USB cihazı {0}",
  "Это USB-устройство не похоже на плату MeshMesh": "Bu USB cihazı MeshMesh kartına benzemiyor",
  "Нет доступа к USB: разрешите его в запросе Android": "USB erişimi yok: Android isteğinde izin verin",
- "Основано на MeshMesh, автор IKrasnodymov": "IKrasnodymov’un MeshMesh projesine dayanır",
+ "Основано на {0}, автор IKrasnodymov": "IKrasnodymov’un {0} projesine dayanır",
  "Автор исходного проекта": "Özgün projenin yazarı",
- "Приложение основано на MeshMesh. Его создал IKrasnodymov вместе с участниками проекта.": "Bu uygulama, IKrasnodymov ve projeye katkıda bulunanların geliştirdiği MeshMesh’e dayanır.",
+ "Приложение основано на {0}. Его создал IKrasnodymov вместе с участниками проекта.": "Bu uygulama, IKrasnodymov ve projeye katkıda bulunanların geliştirdiği {0}’e dayanır.",
  "Исходный проект на GitHub": "GitHub’daki özgün proje",
  "Радиосеть — MeshCore, автор Scott Powell.": "Radyo ağı, Scott Powell’ın MeshCore projesidir.",
  "Лицензия (MIT)": "Lisans (MIT)"

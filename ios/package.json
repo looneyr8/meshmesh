@@ -1,6 +1,6 @@
 {
   "name": "meshmesh-ios",
-  "version": "0.1.2",
+  "version": "1.0.0",
   "private": true,
   "description": "MeshMesh for iPhone: the shared logic (windows/lib) bundled for JavaScriptCore",
   "license": "MIT",

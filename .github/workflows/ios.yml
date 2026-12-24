@@ -4,7 +4,7 @@ name: iPhone app
 
 on:
   push:
-    paths: ['ios/**', 'windows/lib/**', 'web/index.html', 'i18n/web/**', 'android/app/src/main/assets/**', '.github/workflows/ios.yml']
+    paths: ['ios/**', 'windows/lib/**', 'web/index.html', 'i18n/web/**', 'android/app/src/main/assets/**', 'android/app/src/main/host/**', '.github/workflows/ios.yml']
   workflow_dispatch:
 
 permissions:

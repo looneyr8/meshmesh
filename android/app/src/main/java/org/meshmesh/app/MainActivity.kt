@@ -212,7 +212,7 @@ class MainActivity : ComponentActivity() {
     private fun page(): WebResourceResponse {
         val html = assets.open("web/index.html").bufferedReader().readText()
             .replaceFirst("</head>", "<link rel=\"stylesheet\" href=\"/assets/host.css\"></head>")
-            .replaceFirst("</body>", "<script src=\"/assets/host.js\"></script></body>")
+            .replaceFirst("</body>", "<script src=\"/assets/web/host.js\"></script></body>")
         return WebResourceResponse("text/html", "utf-8", ByteArrayInputStream(html.toByteArray()))
     }
 
@@ -338,7 +338,7 @@ class MainActivity : ComponentActivity() {
         val scanner = bluetooth?.bluetoothLeScanner ?: return@withBluetooth
         val callback = object : ScanCallback() {
             override fun onScanResult(type: Int, r: ScanResult) {
-                val name = r.scanRecord?.deviceName ?: r.device.name ?: "MeshMesh"
+                val name = r.scanRecord?.deviceName ?: r.device.name ?: "Manymesh"
                 bleFound[r.device.address] = JSONObject().put("id", r.device.address).put("name", name).put("rssi", r.rssi)
                     .put("bonded", r.device.bondState == android.bluetooth.BluetoothDevice.BOND_BONDED)
                 pushBle(false)

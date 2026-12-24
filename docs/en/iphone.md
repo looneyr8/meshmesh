@@ -1,4 +1,8 @@
-# MeshMesh for iPhone
+# Manymesh for iPhone
+
+The app is called Manymesh from 1.0.0. Its name is put into the shared page and texts by the build (`windows/lib/brand.js`,
+`brand` in `android/app/build.gradle.kts`); the credit to MeshMesh and its author IKrasnodymov is on the start screen and in
+the settings (`aboutCard` in `host.js`). The boards' firmware is still called MeshMesh. Icons: `tools/app_icon.py`.
 
 The Android app's screens and functions on an iPhone or iPad with iOS 16 or newer, folder `ios/`. It shows the device's
 own page (`web/index.html`) with the Android app's connection screen (`host.js`). The logic behind it is the Windows
@@ -10,7 +14,7 @@ access point, the camera and notifications in the background need a real iPhone 
 
 ## Install from a Windows computer
 
-`MeshMesh-VERSION-unsigned.ipa` has no Apple signature. [Sideloadly](https://sideloadly.io) signs it with your own Apple
+`Manymesh-VERSION-unsigned.ipa` has no Apple signature. [Sideloadly](https://sideloadly.io) signs it with your own Apple
 account and puts it on the phone. A free account is enough.
 
 1. Install Apple's iTunes and iCloud from Apple's site, not from the Microsoft Store (Sideloadly's site links to them),
@@ -48,7 +52,7 @@ most 3 such apps. With a paid Apple Developer account a signature lasts up to a 
 
 ## If something fails
 
-The Files app shows `meshmesh.log` in **On My iPhone → MeshMesh**: the steps of each connection, no PINs, passwords or
+The Files app shows `meshmesh.log` in **On My iPhone → Manymesh**: the steps of each connection, no PINs, passwords or
 messages. Nothing is sent anywhere.
 
 ## Build

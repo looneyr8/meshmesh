@@ -15,8 +15,13 @@ require(listOf(firmwareVersion, androidVersion).all { it.matches(Regex("(0|[1-9]
 // CI numbers each published build (pages.yml: MM_VERSION_CODE) so that the app can update itself from the site.
 val buildNumber = System.getenv("MM_VERSION_CODE")?.let { it.toInt().also { code -> require(code in 1..2100000000) } }
 val webAssets = layout.buildDirectory.dir("generated/webAssets")
+// The apps are called Manymesh; the shared page, host.js and texts say MeshMesh (windows/lib/brand.js does the same).
+fun brand(text: String) = text.replace(Regex("""MeshMesh(?!WebDict|Lang|\\s)"""), "Manymesh").replace("MESHMESH", "MANYMESH")
+    .replace(Regex("""([`'])meshmesh-(?=wigle|wardrive|area|private|maps|backup-\$|\$\{g)"""), "$1manymesh-")
 val copyWeb by tasks.registering(Copy::class) {
-    from(repo.resolve("web/index.html"))
+    filteringCharset = "UTF-8"
+    from(repo.resolve("web/index.html")) { filter { line -> brand(line) } }
+    from(repo.resolve("android/app/src/main/host/host.js")) { filter { line -> brand(line) } }
     // The networks catalogue the page offers without internet (site/networks.json, tools/networks.py).
     from(repo.resolve("site/networks.json"))
     into(webAssets.map { it.dir("web") })
@@ -30,7 +35,7 @@ val webDicts by tasks.registering {
     doLast {
         val dir = target.get().asFile.apply { mkdirs() }
         source.listFiles { f -> f.extension == "json" }!!.forEach { f ->
-            dir.resolve(f.nameWithoutExtension + ".js").writeText("globalThis.MeshMeshWebDict=" + f.readText() + ";\n")
+            dir.resolve(f.nameWithoutExtension + ".js").writeText("globalThis.MeshMeshWebDict=" + brand(f.readText()) + ";\n")
         }
     }
 }

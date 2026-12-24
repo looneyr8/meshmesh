@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Languages of the device page and the Android app (i18n/README.md). The Russian text of web/index.html,
-// android/.../assets/host.js and the app's Kotlin code is the key of i18n/web/<lang>.json:
+// android/.../host/host.js and the app's Kotlin code is the key of i18n/web/<lang>.json:
 //   L('текст'), L`текст ${x}` (the key has {0}, {1}… for the values) and the markup of web/index.html;
 //   plural(n,'одна','две','пять') — the key "одна|две|пять", its value the forms of the language with {n};
 //   I18n.t("текст {0}", x) in Kotlin; "_pieces" — the letters K Q R B N of the chess notation.
@@ -42,7 +42,7 @@ function keys(){
  const decode=s=>s.replace(/&nbsp;/g,'\u00a0').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&#(\d+);/g,(m,n)=>String.fromCodePoint(+n)).replace(/&amp;/g,'&');
  for(const part of markup.split(/<[^>]*>/)){const t=decode(part).trim();if(CYR.test(t))add(t,'markup','web/index.html')}
  for(const m of markup.matchAll(/\s(?:title|placeholder|aria-label|value)="([^"]*)"/g)){const t=decode(m[1]).trim();if(CYR.test(t))add(t,'markup','web/index.html')}
- scan(fs.readFileSync(path.join(ROOT,'android/app/src/main/assets/host.js'),'utf8'),'host.js');
+ scan(fs.readFileSync(path.join(ROOT,'android/app/src/main/host/host.js'),'utf8'),'host.js');
  // Kotlin: I18n.t("…") with the Russian text as it is written.
  const kt=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?kt(path.join(d,e.name)):e.name.endsWith('.kt')?[path.join(d,e.name)]:[]);
  for(const f of kt(path.join(ROOT,'android/app/src/main/java'))){
