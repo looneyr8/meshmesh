@@ -34,16 +34,15 @@ jobs:
       # The Microsoft Store package, signed here with a throwaway certificate, installed and started like the program.
       - run: npm run store
       - name: Install and start the Store package
-        shell: pwsh
+        shell: powershell
         run: |
           $c = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=MeshMesh Test' -CertStoreLocation Cert:\CurrentUser\My
-          Export-Certificate $c -FilePath "$env:RUNNER_TEMP\t.cer" | Out-Null
+          Export-Certificate -Cert $c -FilePath "$env:RUNNER_TEMP\t.cer" | Out-Null
           Import-Certificate "$env:RUNNER_TEMP\t.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
           Import-Certificate "$env:RUNNER_TEMP\t.cer" -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
           $test = "$env:RUNNER_TEMP\store-test.appx"; Copy-Item (Get-Item dist\*-store.appx) $test
           $signtool = (Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe' | Sort-Object FullName | Select-Object -Last 1).FullName
           & $signtool sign /fd SHA256 /sha1 $c.Thumbprint $test; if ($LASTEXITCODE) { exit 1 }
-          Import-Module Appx -UseWindowsPowerShell -WarningAction SilentlyContinue
           Add-AppxPackage $test
           $p = Get-AppxPackage MeshMeshTest; $p | Format-List PackageFullName, InstallLocation, Status
           $out = "$env:RUNNER_TEMP\store.json"
