@@ -30,4 +30,12 @@ for (const f of ['web/index.html', 'android/app/src/main/host/host.js']) fs.writ
 for (const f of ['site/networks.json', 'android/app/src/main/assets/host.css']) copy(path.join(repo, f));
 for (const f of ['native.js', 'ios.css']) copy(path.join(__dirname, 'page', f));
 for (const f of fs.readdirSync(path.join(repo, 'i18n/web')).filter(f => f.endsWith('.json'))) copy(path.join(repo, 'i18n/web', f), 'i18n/' + f);
-fs.mkdirSync(path.join(out, 'own')); fs.copyFileSync(path.join(__dirname, 'i18n/en.json'), path.join(out, 'own/en.json'));
+// own/: the texts of the iPhone app itself. The shared ones speak of Android's prompts: elsewhere than in English, which
+// has its own wording for them, iOS takes its place.
+fs.mkdirSync(path.join(out, 'own'));
+const read = f => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {}), EMULATOR = '; 10.0.2.2 — компьютер для эмулятора Android.';
+for (const f of fs.readdirSync(path.join(__dirname, 'i18n'))) {
+  const own = read(path.join(__dirname, 'i18n', f)), shared = f === 'en.json' ? {} : read(path.join(repo, 'i18n/web', f));
+  const phone = Object.fromEntries(Object.entries(shared).filter(([, v]) => typeof v === 'string' && v.includes('Android')).map(([k, v]) => [k, k === EMULATOR ? '.' : v.replaceAll('Android', 'iOS')]));
+  fs.writeFileSync(path.join(out, 'own', f), JSON.stringify({ ...phone, ...own }));
+}

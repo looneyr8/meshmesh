@@ -436,8 +436,8 @@ class MeshService : Service() {
         val previous = lastSeen
         lastSeen = incoming.map(key).toSet()
         if (first || previous == null) return !first
-        val fresh = incoming.filter { key(it) !in previous }.takeLast(5)
         val alerts = Alerts(Prefs(this).alerts)
+        val fresh = incoming.filter { key(it) !in previous && !alerts.hidden(it) }.takeLast(5)
         val me = status.optString("name")
         for (m in fresh) {
             val id = Alerts.conversation(m)
@@ -471,12 +471,15 @@ class MeshService : Service() {
             notify(ID_NODE + (p.optString("id").hashCode() and 0xFFFF), I18n.t("Новый узел"), p.optString("name").ifBlank { p.optString("id") }, "node/" + p.optString("id"), alerts)
     }
 
+    private fun withoutBlocked(games: JSONArray, alerts: Alerts) =
+        JSONArray((0 until games.length()).map { games.getJSONObject(it) }.filter { !alerts.hiddenId(it.optString("peer")) })
+
     private suspend fun pollChess(api: DeviceApi) {
         val reply = api.request("GET", "/api/chess", null)
         if (reply.status != 200) return
-        val games = JSONObject(reply.body).optJSONArray("games") ?: return
-        // One notification per game, replaced by its next news; a tap opens the board.
         val alerts = Alerts(Prefs(this).alerts)
+        val games = withoutBlocked(JSONObject(reply.body).optJSONArray("games") ?: return, alerts)
+        // One notification per game, replaced by its next news; a tap opens the board.
         chessGames?.takeIf { alerts.chess }?.let { before ->
             for (n in ChessNews.between(before, games))
                 notify(ID_CHESS + (n.game.toIntOrNull(16) ?: 0), I18n.t("Шахматы · {0}", n.title), n.text, "board/${n.game}", alerts)
@@ -488,8 +491,8 @@ class MeshService : Service() {
     private suspend fun pollDuel(api: DeviceApi) {
         val reply = api.request("GET", "/api/duel", null)
         if (reply.status != 200) return
-        val games = JSONObject(reply.body).optJSONArray("games") ?: return
         val alerts = Alerts(Prefs(this).alerts)
+        val games = withoutBlocked(JSONObject(reply.body).optJSONArray("games") ?: return, alerts)
         duelGames?.takeIf { alerts.chess }?.let { before ->
             for (n in DuelNews.between(before, games))
                 notify(ID_DUEL + (n.game.toIntOrNull(16) ?: 0), n.title, n.text, "duel/${n.game}", alerts)
@@ -503,7 +506,7 @@ class MeshService : Service() {
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         notifications.notify(id, Notification.Builder(this, if (alerts.sound && !alerts.quietAt()) CHANNEL_MESSAGES else CHANNEL_QUIET)
             .setSmallIcon(R.drawable.ic_stat).setColor(0xFF1FC2AE.toInt())
-            .setContentTitle(title).setContentText(text).setStyle(Notification.BigTextStyle().bigText(text))
+            .setContentTitle(alerts.clean(title)).setContentText(alerts.clean(text)).setStyle(Notification.BigTextStyle().bigText(alerts.clean(text)))
             .setContentIntent(open).setAutoCancel(true).build())
     }
 

@@ -93,6 +93,14 @@ test('archive survives a restart and sets the clock once', async () => {
   assert.equal(seen.filter(([, b]) => b?.includes('clock')).length, 1);
   a = new ArchiveApi(link(run(4, 5)), dir, key); assert.equal(JSON.parse((await a.request('GET', '/api/messages')).body).length, 5);
 });
+test('blocked people and hidden words', () => {
+  const chan = 'FF0123456789ABCD', a = new Alerts(JSON.stringify({ blocked: [{ ids: ['AA'], name: 'Kim' }, { room: '11', name: 'Ann' }], mask: '(^|[^\\p{L}\\p{N}])(?:f+u+c+k+\\p{L}*|хуй)(?![\\p{L}\\p{N}])|操你妈' }));
+  const m = (source, name, destination = '01') => ({ source, name, destination });
+  assert.ok(a.hidden(m('AA', 'Renamed'))); assert.ok(a.hidden(m('99', 'kim ', chan))); assert.ok(!a.hidden(m('99', 'Kim')), 'somebody else of that name writes directly');
+  assert.ok(a.hidden(m('11', 'Ann'))); assert.ok(!a.hidden(m('11', 'Bob'))); assert.ok(a.hiddenId('AA')); assert.ok(!a.hiddenId('11'));
+  assert.equal(a.clean('what the FUCKING, fuck!'), 'what the *******, ****!'); assert.equal(a.clean('ХУЙ 你操你妈'), '*** 你***');
+  assert.equal(new Alerts('{"mask":"("}').clean('text'), 'text'); assert.ok(!new Alerts(null).hidden(m('AA', 'Kim')));
+});
 test('alerts', () => {
   const chan = 'FF0123456789ABCD', node = '1A2B3C4D5E6F7081'; let a = new Alerts(null);
   assert.equal(a.forMessage(node, 'привет', 'Igor'), 'message'); assert.equal(a.forMessage('ALL', 'всем', 'Igor'), null); assert.equal(a.forMessage('ALL', '@[igor] тут?', 'Igor'), 'mention');

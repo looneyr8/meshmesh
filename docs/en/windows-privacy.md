@@ -3,11 +3,12 @@
 Last updated: 24 December 2026
 
 Manymesh connects your computer to your own MeshCore radio board. It has no accounts, no advertising and no analytics, and
-its publisher runs no server: nothing you do in the app is sent to the publisher.
+its publisher runs no server: nothing you do in the app is sent to the publisher, unless you send an email yourself, for example to
+report a message. The policy for all the Manymesh apps: [privacy.md](privacy.md).
 
 ## What stays on your computer
 
-- Settings, such as the last board, the Wi-Fi passwords of boards you connected to and your language. The passwords are
+- Settings, such as the last board, the Wi-Fi passwords of boards you connected to, your language, and the people and words you blocked. The passwords are
   stored as plain text in your Windows user folder.
 - Your message history and the maps you downloaded.
 - A log of connection steps for solving problems. It holds no messages, passwords or PINs, but a network's or computer's
