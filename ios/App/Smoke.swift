@@ -20,22 +20,40 @@ enum Smoke {
                 guard (asked && (state == "failed" || o["home"] as? String ?? "" != "")) || Date() > end else { return }
                 timer.invalidate(); try? Data(text.utf8).write(to: Engine.folder.appendingPathComponent("smoke.json"))
                 if let t = CommandLine.arguments.firstIndex(of: "-tour"), t + 1 < CommandLine.arguments.count,
-                   let steps = try? JSONSerialization.jsonObject(with: Data(CommandLine.arguments[t + 1].utf8)) as? [String] { tour(steps, 0, screen) }
+                   let steps = try? JSONSerialization.jsonObject(with: Data(CommandLine.arguments[t + 1].utf8)) as? [String] { tour(steps, 0, 0, spec, engine, screen) }
             }
         }
         #endif
     }
     #if targetEnvironment(simulator)
-    private static func tour(_ steps: [String], _ n: Int, _ screen: WebScreen) {
-        guard n < steps.count else { return }
+    /// A step counts once the page that ran it is still there, connected and painted: a busy simulator may stop the page's
+    /// process, and the app then loads it anew at the connection screen. The step is connected and run again.
+    private static func tour(_ steps: [String], _ n: Int, _ tries: Int, _ spec: String, _ engine: Engine, _ screen: WebScreen) {
+        guard n < steps.count, tries < 12 else { return }
         let mark = Engine.folder.appendingPathComponent("shot-\(n)")
-        screen.web.evaluateJavaScript(steps[n] + ";document.activeElement?.blur();0") { _, error in
-            if let error { Engine.log("tour \(n) \(error)") }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
-                screen.web.evaluateJavaScript("document.getElementById('notice').textContent='';0") { _, _ in
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                        try? Data().write(to: mark)
-                        Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { t in if !FileManager.default.fileExists(atPath: mark.path) { t.invalidate(); tour(steps, n + 1, screen) } }
+        func again(_ why: String) {
+            Engine.log("tour \(n) again: \(why)")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) { tour(steps, n, tries + 1, spec, engine, screen) }
+        }
+        let ready = "typeof MeshHost==='undefined'?'loading':document.getElementById('app').hidden||!document.getElementById('tiles').innerText?'offline':'ready'"
+        screen.web.evaluateJavaScript(ready) { value, _ in
+            guard value as? String == "ready" else {
+                if value as? String == "offline" { engine.call("connect", "[\(Engine.json(spec))]") }
+                return again(value as? String ?? "no answer")
+            }
+            screen.web.evaluateJavaScript(steps[n] + ";window.tourStep=\(n);document.activeElement?.blur();0") { _, error in
+                if let error { return again("\(error)") }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
+                    screen.web.callAsyncJavaScript("""
+                    document.getElementById('notice').textContent='';
+                    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+                    return window.tourStep===\(n)&&!document.getElementById('app').hidden
+                    """, arguments: [:], in: nil, in: .page) { result in
+                        guard case .success(let ok) = result, ok as? Bool == true else { return again("\(result)") }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                            Engine.log("tour \(n) shown"); try? Data().write(to: mark)
+                            Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { t in if !FileManager.default.fileExists(atPath: mark.path) { t.invalidate(); tour(steps, n + 1, 0, spec, engine, screen) } }
+                        }
                     }
                 }
             }
