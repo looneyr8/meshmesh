@@ -42,7 +42,7 @@
  "Плата не найдена по Bluetooth: включён ли BLE и рядом ли она?": "The board was not found over Bluetooth: is BLE on, and is it nearby?",
  "Сопряжение не удалось. Если плату прошивали заново, удалите её в параметрах Bluetooth Windows и повторите": "Pairing failed. If the board was flashed again since, remove it in Windows Bluetooth settings and try again",
  "Плата разрывает связь Bluetooth сразу после подключения. Удалите её в параметрах Bluetooth Windows, отключите от неё телефон и повторите": "The board drops the Bluetooth link right after it connects. Remove it in Windows Bluetooth settings, disconnect any phone from it and try again",
- "Открыть MeshMesh": "Open MeshMesh",
+ "Открыть {0}": "Open {0}",
  "Выйти": "Quit",
  "Неверный адрес": "Invalid address",
  "Ссылка скопирована": "Link copied",
