@@ -60,6 +60,12 @@ named at the top of each file: a change in `android/.../link`, `api`, `flash` or
 Windows texts are in `windows/i18n/en.json`, over `i18n/web`. The version is in `windows/package.json`.
 `.github/workflows/windows.yml` builds and starts the program on Windows.
 
+**Microsoft Store package.** `npm run store` on Windows writes `dist/MeshMesh-VERSION-store.appx`, unsigned: the Store signs it. The build
+installs it with a throwaway certificate and starts it. Before an upload, `build.appx` in `package.json` needs the three
+values of Partner Center's Product identity page (`identityName`, `publisher`, `publisherDisplayName`), and the version must
+start at 1.0.0 or higher, as the Store refuses 0.x. An installed package keeps its settings and `meshmesh.log` in
+`%LOCALAPPDATA%\Packages\<package>\LocalCache\Roaming\MeshMesh`.
+
 ## If something fails
 
 `%APPDATA%\MeshMesh\meshmesh.log` lists the steps of each connection (no PINs, passwords or messages; a network's or
