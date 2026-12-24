@@ -38,4 +38,4 @@ The app contacts these services, which see your internet address, as with any we
 
 ## Contact
 
-Use the support contact on the app's page in the Microsoft Store. Changes to this policy are published on this page.
+Questions about privacy or the app: [manymesh@cooney-email.com](mailto:manymesh@cooney-email.com). Changes to this policy are published on this page.
