@@ -60,6 +60,8 @@ npm start          # run from the sources
 npm run dist       # dist/: installer and portable program; on Linux this needs wine
 ```
 
+The Store listing points to the [privacy policy](windows-privacy.md).
+
 `collect.js` copies the page, `host.js` and the dictionaries into `windows/web/`. `lib/` holds ports of the Android classes
 named at the top of each file: a change in `android/.../link`, `api`, `flash` or `MeshService.kt` belongs there too.
 Windows texts are in `windows/i18n/en.json`, over `i18n/web`. The version is in `windows/package.json`.
@@ -73,7 +75,7 @@ installs it with a throwaway certificate and starts it. `build.appx` in
 
 ## If something fails
 
-`%APPDATA%\MeshMesh\meshmesh.log` lists the steps of each connection (no PINs, passwords or messages; a network's or
+`%APPDATA%\Manymesh\meshmesh.log` lists the steps of each connection (no PINs, passwords or messages; a network's or
 computer's name may be in it). If the program closes by itself, the last lines show where. Nothing is sent anywhere.
 
 **The Bluetooth link drops right after it connects:** the app tries four times. If it still fails, remove the board in

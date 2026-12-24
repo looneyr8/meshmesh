@@ -5,7 +5,7 @@ const repo = path.join(__dirname, '../..'), read = f => fs.readFileSync(path.joi
 
 test("the shared page and host.js show this program's name, the firmware keeps its own", () => {
   const page = brand.page(read('web/index.html')), host = brand.host(read('android/app/src/main/assets/host.js'));
-  assert.match(page, /<title>Manymesh<\/title>/); assert.match(page, /home:\['Manymesh'/); assert.match(page, /replace\(\/\^MeshMesh/);
+  assert.match(page, /<title>Manymesh<\/title>/); assert.match(page, /<b>MANYMESH<\/b>/); assert.match(page, /home:\['Manymesh'/); assert.match(page, /replace\(\/\^MeshMesh/);
   assert.match(host, /L`Приложение Manymesh`/); assert.match(host, /replace\(\/\^MeshMesh/);
   assert.equal(brand.dictionary(JSON.parse(read('i18n/web/en.json')))['Приложение Manymesh'], 'Manymesh app');
   assert.equal(brand.dictionary(null), null);
