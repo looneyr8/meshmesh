@@ -33,6 +33,25 @@ class AlertsTest {
         assertEquals(node, Alerts.conversation(JSONObject().put("source", node).put("destination", "0000000000000001")))
     }
 
+    @Test fun blockedPeople() {
+        val a = Alerts("""{"blocked":[{"ids":["$node"],"name":"Kim"},{"room":"1111111111111111","name":"Ann"}]}""")
+        val m = { source: String, name: String, to: String -> JSONObject().put("source", source).put("name", name).put("destination", to) }
+        assertTrue(a.hidden(m(node, "Renamed", "01")))
+        assertTrue(a.hidden(m("99", "kim ", chan)))
+        assertFalse(a.hidden(m("99", "Kim", "01"))) // somebody else of that name writes directly
+        assertTrue(a.hidden(m("1111111111111111", "Ann", "01")))
+        assertFalse(a.hidden(m("1111111111111111", "Bob", "01")))
+        assertTrue(a.hiddenId(node)); assertFalse(a.hiddenId("1111111111111111"))
+        assertFalse(Alerts(null).hidden(m(node, "Kim", chan)))
+    }
+
+    @Test fun offensiveWordsAreMasked() { // the pattern is made by host.js maskSource()
+        val a = Alerts(JSONObject().put("mask", "(^|[^\\p{L}\\p{N}])(?:f+u+c+k+\\p{L}*|хуй)(?![\\p{L}\\p{N}])|操你妈").toString())
+        assertEquals("what the *******, ****!", a.clean("what the FUCKING, fuck!"))
+        assertEquals("*** 你***", a.clean("ХУЙ 你操你妈"))
+        assertEquals("text", Alerts("{\"mask\":\"(\"}").clean("text"))
+    }
+
     @Test fun quietHoursAcrossMidnight() {
         val a = Alerts("""{"quiet":true,"from":"23:00","to":"07:00"}""")
         val at = { h: Int, m: Int -> Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, h); set(Calendar.MINUTE, m) } }

@@ -14,7 +14,7 @@ enum Smoke {
              state:window.MeshHost?JSON.parse(MeshNative.state()):null,version:MeshNative.version(),storages:MeshNative.mapStorages(),app:!document.getElementById('app').hidden,home:document.getElementById('tiles')?.innerText||''})
             """) { value, error in
                 let text = value as? String ?? "{\"error\":\(Engine.json(error?.localizedDescription ?? "none"))}", o = Engine.object(text) ?? [:]
-                if o["host"] as? Bool == true, !asked { asked = true; engine.call("connect", "[\(Engine.json(spec))]") }
+                if o["host"] as? Bool == true, !asked { asked = true; screen.web.evaluateJavaScript("document.querySelector('[data-safe=agree]')?.click(); 0"); engine.call("connect", "[\(Engine.json(spec))]") }
                 let state = (o["state"] as? [String: Any])?["state"] as? String
                 guard (asked && (state == "failed" || o["home"] as? String ?? "" != "")) || Date() > end else { return }
                 timer.invalidate(); try? Data(text.utf8).write(to: Engine.folder.appendingPathComponent("smoke.json"))

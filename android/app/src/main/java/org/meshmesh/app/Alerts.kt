@@ -20,6 +20,29 @@ class Alerts(json: String?) {
     private val from = minutes(o.optString("from", "23:00"))
     private val to = minutes(o.optString("to", "07:00"))
 
+    // Blocked people and hidden words (host.js, "Safety").
+    private class Blocked(val room: String, val ids: List<String>, val name: String)
+    private val blocked = o.optJSONArray("blocked")?.let { a ->
+        (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { b ->
+            Blocked(b.optString("room"), b.optJSONArray("ids")?.let { l -> (0 until l.length()).map { l.optString(it) } } ?: emptyList(), b.optString("name").trim())
+        }
+    } ?: emptyList()
+    private val mask = o.optString("mask").ifEmpty { null }?.let { runCatching { Regex(it, RegexOption.IGNORE_CASE) }.getOrNull() }
+
+    /** Sent by a blocked person: by ID, by the author's name in a room, in channels by name as well. */
+    fun hidden(m: JSONObject): Boolean = blocked.any { b ->
+        val named = b.name.isNotEmpty() && b.name.equals(m.optString("name").trim(), ignoreCase = true)
+        if (b.room.isNotEmpty()) m.optString("source") == b.room && named
+        else m.optString("source") in b.ids || isChannel(conversation(m)) && named
+    }
+    fun hiddenId(id: String) = blocked.any { it.room.isEmpty() && id in it.ids }
+
+    /** Offensive words as asterisks. */
+    fun clean(text: String): String = mask?.replace(text) { r ->
+        val before = r.groupValues.getOrElse(1) { "" }
+        before + "*".repeat(r.value.codePointCount(before.length, r.value.length))
+    } ?: text
+
     fun mode(conversation: String): String =
         per.optString(conversation).ifEmpty { o.optString(kind(conversation)).ifEmpty { if (kind(conversation) == "pub") "mention" else "all" } }
 

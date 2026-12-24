@@ -156,7 +156,7 @@ function createWindow() {
     if (SMOKE) smoke();
   });
   web.on('did-start-navigation', d => { if (d.isMainFrame && !d.isSameDocument) ready = false; }); // not the page's own #routes
-  const outside = url => { if (/^https?:/i.test(url)) shell.openExternal(url); };
+  const outside = url => { if (/^(https?|mailto):/i.test(url)) shell.openExternal(url); };
   web.setWindowOpenHandler(({ url }) => { outside(url); return { action: 'deny' }; });
   web.on('will-navigate', (e, url) => { if (!url.startsWith(ORIGIN + '/')) { e.preventDefault(); if (/^meshcore:/i.test(url)) channelLink(url); else outside(url); } });
   web.on('render-process-gone', (e, d) => { log('page gone', d.reason, d.exitCode); if (!quitting) win.reload(); });

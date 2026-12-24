@@ -21,5 +21,6 @@
  "Нет доступа к камере: разрешите его в настройках iPhone": "No access to the camera: allow it for MeshMesh in iPhone Settings",
  "Неверный адрес": "Invalid address",
  "Эта сборка установлена не с сайта: обновлять её нужно вручную": "This build does not update itself: install a newer version by hand",
- "Мост": "Bridge"
+ "Мост": "Bridge",
+ "Для обновления подключите плату кабелем USB к компьютеру или телефону с Android": "To update, connect the board by USB cable to a computer"
 }

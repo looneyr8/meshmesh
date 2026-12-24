@@ -88,7 +88,7 @@ function renderPanel(){
  else if(s.state==='failed')h+=`<div class="card hstate">${ic('failed','bad')}<div class="bad" style="flex:1">${esc(s.message||L('Не удалось подключиться'))}</div>${s.flash?`<button class="btn primary" data-hflash="retry">${L`Повторить`}</button>`:''}</div>`;
  const last=H.prefs.last;
  if(last&&last.kind&&!busy)h+=`<h3>${L`Последнее устройство`}</h3><div class="card">${row('data-hlast','radio','acc',last.label||'MeshMesh',L`${KIND[last.kind]?.[1]} · подключиться снова`,'',false)}</div>`;
- panel.innerHTML=updateCard(false)+h+`<p class="foot"><a href="${ORIGINAL}" target="_blank" rel="noopener">${L`Основано на ${ORIGIN}, автор IKrasnodymov`}</a></p>`}
+ panel.innerHTML=updateCard(false)+h+`<p class="foot"><a href="${ORIGINAL}" target="_blank" rel="noopener">${L`Основано на ${ORIGIN}, автор IKrasnodymov`}</a></p><p class="foot"><button type="button" class="hlinkb" data-safe="rules">${L`Правила общения`}</button> · ${legal()}</p>`}
 
 // The apps are built from the original project MeshMesh: its author is credited on the start screen and in the settings,
 // and the licences of both projects ask for their notices to go with every copy.
@@ -102,7 +102,7 @@ function updatePending(){return ['available','downloading','ready'].includes(H.u
 function markConnect(list){if(!updatePending()&&!fwNewer())return;const t=$(list).querySelector('[data-go="connect"]');if(t)t.insertAdjacentHTML('beforeend','<span class="hdot"></span>')}
 const pageRenderHome=window.renderHome,pageRenderSettings=window.renderSettings;
 window.renderHome=function(){pageRenderHome();markConnect('tiles');renderHomeLink()};
-window.renderSettings=function(){pageRenderSettings();markConnect('settingsList');setHtml(hostBox('aboutApp','p-settings','beforeend'),aboutCard())};
+window.renderSettings=function(){pageRenderSettings();markConnect('settingsList');setHtml(hostBox('safetyRow','settingsList','afterend'),safetyRow());setHtml(hostBox('aboutApp','p-settings','beforeend'),aboutCard())};
 function updateCard(always){const u=H.upd,st=u.state,mb=u.size?L` · ${(u.size/1048576).toFixed(1)} МБ`:'';
  if(!always&&!['available','downloading','ready'].includes(st))return'';
  const text=st==='available'?L`Доступна версия ${esc(u.name)}${mb}`:st==='downloading'?L`Загрузка ${esc(u.name)}: ${u.progress|0}%`:st==='ready'?L('Загружено: подтвердите установку в окне Android'):st==='checking'?L('Проверка…'):L`Версия ${esc(N.version())}`;
@@ -229,6 +229,100 @@ $('builder').querySelector('p').textContent=L('Нужен интернет на 
 $('standalone').closest('details').querySelector('summary').textContent=L('Карты без устройства');
 $('standalone').closest('details').querySelector('p').textContent=L('Карты, сохранённые в телефоне, и подготовка новых. Для подготовки нужен интернет.');
 $('standalone').textContent=L('Открыть карты');
+
+// Safety: blocking people, hiding offensive words and reporting. The mesh has no server, so all of it works on this
+// device: request() drops what a blocked person sent and masks the words before the page sees them. The settings travel
+// with the notification settings (setAlerts), and the app applies the same rules in the background (Alerts.kt, alerts.js).
+const CONTACT='manymesh@cooney-email.com',PRIVACY='https://github.com/looneyr8/meshmesh/blob/main/docs/en/privacy.md',RULES=1;
+// Slurs and the strongest abuse only; "*" stands for any ending. More words are the person's own choice (alerts.badWords).
+const BAD=['fuck*','motherfuck*','cunt*','nigger*','nigga*','faggot*','retarded','kikes','whore*','slut','sluts','bitch*','asshole*','cocksucker*','dickhead*','twat','twats','wanker*',
+ 'puta','putas','maricon*','maricón*','cabron*','cabrón*','gilipollas','caralho','viado*','buceta*','encule*','enculé*','salope*','connard*','pute','putes','fotze*','hurensohn*','wichser*','arschloch*','schlampe*',
+ 'puttana','puttane','frocio','vaffanculo','stronzo','stronzi','kurwa','kurwy','chuj*','jebać','jebany','orospu*','siktir*','kontol*','memek','ngentot*',
+ 'хуй*','хуё*','хуе*','пизд*','ебат*','ебан*','ёбан*','бляд*','пидор*','пидар*','підор*','操你妈','傻逼','くたばれ','씨발','병신','개새끼','شرموطة','قحبة'];
+const LOOKS={a:'[a@4]',e:'[e3]',i:'[i1!]',o:'[o0]',s:'[s$5]'},UNSPACED=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
+/** The pattern of the hidden words as text, for the page and the app alike (no look-behind: iOS 16.0 lacks it). */
+function maskSource(){if(alerts.filter===false)return'';
+ const part=w=>{const any=w.endsWith('*');return [...(any?w.slice(0,-1):w)].map(c=>LOOKS[c]?LOOKS[c]+'+':/\s/.test(c)?'\\s+':/\p{L}/u.test(c)?c+'+':/[\\^$.*+?()[\]{}|]/.test(c)?'\\'+c:c).join('')+(any?'\\p{L}*':'')};
+ const words=[...new Set([...BAD,...(alerts.badWords||[])].map(w=>String(w).trim().toLowerCase()).filter(w=>w&&w!=='*'))],glued=words.filter(w=>UNSPACED.test(w)).map(part);
+ return `(^|[^\\p{L}\\p{N}])(?:${words.filter(w=>!UNSPACED.test(w)).map(part).join('|')})(?![\\p{L}\\p{N}])`+(glued.length?'|'+glued.join('|'):'')}
+let maskRx=null;
+function saveSafety(){alerts.mask=maskSource();maskRx=alerts.mask?new RegExp(alerts.mask,'giu'):null;saveAlerts()}
+function mask(t){return maskRx&&t?String(t).replace(maskRx,(m,sep)=>(sep||'')+'*'.repeat([...m].length-[...(sep||'')].length)):t}
+const sameName=(a,b)=>!!a&&!!b&&a.trim().toLowerCase()===b.trim().toLowerCase();
+// A blocked person: {ids,name}, or {room,name} for an author in a room, whose posts carry the room's ID. In channels
+// only the name tells people apart.
+function isHidden(m){return !m.outgoing&&(alerts.blocked||[]).some(b=>b.room?m.source===b.room&&sameName(m.name,b.name):b.ids.includes(m.source)||isChan(dest(m))&&sameName(m.name,b.name))}
+const blockedId=id=>(alerts.blocked||[]).find(b=>!b.room&&b.ids.includes(id));
+const pageRequest=window.request;
+window.request=async function(path,data){const r=await pageRequest(path,data);if(data!==undefined||!r||typeof r!=='object')return r;
+ const clean=m=>{const name=mask(m.name),text=mask(m.text);return name===m.name&&text===m.text?m:{...m,name,...m.text===undefined?{}:{text},raw:{name:m.name,text:m.text}}};
+ if(path==='/api/messages')return r.filter(m=>!isHidden(m)).map(m=>m.outgoing?m:clean(m));
+ if(path==='/api/nodes')return r.map(clean);
+ if((path==='/api/chess'||path==='/api/duel')&&r.games)r.games=r.games.filter(g=>!blockedId(g.peer)).map(clean);
+ return r};
+const realName=x=>x.raw?.name||x.name||x.id||x.source;
+function block(who){const {name,room,id}=who;let b;
+ if(room)b={room,name};
+ else{const twins=peers.filter(p=>sameName(realName(p),name));b={ids:[...new Set([id,...(twins.length===1?[twins[0].id]:[])])],name}}
+ alerts.blocked=[...(alerts.blocked||[]),b];saveSafety();history=history.filter(m=>!isHidden(m));$('messages').dataset.fingerprint='';render();refreshSoon();
+ notify(L`Заблокировано: ${mask(name)}. Отменить можно в настройках, «Безопасность»`,'ok')}
+function unblock(b){alerts.blocked=(alerts.blocked||[]).filter(x=>x!==b);saveSafety();refreshSoon();render()}
+
+let sheetEl=null,sheetMust=false,sheetFor=null;
+function closeSheet(){sheetEl?.remove();sheetEl=null;sheetMust=false}
+function openSheet(html,must){closeSheet();sheetMust=!!must;sheetEl=document.createElement('div');sheetEl.className='hsheet';
+ sheetEl.innerHTML=`<div class="card" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`;document.body.append(sheetEl);sheetEl.firstChild.focus()}
+const legal=()=>`<a href="${PRIVACY}" target="_blank" rel="noopener">${L`Политика конфиденциальности`}</a>`;
+function rulesSheet(must){openSheet(`<h2>${L`Правила общения`}</h2><p>${L`MeshMesh показывает сообщения других людей, переданные по радио. Пользуясь приложением, вы соглашаетесь:`}</p><ul><li>${L`не отправлять угрозы, травлю, разжигание ненависти, сексуальные и незаконные материалы: мы не терпим ни их, ни тех, кто их рассылает;`}</li><li>${L`соблюдать правила радиосвязи своей страны.`}</li></ul>
+ <p>${L`Кнопка ⋯ у сообщения блокирует его автора или отправляет нам жалобу. Мы читаем каждую.`}</p><p class="small muted">${L`Сервера нет: сообщения идут от платы к плате, и удалить их у других нельзя. Блокировка и фильтр слов скрывают их в этом приложении.`}</p><p class="small">${legal()}</p><div class="btns">${must?`<button class="btn primary" data-safe="agree">${L`Согласен`}</button>`:`<button class="btn" data-safe="close">${L`Закрыть`}</button>`}</div>`,must)}
+/** What the sheet is about: a message, or a node by its ID. */
+function menuFor(m,p){sheetFor=m?{m,name:realName(m),id:m.source,room:!isChan(dest(m))&&peer(m.source)?.type===3?m.source:''}:{p,name:realName(p),id:p.id,room:''};
+ const already=!m&&blockedId(p.id);
+ openSheet(`<h2>${esc(mask(sheetFor.name))}</h2>${m?`<p class="hquote">${esc(cutBytes(m.text,160))}</p>`:''}<div class="hacts"><button class="btn" data-safe="report">${L`Пожаловаться`}</button>${already?`<button class="btn" data-safe="unblock">${L`Разблокировать`}</button>`:`<button class="btn danger" data-safe="block">${L`Заблокировать`}</button>`}<button class="btn" data-safe="close">${L`Отмена`}</button></div>`)}
+function reportText(){const {m,p,name,id}=sheetFor,at=m?new Date(m.time*1000):null;
+ return [`Report from MeshMesh ${N.version()}`,`From: ${name} (${id})`,...(m?[`Where: ${isChan(dest(m))?'channel '+nodeName(dest(m)):'direct message'}`,`When: ${m.time>1600000000?at.toISOString():'unknown'}`,'','Message:',m.raw?.text||m.text]:[`Node type: ${p.type}`]),'','What is wrong with it:',''].join('\n')}
+function reportSheet(){const text=reportText();
+ openSheet(`<h2>${L`Пожаловаться`}</h2><p>${L`Жалоба уйдёт письмом разработчику приложения: ${CONTACT}. В ней имя отправителя, его ID и текст сообщения.`}</p><pre class="hquote" dir="auto">${esc(text)}</pre><div class="hacts"><a class="btn primary" target="_blank" href="mailto:${CONTACT}?subject=${encodeURIComponent('Report: MeshMesh')}&body=${encodeURIComponent(text)}">${L`Отправить письмом`}</a><button class="btn" data-safe="copy">${L`Скопировать текст`}</button>${sheetFor.p&&blockedId(sheetFor.id)?'':`<button class="btn danger" data-safe="block">${L`Заблокировать`}</button>`}<button class="btn" data-safe="close">${L`Закрыть`}</button></div>`)}
+document.addEventListener('click',e=>{if(sheetEl&&e.target===sheetEl&&!sheetMust){closeSheet();return}
+ const t=e.target.closest('[data-safe]');if(!t)return;e.preventDefault();e.stopPropagation();const a=t.dataset.safe;
+ if(a==='agree'){try{localStorage.setItem('mm-rules',RULES)}catch{}closeSheet()}
+ else if(a==='close')closeSheet();
+ else if(a==='rules')rulesSheet(false);
+ else if(a==='menu'){const m=chatRows[t.dataset.i];if(m)menuFor(m)}
+ else if(a==='msg'){const m=history.find(x=>msgKey(x)===param);if(m)menuFor(m)}
+ else if(a==='node'){const p=peer(param);if(p)menuFor(null,p)}
+ else if(a==='report')reportSheet();
+ else if(a==='copy')copyText(reportText(),L('Текст скопирован'));
+ else if(a==='block'){const who=sheetFor;closeSheet();block(who)}
+ else if(a==='unblock'){const b=t.dataset.b!==undefined?alerts.blocked[t.dataset.b]:blockedId(sheetFor.id);closeSheet();if(b)unblock(b)}
+ else if(a==='filter'){alerts.filter=alerts.filter===false;saveSafety();refreshSoon();renderSafety()}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetEl&&!sheetMust)closeSheet()});
+document.addEventListener('change',e=>{if(e.target.id!=='badWords')return;alerts.badWords=e.target.value.split(',').map(w=>w.trim()).filter(Boolean).slice(0,50);saveSafety();refreshSoon()});
+const hostBack=MeshHost.back;
+MeshHost.back=function(){if(sheetEl){if(sheetMust)return false;closeSheet();return true}return hostBack()};
+// Offensive words are not sent either while the filter is on.
+const pageSend=window.send;
+window.send=function(){if(maskRx&&mask($('text').value)!==$('text').value){notify(L('В сообщении есть оскорбительные слова: измените текст. Фильтр выключается в настройках, «Безопасность»'),'warn');return}return pageSend()};
+const pageRenderChat=window.renderChat,pageRenderMsg=window.renderMsg,pageRenderNode=window.renderNode,pageRender=window.render;
+window.renderChat=function(){pageRenderChat();
+ for(const b of $('messages').querySelectorAll('.bubble[data-i]:not(.out)')){const meta=b.querySelector('.meta');if(meta&&!meta.querySelector('[data-safe]'))meta.insertAdjacentHTML('beforeend',`<button type="button" class="hmore" data-safe="menu" data-i="${b.dataset.i}" aria-label="${L('Пожаловаться или заблокировать')}" title="${L('Пожаловаться или заблокировать')}">⋯</button>`)}};
+const safeButton=what=>`<button class="btn" data-safe="${what}" style="width:100%;margin-top:12px">${L`Пожаловаться или заблокировать`}</button>`;
+window.renderMsg=function(){pageRenderMsg();const m=history.find(x=>msgKey(x)===param);setHtml(hostBox('msgSafe','msgCard','afterend'),m&&!m.outgoing?safeButton('msg'):'')};
+window.renderNode=function(){pageRenderNode();const p=peer(param),b=p&&blockedId(p.id);setHtml(hostBox('nodeSafe','nodeCard','afterend'),!p?'':b?`<button class="btn" data-safe="unblock" data-b="${alerts.blocked.indexOf(b)}" style="width:100%;margin-top:12px">${L`Разблокировать`}</button>`:safeButton('node'))};
+// Its own page under «Настройки».
+PAGES.safety=[L('Безопасность'),'settings'];
+$('p-settings').insertAdjacentHTML('afterend','<section class="page" id="p-safety" hidden></section>');
+window.render=function(){pageRender();if(route==='safety'&&auth)renderSafety()};
+function safetyRow(){return `<div class="list"><button class="row" data-go="safety"><span class="icbox" style="width:34px;height:34px;border-radius:8px;background:var(--card);display:grid;place-items:center;font-size:18px;flex:none">${ic('lock','info')}</span><span class="main"><b>${L`Безопасность`}</b><small>${L`Блокировка, фильтр слов, правила, конфиденциальность`}</small></span><span class="go">${ic('next')}</span></button></div>`}
+function renderSafety(){const v=$('p-safety');if(document.activeElement?.id==='badWords')return;const on=alerts.filter!==false,list=alerts.blocked||[];
+ setHtml(v,`<div class="card" style="padding:4px 0"><div class="set"><span class="name">${L`Скрывать оскорбительные слова`}<small>${L`Звёздочки вместо них в сообщениях, именах и уведомлениях; отправить их тоже нельзя`}</small></span><button type="button" class="sw${on?' on':''}" data-safe="filter" role="switch" aria-checked="${on}" aria-label="${L`Скрывать оскорбительные слова`}"></button></div></div>
+ ${on?`<div class="card pad" style="margin-top:10px"><label class="field" style="margin-top:0">${L`Скрывать также эти слова`}<input id="badWords" placeholder="${L('Слова через запятую')}" value="${esc((alerts.badWords||[]).join(', '))}" autocomplete="off" autocapitalize="none"></label></div>`:''}
+ <h3>${L`Заблокированные`}</h3><div class="card" style="padding:4px 0">${list.length?list.map((b,i)=>`<div class="set"><span class="name">${esc(mask(b.name||b.ids?.[0]||''))}<small class="mono">${esc(b.room||b.ids[0])}</small></span><button class="btn" data-safe="unblock" data-b="${i}">${L`Разблокировать`}</button></div>`).join(''):`<div class="hempty">${L`Никто не заблокирован. Кнопка ⋯ у сообщения блокирует его автора.`}</div>`}</div>
+ <p class="small faint" style="margin:10px 4px">${L`Блокировка действует в этом приложении. На экране платы сообщения остаются.`}</p>
+ <div class="hacts"><button class="btn" data-safe="rules">${L`Правила общения`}</button><a class="btn" href="${PRIVACY}" target="_blank" rel="noopener">${L`Политика конфиденциальности`}</a><a class="btn" href="mailto:${CONTACT}" target="_blank">${L`Написать нам`}: ${CONTACT}</a></div>`)}
+saveSafety();
+let agreed=0;try{agreed=+localStorage.getItem('mm-rules')||0}catch{}
+if(agreed<RULES)rulesSheet(true);
 
 H.upd=JSON.parse(N.updateInfo());
 H.prefs=JSON.parse(N.prefs());const last=H.prefs.last;

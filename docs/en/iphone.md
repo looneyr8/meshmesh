@@ -1,6 +1,8 @@
 # Manymesh for iPhone
 
-The app is called Manymesh from 1.0.0. Its name is put into the shared page and texts by the build (`windows/lib/brand.js`,
+The app is called Manymesh from 1.0.0. From 1.1.0 its ID is `org.manymesh.ios` (`org.meshmesh.ios` before): iOS takes it for
+another app, so 1.1.0 installs next to an older one with fresh settings and message history; what is on the board stays there.
+Its name is put into the shared page and texts by the build (`windows/lib/brand.js`,
 `brand` in `android/app/build.gradle.kts`); the credit to MeshMesh and its author IKrasnodymov is on the start screen and in
 the settings (`aboutCard` in `host.js`). The boards' firmware is called Manymesh from 0.35.0. Icons: `tools/app_icon.py`.
 
@@ -27,7 +29,7 @@ account and puts it on the phone. A free account is enough.
    **Settings → Privacy & Security → Developer Mode**, turn it on and let the phone restart.
 
 With a free account the app stops opening after 7 days until it is installed again the same way, over the old one;
-settings and messages stay. Sideloadly can renew it by itself while the computer sees the phone. A free account runs at
+settings and messages stay (from 1.0.0 to 1.1.0 they do not, see above). Sideloadly can renew it by itself while the computer sees the phone. A free account runs at
 most 3 such apps. With a paid Apple Developer account a signature lasts up to a year.
 
 ## Connect
@@ -51,6 +53,14 @@ most 3 such apps. With a paid Apple Developer account a signature lasts up to a 
 | BACK | a swipe from the left edge |
 | Maps in the phone or on its SD card | maps in the phone |
 
+## Safety
+
+The same in all the apps from 1.1.0 (`host.js`, "Safety"): the **⋯** button on a message, and **Report or block** on a node's page,
+block its sender or prepare an email to the developer. Offensive words are shown as asterisks and are not sent; **Settings →
+Safety** turns this off, adds words, and lists the blocked people. The community rules are accepted at the first start.
+It works in the app: there is no server, and the board's own screen still shows everything. In channels people are told apart by name only,
+so a blocked name is hidden there, whoever uses it.
+
 ## If something fails
 
 The Files app shows `meshmesh.log` in **On My iPhone → Manymesh**: the steps of each connection, no PINs, passwords or
@@ -61,3 +71,11 @@ messages. Nothing is sent anywhere.
 On a Mac with Xcode: `cd ios && npm ci && npm run build && xcodegen generate`, then open `MeshMesh.xcodeproj` and choose
 your team. `npm test` runs the logic's tests on any computer. `.github/workflows/ios.yml` does all of it and keeps the
 `.ipa` as an artifact.
+
+`.github/workflows/ios-store.yml` signs the app and sends it to App Store Connect, once these repository secrets exist:
+
+- `APPLE_TEAM_ID`: Apple Developer, Membership details.
+- `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`: App Store Connect, Users and Access, Integrations, a team key with the Admin role (Apple signs in
+  the cloud with it). The `.p8` file can be downloaded once.
+
+The app ID `org.manymesh.ios` needs the Hotspot Configuration capability. **Signing and uploading are not tested yet**: they need the paid account.

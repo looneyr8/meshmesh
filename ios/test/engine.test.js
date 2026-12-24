@@ -27,6 +27,17 @@ test('Bluetooth: scan, connect, commands, messages kept, news in the background,
   await until(() => p.notes.length === 1); assert.equal(p.notes[0].title, 'Kim'); assert.match(p.notes[0].key, /^message/); assert.equal(p.notes[0].route, 'chat/AAAA');
   p.fire('ble.closed', { reason: '' }); assert.equal(p.state().state, 'lost'); await until(() => p.notes.length === 2);
 });
+test('in the background nothing comes from a blocked person, and offensive words are hidden', async () => {
+  const b = board(), p = phone({ answer: b.answer }); p.fire('page', true); p.call('setAlerts', JSON.stringify({ blocked: [{ ids: ['BBBB'], name: 'Pest' }], mask: '(^|[^\\p{L}])(?:darn)(?![\\p{L}])' }));
+  p.call('connect', ble); await settled(p); b.messages = [{ source: 'AAAA', name: 'Kim', destination: '01', id: 1, session: 1, text: 'first' }];
+  p.fire('visible', false); await sleep(200);
+  b.messages.push({ source: 'BBBB', name: 'Pest', destination: '01', id: 2, session: 1, text: 'spam' }, { source: 'AAAA', name: 'Kim', destination: '01', id: 3, session: 1, text: 'oh darn!' }); b.rx++;
+  await until(() => p.notes.length === 1); await sleep(150); assert.deepEqual(p.notes.map(n => [n.title, n.text]), [['Kim', 'oh ****!']]);
+});
+test('the texts of an iPhone do not speak of Android', () => {
+  const p0 = phone();
+  for (const l of ['en', 'de', 'zh']) { const d = JSON.parse(p0.serve(`i18n/${l}.js`).text.replace(/^[^{]*/, '').replace(/;$/, '')); assert.doesNotMatch(d['Для обновления подключите плату кабелем USB к компьютеру или телефону с Android'], /Android/); assert.doesNotMatch(d['В Android'], /Android/); }
+});
 for (const where of ['connect', 'services', 'pair', 'listen']) test(`Bluetooth: a link lost at "${where}" is made again`, async () => {
   const p = phone({ answer: board().answer, drops: [where] }); p.call('connect', ble); await settled(p);
   assert.equal(p.state().state, 'connected'); assert.equal(p.attempts, 2);

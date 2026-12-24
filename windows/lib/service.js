@@ -213,7 +213,7 @@ class MeshService {
     this.#lastSeen = new Set(incoming.map(key));
     if (first || !before) return !first;
     const alerts = this.#alerts();
-    for (const m of incoming.filter(x => !before.has(key(x))).slice(-5)) {
+    for (const m of incoming.filter(x => !before.has(key(x)) && !alerts.hidden(x)).slice(-5)) {
       const id = conversation(m), how = alerts.forMessage(id, m.text || '', status.name || ''); if (!how) continue;
       const from = m.name?.trim() ? m.name : m.source;
       this.#notify('message' + key(m), (how === 'mention' ? '@ ' : '') + (isChannel(id) ? `${await this.#channelName(api, id)} · ${from}` : from), m.text || '', 'chat/' + id);
@@ -232,12 +232,12 @@ class MeshService {
     if (before) for (const p of list) if (!before.has(p.id)) this.#notify('node' + p.id, t('Новый узел'), p.name || p.id, 'node/' + p.id);
   }
   async #pollGames(api, mine) {
-    const alerts = this.#alerts(), games = async route => { const r = await api.request('GET', route, null); return r.status === 200 && mine === this.#poll ? JSON.parse(r.body).games || null : null; };
+    const alerts = this.#alerts(), games = async route => { const r = await api.request('GET', route, null); return r.status === 200 && mine === this.#poll ? JSON.parse(r.body).games?.filter(g => !alerts.hiddenId(g.peer)) || null : null; };
     const chess = await games('/api/chess');
     if (chess) { if (this.#chess && alerts.chess) for (const n of chessNews(this.#chess, chess)) this.#notify('chess' + n.game, t('Шахматы · {0}', n.title), n.text, 'board/' + n.game); this.#chess = chess; }
     const duel = await games('/api/duel'); // firmware 0.33.0 and newer
     if (duel) { if (this.#duel && alerts.chess) for (const n of duelNews(this.#duel, duel)) this.#notify('duel' + n.game, n.title, n.text, 'duel/' + n.game); this.#duel = duel; }
   }
-  #notify(id, title, text, route) { const a = this.#alerts(); this.env.notify({ id, title, text, route, silent: !a.sound || a.quietAt() }); }
+  #notify(id, title, text, route) { const a = this.#alerts(); this.env.notify({ id, title: a.clean(title), text: a.clean(text), route, silent: !a.sound || a.quietAt() }); }
 }
 module.exports = { MeshService, DEVICE_ADDRESS };

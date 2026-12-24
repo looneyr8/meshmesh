@@ -1,0 +1,59 @@
+# Signs the iPhone app and sends it to App Store Connect, where TestFlight and the App Store take it from. Started by hand
+# (Actions, "iPhone app to App Store Connect", Run workflow). It needs the paid Apple Developer Program and these repository
+# secrets: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 (the whole text of the .p8 file). See docs/en/iphone.md.
+# A pull request that changes the build only makes the archive, unsigned.
+name: iPhone app to App Store Connect
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['ios/project.yml', 'ios/Store.entitlements', '.github/workflows/ios-store.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  store:
+    runs-on: macos-26-intel
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm test
+      - name: XcodeGen
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
+      - name: Archive
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project MeshMesh.xcodeproj -scheme MeshMesh -configuration Release -destination 'generic/platform=iOS' -archivePath build/Manymesh.xcarchive \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" CODE_SIGNING_ALLOWED=NO archive | grep -E 'error:|warning: .*swift|ARCHIVE' || exit 1
+          app=build/Manymesh.xcarchive/Products/Applications/MeshMesh.app
+          test -f "$app/PrivacyInfo.xcprivacy"
+          # The export keeps the entitlements of the archived app's signature: an ad hoc one carries them.
+          codesign --force --sign - --entitlements Store.entitlements "$app"
+          codesign --display --entitlements - "$app"
+          /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' -c 'Print CFBundleShortVersionString' -c 'Print CFBundleVersion' "$app/Info.plist"
+      - name: Sign and upload
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for v in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do [ -n "${!v}" ] || { echo "::error::The secret $v is missing (Settings, Secrets and variables, Actions)"; exit 1; }; done
+          key="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"; (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$key"); trap 'rm -f "$key"' EXIT
+          /usr/libexec/PlistBuddy -c 'Add method string app-store-connect' -c 'Add destination string upload' -c 'Add signingStyle string automatic' \
+            -c "Add teamID string $APPLE_TEAM_ID" -c 'Add manageAppVersionAndBuildNumber bool false' build/export.plist
+          xcodebuild -exportArchive -archivePath build/Manymesh.xcarchive -exportOptionsPlist build/export.plist -exportPath build/export \
+            -allowProvisioningUpdates -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"

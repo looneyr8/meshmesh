@@ -84,7 +84,7 @@ final class WebScreen: UIViewController, WKURLSchemeHandler, WKScriptMessageHand
     }
     func webView(_ w: WKWebView, createWebViewWith c: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? { if let u = action.request.url { leave(u) }; return nil }
     private func leave(_ url: URL) {
-        if url.scheme == "meshcore" { engine.on("link", url.absoluteString) } else if ["http", "https"].contains(url.scheme) { UIApplication.shared.open(url) }
+        if url.scheme == "meshcore" { engine.on("link", url.absoluteString) } else if ["http", "https", "mailto"].contains(url.scheme) { UIApplication.shared.open(url) }
     }
     func webView(_ w: WKWebView, didStartProvisionalNavigation n: WKNavigation!) { engine.on("page", false) }
     func webView(_ w: WKWebView, didFinish n: WKNavigation!) { Engine.log("page shown"); engine.on("page", true) }
