@@ -198,8 +198,8 @@ Duel* DuelNet::invite(uint64_t peer,Duel::Kind kind,int color){
   *g=Duel();g->kind=kind;g->peer=peer;g->id=id;strlcpy(g->name,p->name,sizeof g->name);g->state=Duel::Inviting;g->started=unixNow();
   char head[24];
   if(kind==Duel::Checkers){g->mine=uint8_t(color==2?random(2):color&1);g->game.reset();snprintf(head,sizeof head,"%s%04X new %c",TagCheckers,id,g->mine==checkers::White?'w':'b');
-    send(*g,String(head)+(g->mine==checkers::White?tr(" · MeshMesh checkers: you play Black"," · шашки MeshMesh: вы играете чёрными"):tr(" · MeshMesh checkers: you play White"," · шашки MeshMesh: вы играете белыми")));}
-  else{g->mine=0;g->home.fleet.random(seed());snprintf(head,sizeof head,"%s%04X new",TagSea,id);send(*g,String(head)+tr(" · MeshMesh sea battle"," · морской бой MeshMesh"));}
+    send(*g,String(head)+(g->mine==checkers::White?tr(" · Manymesh checkers: you play Black"," · шашки Manymesh: вы играете чёрными"):tr(" · Manymesh checkers: you play White"," · шашки Manymesh: вы играете белыми")));}
+  else{g->mine=0;g->home.fleet.random(seed());snprintf(head,sizeof head,"%s%04X new",TagSea,id);send(*g,String(head)+tr(" · Manymesh sea battle"," · морской бой Manymesh"));}
   changed(*g);return g;
 }
 bool DuelNet::accept(Duel& g){

@@ -109,15 +109,15 @@
   "ru": "Шахматы: идут шесть партий, завершите одну",
   "text": "国际象棋：六局进行中，先结束一局"
  },
- "2c55656b": {
-  "en": " · MeshMesh chess: you play Black",
-  "ru": " · шахматы MeshMesh: вы играете чёрными",
-  "text": " · MeshMesh 国际象棋: 你执黑"
+ "cbff3573": {
+  "en": " · Manymesh chess: you play Black",
+  "ru": " · шахматы Manymesh: вы играете чёрными",
+  "text": " · Manymesh 国际象棋: 你执黑"
  },
- "18818e2c": {
-  "en": " · MeshMesh chess: you play White",
-  "ru": " · шахматы MeshMesh: вы играете белыми",
-  "text": " · MeshMesh 国际象棋: 你执白"
+ "bc42b03c": {
+  "en": " · Manymesh chess: you play White",
+  "ru": " · шахматы Manymesh: вы играете белыми",
+  "text": " · Manymesh 国际象棋: 你执白"
  },
  "1853c6ab": {
   "en": "Chess: cannot save games",
@@ -784,20 +784,20 @@
   "ru": "Идут шесть игр, завершите одну",
   "text": "六局进行中,先结束一局"
  },
- "693b9cbd": {
-  "en": " · MeshMesh checkers: you play Black",
-  "ru": " · шашки MeshMesh: вы играете чёрными",
-  "text": " · MeshMesh 西洋跳棋: 你执黑"
+ "7851a0d5": {
+  "en": " · Manymesh checkers: you play Black",
+  "ru": " · шашки Manymesh: вы играете чёрными",
+  "text": " · Manymesh 西洋跳棋: 你执黑"
  },
- "4ae0fde2": {
-  "en": " · MeshMesh checkers: you play White",
-  "ru": " · шашки MeshMesh: вы играете белыми",
-  "text": " · MeshMesh 西洋跳棋: 你执白"
+ "54ea678a": {
+  "en": " · Manymesh checkers: you play White",
+  "ru": " · шашки Manymesh: вы играете белыми",
+  "text": " · Manymesh 西洋跳棋: 你执白"
  },
- "bfba4d09": {
-  "en": " · MeshMesh sea battle",
-  "ru": " · морской бой MeshMesh",
-  "text": " · MeshMesh 海战棋"
+ "3e9da09d": {
+  "en": " · Manymesh sea battle",
+  "ru": " · морской бой Manymesh",
+  "text": " · Manymesh 海战棋"
  },
  "32b66c9b": {
   "en": "Games: cannot save",
@@ -4152,10 +4152,10 @@
   "ru": "Он есть у каждого узла MeshCore",
   "text": "每个 MeshCore 节点都有"
  },
- "ad3ac0ea": {
-  "en": "Scan with MeshMesh or the MeshCore app",
-  "ru": "Сканируйте в MeshMesh или приложении MeshCore",
-  "text": "用 MeshMesh 或 MeshCore 应用扫描"
+ "76ea8e8e": {
+  "en": "Scan with Manymesh or the MeshCore app",
+  "ru": "Сканируйте в Manymesh или приложении MeshCore",
+  "text": "用 Manymesh 或 MeshCore 应用扫描"
  },
  "bb68873f": {
   "en": "Already in this channel",
@@ -4442,10 +4442,10 @@
   "ru": "т",
   "text": "轮"
  },
- "4d885d93": {
-  "en": "Moves travel as direct MeshCore messages with delivery confirmation. Both players need a MeshMesh M9 with chess.",
-  "ru": "Ходы идут личными сообщениями MeshCore с подтверждением доставки. Сопернику нужен MeshMesh M9 с шахматами.",
-  "text": "走子以 MeshCore 私信发送,并带送达确认。双方都需要装有国际象棋的 MeshMesh M9。"
+ "401cb483": {
+  "en": "Moves travel as direct MeshCore messages with delivery confirmation. Both players need a Manymesh M9 with chess.",
+  "ru": "Ходы идут личными сообщениями MeshCore с подтверждением доставки. Сопернику нужен Manymesh M9 с шахматами.",
+  "text": "走子以 MeshCore 私信发送,并带送达确认。双方都需要装有国际象棋的 Manymesh M9。"
  },
  "5d22309c": {
   "en": "Remove",
@@ -6489,15 +6489,15 @@
   "ru": "Позвать чат-контакт",
   "text": "邀请聊天联系人"
  },
- "21fa374d": {
-  "en": "Shots travel as direct MeshCore messages with delivery confirmation. Ten ships each, placed at random; a hit shoots again. The other player needs MeshMesh with sea battle.",
-  "ru": "Выстрелы идут личными сообщениями MeshCore с подтверждением доставки. У каждого десять кораблей, расставленных случайно; попал - стреляй ещё. Сопернику нужен MeshMesh с морским боем.",
-  "text": "射击以 MeshCore 私信发送,并带送达确认。每方十艘舰船,随机布置;命中可再射一次。对方需要装有海战棋的 MeshMesh。"
+ "8a1bc415": {
+  "en": "Shots travel as direct MeshCore messages with delivery confirmation. Ten ships each, placed at random; a hit shoots again. The other player needs Manymesh with sea battle.",
+  "ru": "Выстрелы идут личными сообщениями MeshCore с подтверждением доставки. У каждого десять кораблей, расставленных случайно; попал - стреляй ещё. Сопернику нужен Manymesh с морским боем.",
+  "text": "射击以 MeshCore 私信发送,并带送达确认。每方十艘舰船,随机布置;命中可再射一次。对方需要装有海战棋的 Manymesh。"
  },
- "5dfd2cfc": {
-  "en": "Moves travel as direct MeshCore messages with delivery confirmation. Russian draughts: capturing is compulsory, kings fly. The other player needs MeshMesh with checkers.",
-  "ru": "Ходы идут личными сообщениями MeshCore с подтверждением доставки. Русские шашки: бить обязательно, дамка ходит далеко. Сопернику нужен MeshMesh с шашками.",
-  "text": "走子以 MeshCore 私信发送,并带送达确认。俄式跳棋: 必须吃子,王棋可远距离移动。对方需要装有西洋跳棋的 MeshMesh。"
+ "550c2834": {
+  "en": "Moves travel as direct MeshCore messages with delivery confirmation. Russian draughts: capturing is compulsory, kings fly. The other player needs Manymesh with checkers.",
+  "ru": "Ходы идут личными сообщениями MeshCore с подтверждением доставки. Русские шашки: бить обязательно, дамка ходит далеко. Сопернику нужен Manymesh с шашками.",
+  "text": "走子以 MeshCore 私信发送,并带送达确认。俄式跳棋: 必须吃子,王棋可远距离移动。对方需要装有西洋跳棋的 Manymesh。"
  },
  "aa01c756": {
   "en": "Your fleet is placed at random; S reshuffles it before the first shot",

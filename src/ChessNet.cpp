@@ -224,7 +224,7 @@ ChessMatch* ChessNet::invite(uint64_t peer,int color,bool rated){
   *m=ChessMatch();m->peer=peer;m->id=id;strlcpy(m->name,p->name,sizeof m->name);m->mine=color==2?random(2):color&1;m->state=ChessMatch::Inviting;m->started=unixNow();m->game.reset();
   m->rated=rated;memcpy(m->peerKey,p->publicKey,32);
   char head[20];snprintf(head,sizeof head,"%s%04X new %c%s",Tag,id,m->mine==White?'w':'b',rated?" r":"");
-  send(*m,String(head)+(m->mine==White?tr(" · MeshMesh chess: you play Black"," · шахматы MeshMesh: вы играете чёрными"):tr(" · MeshMesh chess: you play White"," · шахматы MeshMesh: вы играете белыми")));
+  send(*m,String(head)+(m->mine==White?tr(" · Manymesh chess: you play Black"," · шахматы Manymesh: вы играете чёрными"):tr(" · Manymesh chess: you play White"," · шахматы Manymesh: вы играете белыми")));
   changed(*m);return m;
 }
 ChessMatch* ChessNet::tourGame(uint64_t peer,const uint8_t key[32],const char* name,uint16_t id,int color,uint16_t tourId,uint8_t round){
@@ -321,7 +321,7 @@ String ChessNet::pgn(const ChessMatch& m) const{
   const char* result=m.result==ChessMatch::WhiteWon?"1-0":m.result==ChessMatch::BlackWon?"0-1":m.result==ChessMatch::Drawn?"1/2-1/2":"*";
   char date[12]="????.??.??";if(m.started){time_t at=m.started;tm v;gmtime_r(&at,&v);snprintf(date,sizeof date,"%04d.%02d.%02d",v.tm_year+1900,v.tm_mon+1,v.tm_mday);}
   const tour::Tour* t=m.tour?tour::net.find(m.tour):nullptr;String me=config.name,them=m.name;
-  String s=tag("Event",t?String(t->name):String(m.rated?"MeshMesh rated game":"MeshMesh friendly game"))+tag("Site","MeshCore LoRa")+tag("Date",date)+tag("Round",m.round?String(m.round):String("-"))
+  String s=tag("Event",t?String(t->name):String(m.rated?"Manymesh rated game":"Manymesh friendly game"))+tag("Site","MeshCore LoRa")+tag("Date",date)+tag("Round",m.round?String(m.round):String("-"))
     +tag("White",m.mine==White?me:them)+tag("Black",m.mine==White?them:me)+tag("Result",result);
   if(m.rated&&m.sign==ChessMatch::SignStored){const rating::Delta* d=rating::book.delta(m.peer,m.id);if(d){int theirs=rating::book.elo(m.peer);s+=tag(m.mine==White?"WhiteElo":"BlackElo",String(d->before))+tag(m.mine==White?"BlackElo":"WhiteElo",String(theirs));}}
   static const char* why[]={"","checkmate","resignation","stalemate","threefold repetition","fifty-move rule","insufficient material","move limit","draw by agreement","declined","cancelled"};

@@ -164,7 +164,7 @@ inline String formatStorage() {
     if(storage::moved().size&&!storage::remember({}))return "ERR NVS: the storage place not cleared"; // nothing recorded: NVS not needed
     if(!LittleFS.format())return "ERR littlefs format failed on a flash that passed the erase and write test";
     if(!LittleFS.begin(false,"/littlefs",10,"littlefs"))return "ERR littlefs mount after format";
-    return "OK MeshMesh filesystem initialized"+note;
+    return "OK Manymesh filesystem initialized"+note;
   }
   // The free OTA slot, 64 KB steps from its start while each step keeps a write, up to the table's size.
   const esp_partition_t* slot=storage::idleSlot();
@@ -175,6 +175,6 @@ inline String formatStorage() {
   storage::Region place{slot->address,good};storage::point(place);
   if(!LittleFS.format()||!LittleFS.begin(false,"/littlefs",10,"littlefs")){storage::point(storage::home());return "ERR "+failed+"; littlefs format in the free OTA slot failed";}
   if(!storage::remember(place)){LittleFS.end();storage::point(storage::home());return "ERR "+failed+"; NVS: the storage place not saved";}
-  char s[96];snprintf(s,sizeof(s),"OK MeshMesh filesystem initialized in the free OTA slot at 0x%x, %u KB: ",unsigned(place.at),unsigned(good/1024));
+  char s[96];snprintf(s,sizeof(s),"OK Manymesh filesystem initialized in the free OTA slot at 0x%x, %u KB: ",unsigned(place.at),unsigned(good/1024));
   return s+failed;
 }

@@ -342,7 +342,7 @@ String executeCommand(const String& input) {
     if(meshRadio.busy())return "ERR radio busy";
 #if defined(MM_NRF52)
     hardware.fsOk=LittleFS.format() && LittleFS.begin(false,"/littlefs",10,"littlefs");
-    return hardware.fsOk?"OK MeshMesh filesystem initialized":"ERR filesystem";
+    return hardware.fsOk?"OK Manymesh filesystem initialized":"ERR filesystem";
 #else
     String reply=formatStorage();hardware.fsOk=reply.startsWith("OK");return reply;
 #endif

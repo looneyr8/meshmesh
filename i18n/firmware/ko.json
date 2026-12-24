@@ -109,15 +109,15 @@
   "ru": "Шахматы: идут шесть партий, завершите одну",
   "text": "체스: 6판 진행 중, 한 판을 끝내세요"
  },
- "2c55656b": {
-  "en": " · MeshMesh chess: you play Black",
-  "ru": " · шахматы MeshMesh: вы играете чёрными",
-  "text": " · MeshMesh 체스: 당신은 흑"
+ "cbff3573": {
+  "en": " · Manymesh chess: you play Black",
+  "ru": " · шахматы Manymesh: вы играете чёрными",
+  "text": " · Manymesh 체스: 당신은 흑"
  },
- "18818e2c": {
-  "en": " · MeshMesh chess: you play White",
-  "ru": " · шахматы MeshMesh: вы играете белыми",
-  "text": " · MeshMesh 체스: 당신은 백"
+ "bc42b03c": {
+  "en": " · Manymesh chess: you play White",
+  "ru": " · шахматы Manymesh: вы играете белыми",
+  "text": " · Manymesh 체스: 당신은 백"
  },
  "1853c6ab": {
   "en": "Chess: cannot save games",
@@ -784,20 +784,20 @@
   "ru": "Идут шесть игр, завершите одну",
   "text": "6판 진행 중, 한 판을 끝내세요"
  },
- "693b9cbd": {
-  "en": " · MeshMesh checkers: you play Black",
-  "ru": " · шашки MeshMesh: вы играете чёрными",
-  "text": " · MeshMesh 체커: 당신은 흑"
+ "7851a0d5": {
+  "en": " · Manymesh checkers: you play Black",
+  "ru": " · шашки Manymesh: вы играете чёрными",
+  "text": " · Manymesh 체커: 당신은 흑"
  },
- "4ae0fde2": {
-  "en": " · MeshMesh checkers: you play White",
-  "ru": " · шашки MeshMesh: вы играете белыми",
-  "text": " · MeshMesh 체커: 당신은 백"
+ "54ea678a": {
+  "en": " · Manymesh checkers: you play White",
+  "ru": " · шашки Manymesh: вы играете белыми",
+  "text": " · Manymesh 체커: 당신은 백"
  },
- "bfba4d09": {
-  "en": " · MeshMesh sea battle",
-  "ru": " · морской бой MeshMesh",
-  "text": " · MeshMesh 해전"
+ "3e9da09d": {
+  "en": " · Manymesh sea battle",
+  "ru": " · морской бой Manymesh",
+  "text": " · Manymesh 해전"
  },
  "32b66c9b": {
   "en": "Games: cannot save",
@@ -4152,10 +4152,10 @@
   "ru": "Он есть у каждого узла MeshCore",
   "text": "모든 MeshCore 노드에 있음"
  },
- "ad3ac0ea": {
-  "en": "Scan with MeshMesh or the MeshCore app",
-  "ru": "Сканируйте в MeshMesh или приложении MeshCore",
-  "text": "MeshMesh 또는 MeshCore 앱으로 스캔"
+ "76ea8e8e": {
+  "en": "Scan with Manymesh or the MeshCore app",
+  "ru": "Сканируйте в Manymesh или приложении MeshCore",
+  "text": "Manymesh 또는 MeshCore 앱으로 스캔"
  },
  "bb68873f": {
   "en": "Already in this channel",
@@ -4442,10 +4442,10 @@
   "ru": "т",
   "text": "R"
  },
- "4d885d93": {
-  "en": "Moves travel as direct MeshCore messages with delivery confirmation. Both players need a MeshMesh M9 with chess.",
-  "ru": "Ходы идут личными сообщениями MeshCore с подтверждением доставки. Сопернику нужен MeshMesh M9 с шахматами.",
-  "text": "수는 전달 확인이 있는 MeshCore 개인 메시지로 전송됩니다. 두 사람 모두 체스가 있는 MeshMesh M9이 필요합니다."
+ "401cb483": {
+  "en": "Moves travel as direct MeshCore messages with delivery confirmation. Both players need a Manymesh M9 with chess.",
+  "ru": "Ходы идут личными сообщениями MeshCore с подтверждением доставки. Сопернику нужен Manymesh M9 с шахматами.",
+  "text": "수는 전달 확인이 있는 MeshCore 개인 메시지로 전송됩니다. 두 사람 모두 체스가 있는 Manymesh M9이 필요합니다."
  },
  "5d22309c": {
   "en": "Remove",
@@ -6489,15 +6489,15 @@
   "ru": "Позвать чат-контакт",
   "text": "채팅 연락처 초대"
  },
- "21fa374d": {
-  "en": "Shots travel as direct MeshCore messages with delivery confirmation. Ten ships each, placed at random; a hit shoots again. The other player needs MeshMesh with sea battle.",
-  "ru": "Выстрелы идут личными сообщениями MeshCore с подтверждением доставки. У каждого десять кораблей, расставленных случайно; попал - стреляй ещё. Сопернику нужен MeshMesh с морским боем.",
-  "text": "사격은 전달 확인이 있는 MeshCore 개인 메시지로 전송됩니다. 각자 함선 10척을 무작위로 배치하고, 명중하면 한 번 더 쏩니다. 상대에게도 해전이 있는 MeshMesh가 필요합니다."
+ "8a1bc415": {
+  "en": "Shots travel as direct MeshCore messages with delivery confirmation. Ten ships each, placed at random; a hit shoots again. The other player needs Manymesh with sea battle.",
+  "ru": "Выстрелы идут личными сообщениями MeshCore с подтверждением доставки. У каждого десять кораблей, расставленных случайно; попал - стреляй ещё. Сопернику нужен Manymesh с морским боем.",
+  "text": "사격은 전달 확인이 있는 MeshCore 개인 메시지로 전송됩니다. 각자 함선 10척을 무작위로 배치하고, 명중하면 한 번 더 쏩니다. 상대에게도 해전이 있는 Manymesh가 필요합니다."
  },
- "5dfd2cfc": {
-  "en": "Moves travel as direct MeshCore messages with delivery confirmation. Russian draughts: capturing is compulsory, kings fly. The other player needs MeshMesh with checkers.",
-  "ru": "Ходы идут личными сообщениями MeshCore с подтверждением доставки. Русские шашки: бить обязательно, дамка ходит далеко. Сопернику нужен MeshMesh с шашками.",
-  "text": "수는 전달 확인이 있는 MeshCore 개인 메시지로 전송됩니다. 러시아 체커: 잡기는 필수, 킹은 멀리 이동합니다. 상대에게도 체커가 있는 MeshMesh가 필요합니다."
+ "550c2834": {
+  "en": "Moves travel as direct MeshCore messages with delivery confirmation. Russian draughts: capturing is compulsory, kings fly. The other player needs Manymesh with checkers.",
+  "ru": "Ходы идут личными сообщениями MeshCore с подтверждением доставки. Русские шашки: бить обязательно, дамка ходит далеко. Сопернику нужен Manymesh с шашками.",
+  "text": "수는 전달 확인이 있는 MeshCore 개인 메시지로 전송됩니다. 러시아 체커: 잡기는 필수, 킹은 멀리 이동합니다. 상대에게도 체커가 있는 Manymesh가 필요합니다."
  },
  "aa01c756": {
   "en": "Your fleet is placed at random; S reshuffles it before the first shot",

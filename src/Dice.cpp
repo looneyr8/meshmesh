@@ -412,7 +412,7 @@ String Dicer::exportText() const{
 }
 bool Dicer::parseSheet(const String& text,SheetData& d,String& name,String* error) const{
   auto bad=[&](const char* why){if(error)*error=why;return false;};
-  if(!text.startsWith("MMS1~"))return bad("not a MeshMesh sheet (MMS1)");
+  if(!text.startsWith("MMS1~"))return bad("not a Manymesh sheet (MMS1)");
   blank(d);name="";unsigned records=split(text,'~',nullptr,0);if(records>Blocks+2)return bad("64 blocks at most");
   String* rec=new String[records];split(text,'~',rec,records);bool ok=true;
   for(unsigned r=1;r<records&&ok;r++){

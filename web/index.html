@@ -261,7 +261,7 @@ body[data-route=chat] .wrap{padding-bottom:0}#p-chat{display:flex;flex-direction
 <p class="foot">MeshMesh · <span class="version">0.3.6</span></p></main>
 
 <main class="wrap" id="app" hidden>
-<section class="page" id="p-home"><div class="card ident" id="ident"></div><div id="storeWarn"></div><div class="tiles" id="tiles"></div><p class="foot">MeshMesh <span class="version">0.3.6</span> · локальная сеть, без интернета</p></section>
+<section class="page" id="p-home"><div class="card ident" id="ident"></div><div id="storeWarn"></div><div class="tiles" id="tiles"></div><p class="foot">MeshMesh <span class="version">0.3.6</span> · локальная сеть, без интернета</p><p class="foot"><a href="https://github.com/IKrasnodymov/meshmesh" target="_blank" rel="noopener" id="origin"></a></p></section>
 
 <section class="page" id="p-chats" hidden><div class="list" id="conversations"></div></section>
 
@@ -364,6 +364,8 @@ function L(s,...v){
  if(!Array.isArray(s)){const t=DICT&&DICT[s];return typeof t==='string'&&t?t:s}
  let key=s[0];for(let i=1;i<s.length;i++)key+='{'+(i-1)+'}'+s[i];
  const t=DICT&&DICT[key];return (typeof t==='string'&&t?t:key).replace(/\{(\d+)\}/g,(m,i)=>i<v.length?v[i]:m)}
+// The original project keeps its name where a build puts its own in (tools/pio_web.py, windows/lib/brand.js).
+document.getElementById('origin').textContent=L`Основано на ${'Mesh'+'Mesh'}, автор IKrasnodymov`;
 // The markup written in this file: its text, readable attributes and the default map name.
 (()=>{if(!DICT)return;
  const tx=s=>{const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),t=m[2]&&DICT[m[2]];return typeof t==='string'&&t?m[1]+t+m[3]:s};

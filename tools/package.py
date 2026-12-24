@@ -35,7 +35,7 @@ NRF52 = {'gat562_30s': 'gat562-30s', 'heltec_t114': 'heltec-t114', 'heltec_t096'
 NRF52_COMMUNITY = {'heltec_t096', 'faketec'}
 TARGETS.update(NRF52)
 
-INSTALL = """MeshMesh {version} для {board}
+INSTALL = """Manymesh {version} для {board}
 
 Сборка проверена только на компьютере: на этой плате прошивку ещё никто не запускал.
 Сообщите, что работает и что нет (docs/boards.md).
@@ -43,7 +43,7 @@ INSTALL = """MeshMesh {version} для {board}
 Первая установка: образ занимает всю flash и стирает настройки и данные прежней прошивки.
   python -m esptool --chip {chip} --port PORT write-flash 0x0 {factory}
 
-Обновление MeshMesh (сохраняет ключ, настройки, контакты и историю):
+Обновление Manymesh (сохраняет ключ, настройки, контакты и историю):
   python -m esptool --chip {chip} --port PORT write-flash --flash-mode dio --flash-freq {freq} --flash-size {size} \\
     {boot} bootloader.bin 0x8000 partitions.bin 0xe000 boot_app0.bin 0x10000 firmware.bin
 

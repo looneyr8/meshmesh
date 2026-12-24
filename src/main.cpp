@@ -170,7 +170,7 @@ void appSetup() {
 #else
   Serial.setRxBufferSize(2048);Serial.setTxBufferSize(2048);Serial.begin(115200);delay(300);
 #endif
-  Serial.printf("\n" MESHMM_FIRMWARE " / " MM_BOARD_NAME " / reset=%d\n",esp_reset_reason());
+  Serial.printf("\n" MESHMM_TITLE " / " MM_BOARD_NAME " / reset=%d\n",esp_reset_reason());
   BOOT("config");config.load();BOOT("clock");hardware.beginClock();BOOT("hardware");hardware.begin();
   BOOT("chess");chessNet.begin();duels.begin();tour::net.begin();BOOT("radio");meshRadio.begin();BOOT("pet");creature.begin();BOOT("dice");dicer.begin();BOOT("maps");maps.begin();
 #if !defined(MM_NO_WIFI)

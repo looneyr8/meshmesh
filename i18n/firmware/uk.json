@@ -109,15 +109,15 @@
   "ru": "Шахматы: идут шесть партий, завершите одну",
   "text": "Шахи: йдуть шість партій, завершіть одну"
  },
- "2c55656b": {
-  "en": " · MeshMesh chess: you play Black",
-  "ru": " · шахматы MeshMesh: вы играете чёрными",
-  "text": " · шахи MeshMesh: ви граєте чорними"
+ "cbff3573": {
+  "en": " · Manymesh chess: you play Black",
+  "ru": " · шахматы Manymesh: вы играете чёрными",
+  "text": " · шахи Manymesh: ви граєте чорними"
  },
- "18818e2c": {
-  "en": " · MeshMesh chess: you play White",
-  "ru": " · шахматы MeshMesh: вы играете белыми",
-  "text": " · шахи MeshMesh: ви граєте білими"
+ "bc42b03c": {
+  "en": " · Manymesh chess: you play White",
+  "ru": " · шахматы Manymesh: вы играете белыми",
+  "text": " · шахи Manymesh: ви граєте білими"
  },
  "1853c6ab": {
   "en": "Chess: cannot save games",
@@ -784,20 +784,20 @@
   "ru": "Идут шесть игр, завершите одну",
   "text": "Йдуть шість ігор, завершіть одну"
  },
- "693b9cbd": {
-  "en": " · MeshMesh checkers: you play Black",
-  "ru": " · шашки MeshMesh: вы играете чёрными",
-  "text": " · шашки MeshMesh: ви граєте чорними"
+ "7851a0d5": {
+  "en": " · Manymesh checkers: you play Black",
+  "ru": " · шашки Manymesh: вы играете чёрными",
+  "text": " · шашки Manymesh: ви граєте чорними"
  },
- "4ae0fde2": {
-  "en": " · MeshMesh checkers: you play White",
-  "ru": " · шашки MeshMesh: вы играете белыми",
-  "text": " · шашки MeshMesh: ви граєте білими"
+ "54ea678a": {
+  "en": " · Manymesh checkers: you play White",
+  "ru": " · шашки Manymesh: вы играете белыми",
+  "text": " · шашки Manymesh: ви граєте білими"
  },
- "bfba4d09": {
-  "en": " · MeshMesh sea battle",
-  "ru": " · морской бой MeshMesh",
-  "text": " · морський бій MeshMesh"
+ "3e9da09d": {
+  "en": " · Manymesh sea battle",
+  "ru": " · морской бой Manymesh",
+  "text": " · морський бій Manymesh"
  },
  "32b66c9b": {
   "en": "Games: cannot save",
@@ -4186,10 +4186,10 @@
   "ru": "Он есть у каждого узла MeshCore",
   "text": "Він є в кожного вузла MeshCore"
  },
- "ad3ac0ea": {
-  "en": "Scan with MeshMesh or the MeshCore app",
-  "ru": "Сканируйте в MeshMesh или приложении MeshCore",
-  "text": "Скануйте в MeshMesh або застосунку MeshCore"
+ "76ea8e8e": {
+  "en": "Scan with Manymesh or the MeshCore app",
+  "ru": "Сканируйте в Manymesh или приложении MeshCore",
+  "text": "Скануйте в Manymesh або застосунку MeshCore"
  },
  "bb68873f": {
   "en": "Already in this channel",
@@ -4476,10 +4476,10 @@
   "ru": "т",
   "text": "т"
  },
- "4d885d93": {
-  "en": "Moves travel as direct MeshCore messages with delivery confirmation. Both players need a MeshMesh M9 with chess.",
-  "ru": "Ходы идут личными сообщениями MeshCore с подтверждением доставки. Сопернику нужен MeshMesh M9 с шахматами.",
-  "text": "Ходи йдуть особистими повідомленнями MeshCore з підтвердженням доставки. Суперникові потрібен MeshMesh M9 із шахами."
+ "401cb483": {
+  "en": "Moves travel as direct MeshCore messages with delivery confirmation. Both players need a Manymesh M9 with chess.",
+  "ru": "Ходы идут личными сообщениями MeshCore с подтверждением доставки. Сопернику нужен Manymesh M9 с шахматами.",
+  "text": "Ходи йдуть особистими повідомленнями MeshCore з підтвердженням доставки. Суперникові потрібен Manymesh M9 із шахами."
  },
  "5d22309c": {
   "en": "Remove",
@@ -6539,15 +6539,15 @@
   "ru": "Позвать чат-контакт",
   "text": "Запросити чат-контакт"
  },
- "21fa374d": {
-  "en": "Shots travel as direct MeshCore messages with delivery confirmation. Ten ships each, placed at random; a hit shoots again. The other player needs MeshMesh with sea battle.",
-  "ru": "Выстрелы идут личными сообщениями MeshCore с подтверждением доставки. У каждого десять кораблей, расставленных случайно; попал - стреляй ещё. Сопернику нужен MeshMesh с морским боем.",
-  "text": "Постріли йдуть особистими повідомленнями MeshCore з підтвердженням доставки. У кожного десять кораблів, розставлених випадково; влучив — стріляй ще. Суперникові потрібен MeshMesh з морським боєм."
+ "8a1bc415": {
+  "en": "Shots travel as direct MeshCore messages with delivery confirmation. Ten ships each, placed at random; a hit shoots again. The other player needs Manymesh with sea battle.",
+  "ru": "Выстрелы идут личными сообщениями MeshCore с подтверждением доставки. У каждого десять кораблей, расставленных случайно; попал - стреляй ещё. Сопернику нужен Manymesh с морским боем.",
+  "text": "Постріли йдуть особистими повідомленнями MeshCore з підтвердженням доставки. У кожного десять кораблів, розставлених випадково; влучив — стріляй ще. Суперникові потрібен Manymesh з морським боєм."
  },
- "5dfd2cfc": {
-  "en": "Moves travel as direct MeshCore messages with delivery confirmation. Russian draughts: capturing is compulsory, kings fly. The other player needs MeshMesh with checkers.",
-  "ru": "Ходы идут личными сообщениями MeshCore с подтверждением доставки. Русские шашки: бить обязательно, дамка ходит далеко. Сопернику нужен MeshMesh с шашками.",
-  "text": "Ходи йдуть особистими повідомленнями MeshCore з підтвердженням доставки. Російські шашки: бити обов’язково, дамка ходить далеко. Суперникові потрібен MeshMesh із шашками."
+ "550c2834": {
+  "en": "Moves travel as direct MeshCore messages with delivery confirmation. Russian draughts: capturing is compulsory, kings fly. The other player needs Manymesh with checkers.",
+  "ru": "Ходы идут личными сообщениями MeshCore с подтверждением доставки. Русские шашки: бить обязательно, дамка ходит далеко. Сопернику нужен Manymesh с шашками.",
+  "text": "Ходи йдуть особистими повідомленнями MeshCore з підтвердженням доставки. Російські шашки: бити обов’язково, дамка ходить далеко. Суперникові потрібен Manymesh із шашками."
  },
  "aa01c756": {
   "en": "Your fleet is placed at random; S reshuffles it before the first shot",

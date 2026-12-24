@@ -52,7 +52,7 @@ jobs:
             echo "Published already: $old. Raise firmware= in versions.properties to publish a new one."; exit 0
           fi
           mkdir _publish && cp -r _site/firmware _publish/firmware
-          printf '# Firmware %s\n\nBuilt from %s. The MeshMesh apps read this branch to find updates.\n' "$version" "$GITHUB_SHA" > _publish/README.md
+          printf '# Firmware %s\n\nBuilt from %s. Based on MeshMesh by IKrasnodymov (MIT). The Manymesh apps read this branch to find updates.\n' "$version" "$GITHUB_SHA" > _publish/README.md
           cd _publish && git init -q -b firmware && git add -A
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Firmware $version"
           git push -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" firmware

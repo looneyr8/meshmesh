@@ -124,7 +124,7 @@ void drawChessList(){
   if(m.unseen||m.state==ChessMatch::Invited||m.myTurn())g().fillCircle(300,y+30,4,accent);
  }
  scrollbar(first,4,total,46,172);
- if(!chessRowCount){String rows[3];unsigned n=wrap(t("Moves travel as direct MeshCore messages with delivery confirmation. Both players need a MeshMesh M9 with chess.","Ходы идут личными сообщениями MeshCore с подтверждением доставки. Сопернику нужен MeshMesh M9 с шахматами."),rows,3,300);for(unsigned k=0;k<n;k++)textCenter(160,116+k*16,rows[k],faint);}
+ if(!chessRowCount){String rows[3];unsigned n=wrap(t("Moves travel as direct MeshCore messages with delivery confirmation. Both players need a Manymesh M9 with chess.","Ходы идут личными сообщениями MeshCore с подтверждением доставки. Сопернику нужен Manymesh M9 с шахматами."),rows,3,300);for(unsigned k=0;k<n;k++)textCenter(160,116+k*16,rows[k],faint);}
  bool over=selected>0&&chessRows[selected-1]->state==ChessMatch::Over;
  if(over)footer({{"OK",t("Open","Открыть")},{"DEL",chessRemoveArmed?t("Sure?","Удалить?"):t("Remove","Удалить")},{"<>",t("Tabs","Разделы")},{"BACK",t("Menu","Меню")}});
  else footer({{"OK",selected?t("Open","Открыть"):t("Choose","Выбрать")},{"<>",t("Tabs","Разделы")},{"BACK",t("Menu","Меню")}});

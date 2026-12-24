@@ -195,7 +195,7 @@ void Hardware::begin() {
   if(eink::begin())panel=canvas;
   Serial.printf("E-ink %s\n",eink::model());
 #endif
-  font.begin(*canvas);font.setFont(u8g2_font_6x13_t_cyrillic);font.setFontMode(1);canvas->fillScreen(0);text(0,13,"MeshMesh");flush();
+  font.begin(*canvas);font.setFont(u8g2_font_6x13_t_cyrillic);font.setFontMode(1);canvas->fillScreen(0);text(0,13,"Manymesh");flush();
   pinMode(pins::button,INPUT_PULLUP);
   if(pins::adcEnable>=0){pinMode(pins::adcEnable,INPUT);delay(2);adcActive=!digitalRead(pins::adcEnable);output(pins::adcEnable,!adcActive);} // the enable level differs between Heltec revisions
 #if defined(MM_BOARD_HELTEC_E213)
