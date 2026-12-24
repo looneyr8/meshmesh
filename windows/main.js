@@ -2,7 +2,7 @@
 // MeshMesh for Windows: the device's own page (web/index.html) with the Android app's connection screen (host.js),
 // and the link to the board in this process (android MainActivity.kt; lib/service.js is MeshService).
 const { app, BrowserWindow, crashReporter, Menu, Notification, Tray, clipboard, dialog, ipcMain, nativeImage, net, powerSaveBlocker, protocol, session, shell } = require('electron');
-const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
+const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url'), { execFile } = require('child_process');
 const i18n = require('./lib/i18n'), { t } = i18n;
 const { Prefs } = require('./lib/prefs');
 const { MapStore } = require('./lib/maps');
@@ -13,7 +13,8 @@ const serial = require('./lib/serial'), wifi = require('./lib/wifi'), location =
 
 const ORIGIN = 'app://meshmesh', WEB = path.join(__dirname, 'web'); // web/: tools/collect.js
 const SMOKE = process.argv.find(a => a.startsWith('--smoke=')); // the build's check: starts, writes a report, quits
-app.setAppUserModelId('org.meshmesh.windows');
+const STORE = !!process.windowsStore; // the Microsoft Store package: Windows gives it its identity and meshcore:// links
+if (!STORE) app.setAppUserModelId('org.meshmesh.windows');
 if (SMOKE) app.setPath('userData', fs.mkdtempSync(path.join(app.getPath('temp'), 'meshmesh-smoke-')));
 crashReporter.start({ uploadToServer: false }); // nothing is sent: the dumps and meshmesh.log stay in the settings folder
 if (!SMOKE && !app.requestSingleInstanceLock()) app.exit(0);
@@ -186,7 +187,7 @@ function watchUsb() {
 }
 
 async function smoke() {
-  const report = { version: app.getVersion(), electron: process.versions.electron, platform: process.platform };
+  const report = { version: app.getVersion(), electron: process.versions.electron, platform: process.platform, store: STORE };
   try {
     await new Promise(r => setTimeout(r, 1500));
     Object.assign(report, await page(`({title:document.title,panel:document.getElementById('hostPanel')?.innerText||'',lang:document.documentElement.lang,secure:isSecureContext,bluetooth:!!navigator.bluetooth,dict:!!window.MeshMeshWebDict,ble:!!window.MeshBle,storages:MeshNative.mapStorages()})`));
@@ -194,6 +195,10 @@ async function smoke() {
     // What Windows answers about the position and Wi-Fi; a build machine usually has neither.
     report.location = await new Promise(r => { const stop = location.watch(f => { stop(); r(Object.keys(f).join() + ' ' + (f.error || '')); }); setTimeout(r, 15000, 'no answer'); });
     report.wifi = await wifi.scan().then(l => l.length, e => e.message);
+    // A Store package has its own view of the temporary folder: netsh must see the Wi-Fi profile written there.
+    const file = path.join(app.getPath('temp'), `meshmesh-${process.pid}.txt`); fs.writeFileSync(file, 'seen');
+    report.child = await new Promise(r => execFile('powershell.exe', ['-NoProfile', '-Command', `Get-Content -LiteralPath '${file}'`], { windowsHide: true }, (e, out) => r(e ? e.message : out.trim()))); fs.rmSync(file);
+    report.radio = await page('navigator.bluetooth.getAvailability()');
     fs.writeFileSync(SMOKE.slice(8) + '.png', (await win.webContents.capturePage()).toPNG());
   } catch (e) { report.error = e.message; }
   fs.writeFileSync(SMOKE.slice(8), JSON.stringify(report, null, 1)); quitting = true; app.exit(report.error ? 1 : 0);
@@ -244,7 +249,7 @@ app.whenReady().then(() => {
 
   Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: 'MeshMesh', submenu: [{ role: 'zoomIn', accelerator: 'Ctrl+=' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { role: 'togglefullscreen' }, { role: 'toggleDevTools' }, { type: 'separator' }, { role: 'quit' }] }]));
   if (!SMOKE) {
-    if (app.isPackaged) app.setAsDefaultProtocolClient('meshcore');
+    if (app.isPackaged && !STORE) app.setAsDefaultProtocolClient('meshcore');
     tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'build', 'icon.png')).resize({ width: 32, height: 32 })); tray.on('click', open); trayMenu();
     pendingLink = linkIn(process.argv) || null;
   }

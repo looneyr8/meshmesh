@@ -9,7 +9,8 @@
   "scripts": {
     "start": "node collect.js && electron .",
     "test": "node --test --test-force-exit",
-    "dist": "node collect.js && electron-builder --win --x64 --publish never"
+    "dist": "node collect.js && electron-builder --win --x64 --publish never",
+    "store": "node collect.js && electron-builder --win appx --x64 --publish never"
   },
   "dependencies": { "serialport": "13.0.0" },
   "devDependencies": { "electron": "45.8.2", "electron-builder": "26.18.0", "jsqr": "1.4.0" },
@@ -21,6 +22,8 @@
     "electronLanguages": ["en-US"],
     "win": { "target": ["nsis", "portable"], "icon": "build/icon.png" },
     "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "perMachine": false, "artifactName": "MeshMesh-Setup-${version}.${ext}" },
-    "portable": { "artifactName": "MeshMesh-${version}-portable.${ext}" }
+    "portable": { "artifactName": "MeshMesh-${version}-portable.${ext}" },
+    "appx": { "identityName": "MeshMeshTest", "applicationId": "MeshMesh", "publisher": "CN=MeshMesh Test", "publisherDisplayName": "MeshMesh Test", "backgroundColor": "#080C11",
+      "customManifestPath": "appxmanifest.xml", "minVersion": "10.0.17763.0", "maxVersionTested": "10.0.26100.0", "artifactName": "MeshMesh-${version}-store.${ext}" }
   }
 }

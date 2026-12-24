@@ -31,9 +31,32 @@ jobs:
       - run: |
           dist/win-unpacked/MeshMesh.exe --smoke="$(cygpath -w "$RUNNER_TEMP/smoke.json")"
           cat "$RUNNER_TEMP/smoke.json"
+      # The Microsoft Store package, signed here with a throwaway certificate, installed and started like the program.
+      - run: npm run store
+      - name: Install and start the Store package
+        shell: pwsh
+        run: |
+          $c = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=MeshMesh Test' -CertStoreLocation Cert:\CurrentUser\My
+          Export-Certificate $c -FilePath "$env:RUNNER_TEMP\t.cer" | Out-Null
+          Import-Certificate "$env:RUNNER_TEMP\t.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          Import-Certificate "$env:RUNNER_TEMP\t.cer" -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+          $test = "$env:RUNNER_TEMP\store-test.appx"; Copy-Item (Get-Item dist\*-store.appx) $test
+          $signtool = (Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe' | Sort-Object FullName | Select-Object -Last 1).FullName
+          & $signtool sign /fd SHA256 /sha1 $c.Thumbprint $test; if ($LASTEXITCODE) { exit 1 }
+          Import-Module Appx -UseWindowsPowerShell -WarningAction SilentlyContinue
+          Add-AppxPackage $test
+          $p = Get-AppxPackage MeshMeshTest; $p | Format-List PackageFullName, InstallLocation, Status
+          $out = "$env:RUNNER_TEMP\store.json"
+          Invoke-CommandInDesktopPackage -PackageFamilyName $p.PackageFamilyName -AppId MeshMesh -Command "$($p.InstallLocation)\app\MeshMesh.exe" -Args "--smoke=$out"
+          for ($i = 0; $i -lt 90 -and -not (Test-Path $out); $i++) { Start-Sleep 1 }
+          Start-Sleep 1; Get-Content $out
+          $r = Get-Content $out -Raw | ConvertFrom-Json
+          if ($r.error -or -not $r.store -or $r.child -ne 'seen' -or -not $r.ble) { exit 1 }
       - uses: actions/upload-artifact@v4
         with:
           name: meshmesh-windows
           path: |
             windows/dist/*.exe
+            windows/dist/*.appx
+            ${{ runner.temp }}/store.json*
             ${{ runner.temp }}/smoke.json*
