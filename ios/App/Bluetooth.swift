@@ -47,7 +47,7 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate 
         let name = ad[CBAdvertisementDataLocalNameKey] as? String ?? p.name ?? ""
         guard mark || ours || name.hasPrefix("MeshCore-") || name.hasPrefix("MeshMesh ") else { return }
         seen[p.identifier] = p
-        hear("ble.found", ["device": p.identifier.uuidString, "name": name.isEmpty ? "MeshMesh" : name, "rssi": rssi.intValue == 127 ? -100 : rssi.intValue])
+        hear("ble.found", ["device": p.identifier.uuidString, "name": name.isEmpty ? "Manymesh" : name, "rssi": rssi.intValue == 127 ? -100 : rssi.intValue])
     }
 
     private func begin(_ done: @escaping Done) { finish(.failure(Failure(code: "cancelled"))); step = done }

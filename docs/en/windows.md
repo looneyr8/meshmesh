@@ -1,15 +1,20 @@
-# MeshMesh for Windows
+# Manymesh for Windows
 
 The Android app's screens and functions in a Windows program (Windows 10 and 11, 64-bit), folder `windows/`.
 It shows the device's own page (`web/index.html`) with the Android app's connection screen (`host.js`), so both
 apps change together. It works with every MeshMesh board.
 
-**Tried with a real board:** connecting over USB, Wi-Fi and Bluetooth (ESP32-S3 with an XC4392). Not yet: location, writing
-firmware and messages over the air. The rest is checked by unit tests and simulated boards.
+**Tried with a real board:** connecting over USB, Wi-Fi and Bluetooth, and a firmware update over USB (ESP32-S3 with an XC4392). Not yet: location
+and messages over the air. The rest is checked by unit tests and simulated boards.
+
+## Name
+
+The program is called Manymesh from 1.0.0 (MeshMesh before). The firmware of the boards keeps the name MeshMesh, as in the
+original project. On its first start Manymesh copies the settings, message history and maps of the earlier program.
 
 ## Install
 
-Run `MeshMesh-Setup-VERSION.exe`, or `MeshMesh-VERSION-portable.exe` without installing. The programs are not signed,
+Run `Manymesh-Setup-VERSION.exe`, or `Manymesh-VERSION-portable.exe` without installing. The programs are not signed,
 so Windows SmartScreen warns the first time: **More info**, then **Run anyway**.
 
 ## Connect
@@ -43,7 +48,7 @@ The app looks for newer board firmware each time it connects and twice a day aft
 settings. Firmware for `esp32s3_xc4392` comes from this repository's branch `firmware` ([how it is
 published](esp32s3-xc4392.md#updates)), for other boards from the original project's site.
 
-Settings, message history and maps are in `%APPDATA%\MeshMesh`. The board's Wi-Fi password is stored there as plain text.
+Settings, message history and maps are in `%APPDATA%\Manymesh`. The board's Wi-Fi password is stored there as plain text.
 
 ## Build
 
@@ -55,14 +60,22 @@ npm start          # run from the sources
 npm run dist       # dist/: installer and portable program; on Linux this needs wine
 ```
 
+The Store listing points to the [privacy policy](windows-privacy.md).
+
 `collect.js` copies the page, `host.js` and the dictionaries into `windows/web/`. `lib/` holds ports of the Android classes
 named at the top of each file: a change in `android/.../link`, `api`, `flash` or `MeshService.kt` belongs there too.
 Windows texts are in `windows/i18n/en.json`, over `i18n/web`. The version is in `windows/package.json`.
 `.github/workflows/windows.yml` builds and starts the program on Windows.
 
+**Microsoft Store package.** `npm run store` on Windows writes `dist/Manymesh-VERSION-store.appx`, unsigned: the Store signs it. The build
+installs it with a throwaway certificate and starts it. `build.appx` in
+`package.json` holds the values of Partner Center's Product identity page. The version must be 1.0.0 or higher, as the Store refuses
+0.x. An installed package keeps its settings and `meshmesh.log` in
+`%LOCALAPPDATA%\Packages\<package>\LocalCache\Roaming\Manymesh`.
+
 ## If something fails
 
-`%APPDATA%\MeshMesh\meshmesh.log` lists the steps of each connection (no PINs, passwords or messages; a network's or
+`%APPDATA%\Manymesh\meshmesh.log` lists the steps of each connection (no PINs, passwords or messages; a network's or
 computer's name may be in it). If the program closes by itself, the last lines show where. Nothing is sent anywhere.
 
 **The Bluetooth link drops right after it connects:** the app tries four times. If it still fails, remove the board in

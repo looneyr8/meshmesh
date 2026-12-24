@@ -32,7 +32,7 @@ for (const where of ['connect', 'services', 'pair', 'listen']) test(`Bluetooth: 
   assert.equal(p.state().state, 'connected'); assert.equal(p.attempts, 2);
 });
 test('Bluetooth: reasons the person can act on, in English', async () => {
-  for (const [step, code, text] of [['connect', 'off', /Bluetooth is off/], ['connect', 'denied', /allow it/], ['services', 'service', /not a? ?MeshMesh/i], ['pair', 'forgotten', /Forget This Device/], ['pair', 'refused', /check the PIN/]]) {
+  for (const [step, code, text] of [['connect', 'off', /Bluetooth is off/], ['connect', 'denied', /allow it/], ['services', 'service', /not a? ?Manymesh/i], ['pair', 'forgotten', /Forget This Device/], ['pair', 'refused', /check the PIN/]]) {
     const p = phone({ errors: { [step]: code } }); p.call('connect', ble); await settled(p);
     assert.equal(p.state().state, 'failed'); assert.match(p.state().message, text); assert.equal(p.attempts, 1);
   }

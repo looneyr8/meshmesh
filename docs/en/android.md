@@ -1,4 +1,8 @@
-# MeshMesh for Android
+# Manymesh for Android
+
+The app is called Manymesh from 1.0.0. Its name is put into the shared page and texts by the build (`windows/lib/brand.js`,
+`brand` in `android/app/build.gradle.kts`); the credit to MeshMesh and its author IKrasnodymov is on the start screen and in
+the settings (`aboutCard` in `host.js`). The boards' firmware is still called MeshMesh. Icons: `tools/app_icon.py`.
 
 > Translated from the Russian original [docs/android.md](../android.md); when they differ, the original is current.
 
@@ -34,7 +38,7 @@ WebView debugging is enabled (`chrome://inspect`).
 
 ## How it works
 
-- `MainActivity` — a WebView with the page and `assets/host.js`, `assets/host.css`: a connection
+- `MainActivity` — a WebView with the page and `host/host.js`, `assets/host.css`: a connection
   screen instead of the password form, and interception of `fetch('/api/…')`. Other requests (OpenStreetMap
   when preparing a map) go to the phone's internet as usual. Uploading a map picks the file
   with the system dialog; “download” saves a file through the Android dialog.
@@ -184,7 +188,7 @@ of channels in `status` changes. A channel invitation is a link
   services). The camera permission is requested at the first scan.
 - A link from the phone's camera or a messenger opens the app (intent filter `meshcore://channel`).
 
-Both lead to `MeshHost.channelLink(text)` (`assets/host.js`): other text is rejected
+Both lead to `MeshHost.channelLink(text)` (`host/host.js`): other text is rejected
 (“Invalid MeshCore link”), a link is passed to the page's
 `openChannelLink(link)`, which asks for confirmation. While no board is connected, the link waits
 for the connection; a link that launched the app is not repeated when Android recreates the screen.

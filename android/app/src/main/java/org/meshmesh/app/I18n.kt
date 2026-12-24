@@ -30,7 +30,8 @@ object I18n {
     }
 
     fun t(key: String, vararg values: Any?): String {
-        val text = dict?.optString(key)?.takeIf { it.isNotEmpty() } ?: key
+        val own = key.replace("MeshMesh", "Manymesh") // as in the dictionaries (build.gradle.kts brand)
+        val text = dict?.optString(own)?.takeIf { it.isNotEmpty() } ?: own
         return if (values.isEmpty()) text else PLACEHOLDER.replace(text) { m -> values.getOrNull(m.groupValues[1].toInt())?.toString() ?: m.value }
     }
 

@@ -13,7 +13,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.meshmesh.ios
-        MARKETING_VERSION: "0.1.1"
+        MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
@@ -22,7 +22,7 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: MeshMesh
+        CFBundleDisplayName: Manymesh
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleURLTypes: [{ CFBundleURLName: org.meshmesh.link, CFBundleURLSchemes: [meshcore] }]
@@ -34,8 +34,8 @@ targets:
         UIBackgroundModes: [bluetooth-central]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
-        NSBluetoothAlwaysUsageDescription: MeshMesh connects to your board over Bluetooth.
-        NSLocalNetworkUsageDescription: MeshMesh connects to your board over Wi-Fi.
-        NSCameraUsageDescription: MeshMesh scans QR codes of channels and contacts.
-        NSLocationWhenInUseUsageDescription: MeshMesh finds the nearest networks and adds your position to the wardrive log when you ask for it.
+        NSBluetoothAlwaysUsageDescription: Manymesh connects to your board over Bluetooth.
+        NSLocalNetworkUsageDescription: Manymesh connects to your board over Wi-Fi.
+        NSCameraUsageDescription: Manymesh scans QR codes of channels and contacts.
+        NSLocationWhenInUseUsageDescription: Manymesh finds the nearest networks and adds your position to the wardrive log when you ask for it.
         NSAppTransportSecurity: { NSAllowsArbitraryLoads: true } # the board and any address typed for it speak plain HTTP

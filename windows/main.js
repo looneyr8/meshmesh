@@ -1,19 +1,21 @@
 'use strict';
-// MeshMesh for Windows: the device's own page (web/index.html) with the Android app's connection screen (host.js),
+// Manymesh for Windows: the device's own page (web/index.html) with the Android app's connection screen (host.js),
 // and the link to the board in this process (android MainActivity.kt; lib/service.js is MeshService).
 const { app, BrowserWindow, crashReporter, Menu, Notification, Tray, clipboard, dialog, ipcMain, nativeImage, net, powerSaveBlocker, protocol, session, shell } = require('electron');
-const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
+const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url'), { execFile } = require('child_process');
 const i18n = require('./lib/i18n'), { t } = i18n;
 const { Prefs } = require('./lib/prefs');
 const { MapStore } = require('./lib/maps');
 const { MeshService, DEVICE_ADDRESS } = require('./lib/service');
 const { Bluetooth } = require('./lib/ble');
+const brand = require('./lib/brand'), { bring } = require('./lib/move');
 const { TcpLink } = require('./lib/tcp');
 const serial = require('./lib/serial'), wifi = require('./lib/wifi'), location = require('./lib/location');
 
 const ORIGIN = 'app://meshmesh', WEB = path.join(__dirname, 'web'); // web/: tools/collect.js
 const SMOKE = process.argv.find(a => a.startsWith('--smoke=')); // the build's check: starts, writes a report, quits
-app.setAppUserModelId('org.meshmesh.windows');
+const STORE = !!process.windowsStore; // the Microsoft Store package: Windows gives it its identity and meshcore:// links
+if (!STORE) app.setAppUserModelId('org.manymesh.windows');
 if (SMOKE) app.setPath('userData', fs.mkdtempSync(path.join(app.getPath('temp'), 'meshmesh-smoke-')));
 crashReporter.start({ uploadToServer: false }); // nothing is sent: the dumps and meshmesh.log stay in the settings folder
 if (!SMOKE && !app.requestSingleInstanceLock()) app.exit(0);
@@ -79,8 +81,8 @@ function notify({ id, title, text, route, silent }) {
 function trayMenu() {
   if (!tray) return;
   const on = service.state.state === 'connected';
-  tray.setToolTip('MeshMesh' + (on ? ' · ' + service.label : ''));
-  tray.setContextMenu(Menu.buildFromTemplate([{ label: t('Открыть MeshMesh'), click: open }, { label: t('Отключиться'), enabled: on, click: () => service.disconnect(t('Отключено')) },
+  tray.setToolTip(brand.NAME + (on ? ' · ' + service.label : ''));
+  tray.setContextMenu(Menu.buildFromTemplate([{ label: t('Открыть {0}', brand.NAME), click: open }, { label: t('Отключиться'), enabled: on, click: () => service.disconnect(t('Отключено')) },
     { type: 'separator' }, { label: t('Выйти'), click: () => app.quit() }]));
 }
 
@@ -144,7 +146,7 @@ const calls = {
 };
 
 function createWindow() {
-  win = new BrowserWindow({ width: 1100, height: 820, minWidth: 360, minHeight: 480, show: !SMOKE, backgroundColor: '#080C11', title: 'MeshMesh', icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true,
+  win = new BrowserWindow({ width: 1100, height: 820, minWidth: 360, minHeight: 480, show: !SMOKE, backgroundColor: '#080C11', title: brand.NAME, icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false } });
   const web = win.webContents, visible = () => { const on = win.isVisible() && !win.isMinimized() && win.isFocused(); service.visible = on; js(`(MeshHost.hidden=${!on})`); };
   for (const e of ['focus', 'blur', 'show', 'hide', 'minimize', 'restore']) win.on(e, visible);
@@ -167,7 +169,7 @@ function createWindow() {
   win.on('close', e => {
     if (quitting || !tray || service.idle) return;
     e.preventDefault(); win.hide();
-    if (!prefs.get('tray_told')) { prefs.set('tray_told', true); notify({ id: 'tray', title: 'MeshMesh', text: t('Связь с платой остаётся. Выйти можно через значок у часов'), route: '', silent: true }); }
+    if (!prefs.get('tray_told')) { prefs.set('tray_told', true); notify({ id: 'tray', title: brand.NAME, text: t('Связь с платой остаётся. Выйти можно через значок у часов'), route: '', silent: true }); }
   });
   win.loadURL(ORIGIN + '/index.html');
 }
@@ -186,7 +188,7 @@ function watchUsb() {
 }
 
 async function smoke() {
-  const report = { version: app.getVersion(), electron: process.versions.electron, platform: process.platform };
+  const report = { version: app.getVersion(), electron: process.versions.electron, platform: process.platform, store: STORE };
   try {
     await new Promise(r => setTimeout(r, 1500));
     Object.assign(report, await page(`({title:document.title,panel:document.getElementById('hostPanel')?.innerText||'',lang:document.documentElement.lang,secure:isSecureContext,bluetooth:!!navigator.bluetooth,dict:!!window.MeshMeshWebDict,ble:!!window.MeshBle,storages:MeshNative.mapStorages()})`));
@@ -194,6 +196,10 @@ async function smoke() {
     // What Windows answers about the position and Wi-Fi; a build machine usually has neither.
     report.location = await new Promise(r => { const stop = location.watch(f => { stop(); r(Object.keys(f).join() + ' ' + (f.error || '')); }); setTimeout(r, 15000, 'no answer'); });
     report.wifi = await wifi.scan().then(l => l.length, e => e.message);
+    // A Store package has its own view of the temporary folder: netsh must see the Wi-Fi profile written there.
+    const file = path.join(app.getPath('temp'), `meshmesh-${process.pid}.txt`); fs.writeFileSync(file, 'seen');
+    report.child = await new Promise(r => execFile('powershell.exe', ['-NoProfile', '-Command', `Get-Content -LiteralPath '${file}'`], { windowsHide: true }, (e, out) => r(e ? e.message : out.trim()))); fs.rmSync(file);
+    report.radio = await page('navigator.bluetooth.getAvailability()');
     fs.writeFileSync(SMOKE.slice(8) + '.png', (await win.webContents.capturePage()).toPNG());
   } catch (e) { report.error = e.message; }
   fs.writeFileSync(SMOKE.slice(8), JSON.stringify(report, null, 1)); quitting = true; app.exit(report.error ? 1 : 0);
@@ -207,13 +213,14 @@ app.on('window-all-closed', () => app.quit());
 
 app.whenReady().then(() => {
   const dir = app.getPath('userData');
+  let moved = false; if (!SMOKE) try { moved = bring(path.join(app.getPath('appData'), 'MeshMesh'), dir); } catch (e) { log('old settings', e.message); }
   prefs = new Prefs(path.join(dir, 'settings.json'));
   const system = app.getPreferredSystemLanguages().map(l => l.toLowerCase().split('-')[0]).map(l => (l === 'be' ? 'ru' : l)).find(l => i18n.LANGS.includes(l));
   i18n.init(path.join(WEB, 'i18n'), path.join(__dirname, 'i18n'), prefs.get('lang') || system || 'en');
   maps = new MapStore({ phone: path.join(dir, 'maps') });
   bluetooth = new Bluetooth(page, (list, done) => js(`MeshHost.devices('ble',${q(list)},${done})`), id => prefs.get('ble_paired', []).includes(id));
   bluetooth.log = (...w) => log('bluetooth:', ...w);
-  log('start', app.getVersion(), 'Electron', process.versions.electron, process.getSystemVersion());
+  log('start', app.getVersion(), 'Electron', process.versions.electron, process.getSystemVersion(), STORE ? 'Store' : '', moved ? 'settings of MeshMesh taken over' : '');
   bluetooth.onError = text => toast(text, 'warn');
   service = new MeshService({ dir, prefs, serial, tcp: TcpLink, bluetooth, wifi, watchLocation: location.watch, notify,
     keepAwake: on => { if (on) awake = powerSaveBlocker.start('prevent-app-suspension'); else if (awake !== null) { powerSaveBlocker.stop(awake); awake = null; } } });
@@ -240,11 +247,11 @@ app.whenReady().then(() => {
     else done({ confirmed: true });
   });
   // OpenStreetMap asks applications to name themselves.
-  s.webRequest.onBeforeSendHeaders({ urls: ['https://*.openstreetmap.org/*'] }, (d, done) => done({ requestHeaders: { ...d.requestHeaders, 'User-Agent': `MeshMesh-Windows/${app.getVersion()}` } }));
+  s.webRequest.onBeforeSendHeaders({ urls: ['https://*.openstreetmap.org/*'] }, (d, done) => done({ requestHeaders: { ...d.requestHeaders, 'User-Agent': `Manymesh-Windows/${app.getVersion()}` } }));
 
-  Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: 'MeshMesh', submenu: [{ role: 'zoomIn', accelerator: 'Ctrl+=' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { role: 'togglefullscreen' }, { role: 'toggleDevTools' }, { type: 'separator' }, { role: 'quit' }] }]));
+  Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: brand.NAME, submenu: [{ role: 'zoomIn', accelerator: 'Ctrl+=' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { role: 'togglefullscreen' }, { role: 'toggleDevTools' }, { type: 'separator' }, { role: 'quit' }] }]));
   if (!SMOKE) {
-    if (app.isPackaged) app.setAsDefaultProtocolClient('meshcore');
+    if (app.isPackaged && !STORE) app.setAsDefaultProtocolClient('meshcore');
     tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'build', 'icon.png')).resize({ width: 32, height: 32 })); tray.on('click', open); trayMenu();
     pendingLink = linkIn(process.argv) || null;
   }

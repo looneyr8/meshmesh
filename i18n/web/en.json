@@ -1829,5 +1829,11 @@
  "Загрузчик nRF52 (DFU)": "nRF52 bootloader (DFU)",
  "USB-устройство {0}": "USB device {0}",
  "Это USB-устройство не похоже на плату MeshMesh": "This USB device does not look like a MeshMesh board",
- "Нет доступа к USB: разрешите его в запросе Android": "No USB access: allow it in the Android prompt"
+ "Нет доступа к USB: разрешите его в запросе Android": "No USB access: allow it in the Android prompt",
+ "Основано на {0}, автор IKrasnodymov": "Based on {0} by IKrasnodymov",
+ "Автор исходного проекта": "Original designer",
+ "Приложение основано на {0}. Его создал IKrasnodymov вместе с участниками проекта.": "This app is based on {0}, created by IKrasnodymov with the project’s contributors.",
+ "Исходный проект на GitHub": "Original project on GitHub",
+ "Радиосеть — MeshCore, автор Scott Powell.": "The radio network is MeshCore by Scott Powell.",
+ "Лицензия (MIT)": "Licence (MIT)"
 }

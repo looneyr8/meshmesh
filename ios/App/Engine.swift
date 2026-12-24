@@ -61,9 +61,9 @@ final class Engine {
     static func object(_ text: String) -> [String: Any]? { (try? JSONSerialization.jsonObject(with: Data(text.utf8), options: .fragmentsAllowed)) as? [String: Any] }
 
     /// Steps of a connection, for finding faults; never a PIN, a password or a message.
-    /// The Files app shows it: On My iPhone → MeshMesh.
+    /// The Files app shows it: On My iPhone → Manymesh.
     static func log(_ text: String) {
-        NSLog("MeshMesh: %@", text)
+        NSLog("Manymesh: %@", text)
         let file = documents.appendingPathComponent("meshmesh.log"), line = Data("\(ISO8601DateFormatter().string(from: Date())) \(text)\n".utf8)
         if let size = try? FileManager.default.attributesOfItem(atPath: file.path)[.size] as? Int, size > 200_000 { try? FileManager.default.removeItem(at: file) }
         if let h = try? FileHandle(forWritingTo: file) { _ = try? h.seekToEnd(); try? h.write(contentsOf: line); try? h.close() } else { try? line.write(to: file) }

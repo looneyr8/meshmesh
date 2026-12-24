@@ -128,7 +128,7 @@ class MeshService : Service() {
     fun connectBle(device: BluetoothDevice) = start("ble", device.address) { stage ->
         val link = BleLink.open(this, device, stage)
         val transport = LineTransport(link)
-        CommandApi(transport, "ble", device.name ?: "MeshMesh BLE", tiles) to transport
+        CommandApi(transport, "ble", device.name ?: "Manymesh BLE", tiles) to transport
     }
 
     fun connectTcp(host: String, port: Int) = start("tcp", "$host:$port") { stage ->

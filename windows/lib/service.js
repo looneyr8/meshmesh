@@ -49,7 +49,7 @@ class MeshService {
     return this.#start('ble', id, async stage => {
       const transport = new LineTransport(await this.env.bluetooth.open(id, stage));
       this.prefs.set('ble_paired', [...new Set([...this.prefs.get('ble_paired', []), id])].slice(-50));
-      return [new CommandApi(transport, 'ble', 'MeshMesh BLE', this.tiles), transport];
+      return [new CommandApi(transport, 'ble', 'Manymesh BLE', this.tiles), transport];
     });
   }
   connectTcp(host, port) {
