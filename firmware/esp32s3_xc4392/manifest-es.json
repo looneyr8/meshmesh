@@ -1,0 +1,32 @@
+{
+  "name": "Manymesh \u2014 ESP32-S3 N16R8 + XC4392",
+  "version": "0.35.0",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "bootloader.bin",
+          "offset": 0,
+          "sha256": "1033730a6df733f53a7a347353c1c5450547f76e98e0746da633079310a563b9"
+        },
+        {
+          "path": "partitions-es.bin",
+          "offset": 32768,
+          "sha256": "caada367cbdf0e82f93eb60360e3af47064e410bbd1282b1c9e8fbc423cb30e6"
+        },
+        {
+          "path": "boot_app0.bin",
+          "offset": 57344,
+          "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+        },
+        {
+          "path": "firmware.bin",
+          "offset": 65536,
+          "sha256": "7df47009d37292c48bebbfd88fd5378ba81005ea88c62c0b33451c31469b92a8"
+        }
+      ]
+    }
+  ]
+}
