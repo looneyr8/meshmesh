@@ -1,0 +1,74 @@
+# Pictures of the iPhone app for the App Store, in the sizes App Store Connect asks for: the app in Apple's simulators
+# against the made-up board of tools/web_demo.py. They are an artifact, and base64 in the log.
+name: App Store screenshots
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['ios/App/Smoke.swift', '.github/workflows/ios-shots.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: macos-26-intel
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: iphone, device: 'iPhone 17 Pro', size: 1206x2622 }
+          - { name: ipad, device: 'iPad Pro 13-inch', size: 2064x2752 }
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npm run build
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
+          xcodebuild -project MeshMesh.xcodeproj -target MeshMesh -configuration Debug -sdk iphonesimulator ARCHS="$(uname -m)" CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" build | grep -E 'error:|BUILD' || exit 1
+      - name: Take the pictures
+        run: |
+          python3 -m pip install -q --break-system-packages pillow # the demo board's map tiles
+          python3 ../tools/web_demo.py --port 8790 --lang en --australia >board.log 2>&1 &
+          xcrun simctl list devices available | grep -E 'iPhone|iPad'
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r,l in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in l if d['name']==sys.argv[1] or 'iPad' in sys.argv[1] and d['name'].startswith(sys.argv[1])][-1])" '${{ matrix.device }}')
+          xcrun simctl boot "$id" || true; xcrun simctl bootstatus "$id" -b >/dev/null
+          # A simulator just started keeps the Mac busy for minutes, and a page that can't answer in time is stopped.
+          for i in $(seq 30); do uptime; [ "$(sysctl -n vm.loadavg | awk '{print int($2)}')" -lt 8 ] && break; sleep 10; done
+          xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularMode active --cellularBars 4 || true
+          xcrun simctl install "$id" build/Debug-iphonesimulator/MeshMesh.app
+          dir="$(xcrun simctl get_app_container "$id" org.manymesh.ios data)/Library/Application Support/MeshMesh"
+          names=(1-home 2-chat 3-nodes 4-map 5-safety 6-report)
+          xcrun simctl launch "$id" org.manymesh.ios -smoke '{"kind":"wifi","ssid":"","password":"x","address":"127.0.0.1:8790"}' -tour '["go(`home`)","go(`chat/`+peers.find(p=>p.name.startsWith(`Bob`)).id)","go(`nodes`)","go(`map`)","go(`safety`)","go(`chat/ALL`);setTimeout(()=>document.querySelector(`#messages [data-safe=menu]`).click(),2500)"]'
+          mkdir -p shots
+          for n in "${!names[@]}"; do
+            for i in $(seq 300); do [ -f "$dir/shot-$n" ] && break; sleep 1; done
+            [ -f "$dir/shot-$n" ] || { echo "no picture $n"; cat "$dir/smoke.json" "$(xcrun simctl get_app_container "$id" org.manymesh.ios data)/Documents/meshmesh.log"; exit 1; }
+            f="shots/${{ matrix.name }}-${names[$n]}.jpg"; xcrun simctl io "$id" screenshot --type=jpeg --mask=ignored "$f" >/dev/null 2>&1; rm "$dir/shot-$n"
+            shasum "$f" >> sums; [ -z "$(cut -d' ' -f1 sums | sort | uniq -d)" ] || { echo "$f is the same picture as the one before"; exit 1; }
+            size=$(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixel/{print $2}' | paste -sd x -); echo "$f $size"; [ "$size" = '${{ matrix.size }}' ]
+          done
+      - name: What the app logged
+        if: always()
+        run: |
+          grep -A15 Traceback board.log | tail -30 || true
+          cat "$(xcrun simctl get_app_container booted org.manymesh.ios data)/Documents/meshmesh.log" || true
+          xcrun simctl spawn booted log show --last 20m --style compact --predicate 'process == "MeshMesh" AND (eventMessage CONTAINS[c] "terminat" OR eventMessage CONTAINS[c] "unresponsive" OR eventMessage CONTAINS[c] "crash")' | cut -c1-300 | tail -30 || true
+      - name: The pictures, for reading from the log
+        if: always()
+        run: for f in shots/*.jpg; do echo "FILE $(basename "$f")"; base64 -i "$f" | fold -w 3000; echo "END"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: app-store-${{ matrix.name }}
+          path: ios/shots/*.jpg

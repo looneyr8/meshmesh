@@ -53,4 +53,4 @@ other versions also delete the `Manymesh` folder in `%APPDATA%`. Messages on you
 
 ## Contact
 
-Questions about privacy or the apps: [manymesh@cooney-email.com](mailto:manymesh@cooney-email.com). Changes to this policy are published on this page.
+Questions about privacy or the apps: [support@manymesh.net](mailto:support@manymesh.net). Changes to this policy are published on this page.

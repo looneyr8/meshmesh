@@ -73,8 +73,11 @@ NODES = [  # id, name, type (1 chat, 2 repeater, 3 room), key, lat, lon, snr, rs
 ]
 
 
+DEFAULT_LANG = 'ru'  # --lang: what an app gets, which does not ask in a language
+
+
 def lang_of(query):
-    code = query.get('lang', ['ru'])[0]
+    code = query.get('lang', [DEFAULT_LANG])[0]
     return code if code in CHATS else 'en'
 
 
@@ -391,7 +394,7 @@ def radio_command(line):
 # The network search of the board (netfind): a finished one, the Moscow profile answered by three repeaters.
 NETFIND = {'state': 'done', 'auto': False, 'located': True, 'step': 3, 'total': 3, 'best': 1, 'found': 0, 'enabled': True,
            'catalogue': '2026-10-29', 'results': [
-               {'frequency': 869.618, 'bandwidth': 62.5, 'sf': 8, 'cr': 8, 'current': True, 'done': True, 'repeaters': 0, 'packets': 0},
+               {**{k: CONFIG[k] for k in ('frequency', 'bandwidth', 'sf', 'cr')}, 'current': True, 'done': True, 'repeaters': 0, 'packets': 0},
                {'frequency': 868.731, 'bandwidth': 62.5, 'sf': 7, 'cr': 7, 'place': 'Москва и Московская область', 'done': True,
                 'repeaters': 3, 'packets': 4, 'snr': 6.5},
                {'frequency': 868.731, 'bandwidth': 62.5, 'sf': 8, 'cr': 8, 'place': 'Москва и Московская область', 'done': True,
@@ -582,8 +585,13 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument('--port', type=int, default=8790)
     p.add_argument('--no-storage', action='store_true', help='a board after Meshtastic: no storage, sending off, until fsformat')
+    p.add_argument('--lang', default='ru', choices=['ru'] + LANGS, help='language of the messages for a page without ?lang=')
+    p.add_argument('--australia', action='store_true', help='915.075 MHz, SF9, 125 kHz, CR 4/5')
     p.add_argument('--duel', metavar='PROGRAM', help='checkers and sea battle by the real code against a scripted Bob (tools/ui_preview/build.sh KEEP=PROGRAM)')
     a = p.parse_args()
+    DEFAULT_LANG = a.lang
+    if a.australia:
+        CONFIG.update(frequency=915.075, bandwidth=125, sf=9, cr=5)
     if a.duel:
         DUEL = DuelEngine(a.duel)
     if a.no_storage:
