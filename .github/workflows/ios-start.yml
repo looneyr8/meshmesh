@@ -1,0 +1,44 @@
+# Temporary: the page's start times with the app-delegate and the scene start, in turn on one Mac. Removed after the run.
+name: Start times
+on:
+  push:
+    paths: ['.github/workflows/ios-start.yml']
+permissions:
+  contents: read
+jobs:
+  times:
+    runs-on: macos-26-intel
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npm run build
+      - name: Build both
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          for v in new old; do
+            [ $v = old ] && git checkout -q ee34cec -- App/App.swift project.yml
+            sed -i '' "s/org.manymesh.ios$/org.manymesh.$v/" project.yml
+            "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
+            xcodebuild -project MeshMesh.xcodeproj -target MeshMesh -configuration Debug -sdk iphonesimulator ARCHS="$(uname -m)" CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build-$v" build | grep -E 'error:|BUILD'
+          done
+      - name: Start them in turn
+        run: |
+          set +e
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r,l in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in l if d['name']=='iPhone 17'][-1])")
+          xcrun simctl boot "$id" || true; xcrun simctl bootstatus "$id" -b >/dev/null
+          for v in new old; do xcrun simctl install "$id" build-$v/Debug-iphonesimulator/MeshMesh.app; done
+          for n in $(seq 12); do for v in new old; do
+            log="$(xcrun simctl get_app_container "$id" org.manymesh.$v data)/Documents/meshmesh.log"; rm -f "$log"
+            t=$(date +%s); xcrun simctl launch "$id" org.manymesh.$v >/dev/null
+            for i in $(seq 150); do grep -q "page shown" "$log" 2>/dev/null && break; sleep 1; done
+            echo "RESULT $n $v $(( $(date +%s) - t ))s load $(sysctl -n vm.loadavg)"; xcrun simctl terminate "$id" org.manymesh.$v
+          done; done
