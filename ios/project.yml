@@ -29,6 +29,11 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UIFileSharingEnabled: true # meshmesh.log in the Files app
         LSSupportsOpeningDocumentsInPlace: true
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - { UISceneConfigurationName: Default, UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate }
         UILaunchScreen: { UIColorName: Launch }
         UIUserInterfaceStyle: Dark
         UIBackgroundModes: [bluetooth-central]

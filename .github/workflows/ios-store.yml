@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   store:
-    runs-on: macos-26-intel
+    runs-on: xcode-27 # from April 2027 Apple takes only builds made with the iOS 27 SDK
     timeout-minutes: 40
     defaults:
       run:

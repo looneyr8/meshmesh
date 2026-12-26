@@ -12,7 +12,11 @@ permissions:
 
 jobs:
   ios:
-    runs-on: macos-26-intel # GitHub often has no Apple silicon free
+    strategy:
+      fail-fast: false
+      matrix: # Xcode 27 is what App Store Connect takes from April 2027 (ios-store.yml); it has Apple silicon only, which is often busy
+        mac: [macos-26-intel, xcode-27]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     defaults:
       run:
@@ -24,6 +28,7 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npm test
+      - run: xcodebuild -version
       - name: XcodeGen # its own build: Homebrew compiles it from source on Intel Macs, which takes most of an hour
         run: |
           curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip
@@ -45,7 +50,7 @@ jobs:
           python3 ../tools/web_demo.py --port 8790 >/dev/null 2>&1 &
           for i in $(seq 30); do curl -sf -o /dev/null http://127.0.0.1:8790/api/status && break; sleep 1; done
           node test/bridge.js 8771 8790 &
-          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r,l in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in l if d['name'].startswith('iPhone')][-1])")
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r,l in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in l if d['name']=='iPhone 17'][-1])")
           xcrun simctl boot "$id" || true; xcrun simctl bootstatus "$id" -b >/dev/null
           xcrun simctl install "$id" build/Debug-iphonesimulator/MeshMesh.app
           check() {
@@ -67,7 +72,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: meshmesh-iphone
+          name: meshmesh-iphone-${{ matrix.mac }}
           path: |
             ios/build/*.ipa
             ios/build/*.png
