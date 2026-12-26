@@ -10,7 +10,8 @@ The Android app's screens and functions on an iPhone or iPad with iOS 16 or newe
 own page (`web/index.html`) with the Android app's connection screen (`host.js`). The logic behind it is the Windows
 app's (`windows/lib`), so all the apps change together.
 
-**Tested on a real iPhone** (iPhone 13 Pro Max, December 2026): 0.1.1 and 1.0.0, both over Bluetooth to a board, and 1.1.0. 1.0.0 was
+**Tested on a real iPhone** (iPhone 13 Pro Max, December 2026): 0.1.1 and 1.0.0, both over Bluetooth to a board, and 1.1.0. The TestFlight build of 1.1.0 also
+pairs over Bluetooth from an iPad Pro (4th generation). 1.0.0 was
 installed over 0.1.1 and kept everything. Also checked: the shared logic by tests with simulated boards, and the app in
 Apple's simulator over HTTP and the TCP bridge. Not yet confirmed one by one on a phone: joining the board's Wi-Fi, the
 camera and notifications in the background.
@@ -80,4 +81,4 @@ your team. `npm test` runs the logic's tests on any computer. `.github/workflows
 
 `.github/workflows/ios-shots.yml` makes the App Store's screenshots in Apple's simulators.
 
-The app ID `org.manymesh.ios` needs the Hotspot Configuration capability. **Signing and uploading are not tested yet**: they need the paid account.
+The app ID `org.manymesh.ios` needs the Hotspot Configuration capability. Signing and uploading work: 1.1.0 (build 6) reached TestFlight on 26 December 2026.
