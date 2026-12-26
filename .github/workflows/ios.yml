@@ -14,8 +14,8 @@ jobs:
   ios:
     strategy:
       fail-fast: false
-      matrix: # Xcode 27 is what App Store Connect takes from April 2027 (ios-store.yml); it has Apple silicon only, which is often busy
-        mac: [macos-26-intel, xcode-27]
+      matrix: # started by hand, also with Xcode 27 (see ios-store.yml): GitHub often has no Mac free for it, so not on every push
+        mac: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["macos-26-intel", "xcode-27"]' || '["macos-26-intel"]') }}
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     defaults:
