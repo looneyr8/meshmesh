@@ -30,7 +30,11 @@ jobs:
           cache-dependency-path: windows/package-lock.json
       - run: npm ci
       - run: npm test
-      - run: npm run dist:mac
+      # It takes about three minutes; once it hung without a word, so what it waits for is printed before the job is ended.
+      - run: |
+          (sleep 480; echo "== still running:"; ps -axo pid,ppid,etime,command | grep -vE '/System/|/usr/libexec|/usr/sbin' | cut -c1-220) & watch=$!
+          npm run dist:mac; kill $watch
+        timeout-minutes: 10
       - name: Look at what was built
         run: |
           ls -l dist
