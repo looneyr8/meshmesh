@@ -2,7 +2,7 @@
 
 Last updated: 24 December 2026
 
-This policy covers the Manymesh apps for iPhone, iPad, Android and Windows. They connect your phone or computer to your own MeshCore radio board.
+This policy covers the Manymesh apps for iPhone, iPad, Android, Mac and Windows. They connect your phone or computer to your own MeshCore radio board.
 The apps have no accounts, no advertising, no tracking and no analytics, and the developer runs no server. **The developer collects no data from
 the apps.** The only thing that reaches the developer is an email you decide to send.
 
@@ -25,7 +25,8 @@ announce can be read by others. A message that was sent by radio cannot be recal
 ## Permissions
 
 - **Bluetooth, Wi-Fi, local network and USB:** to find your board and talk to it.
-- **Location:** only when you use your position in the app, for example on the map. It is not sent to the developer.
+- **Location:** only when you use your position in the app, for example on the map. On a Mac it is also asked for when the app
+  looks for your board's Wi-Fi, because macOS shows network names only to apps with this permission. It is not sent to the developer.
 - **Camera:** only while you scan a QR code. The picture is not saved or sent.
 - **Notifications:** made on your device. No push service is used.
 
@@ -49,7 +50,7 @@ The apps contact these services, which see your internet address, as with any we
 ## Deleting your data
 
 Delete the app, and its settings, messages, maps and log go with it. On Windows, the version from the Microsoft Store does this; for the
-other versions also delete the `Manymesh` folder in `%APPDATA%`. Messages on your board are deleted on the board.
+other versions also delete the `Manymesh` folder in `%APPDATA%`, and on a Mac the one in `~/Library/Application Support`. Messages on your board are deleted on the board.
 
 ## Contact
 
