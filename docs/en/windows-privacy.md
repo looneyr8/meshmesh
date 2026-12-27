@@ -39,4 +39,4 @@ The app contacts these services, which see your internet address, as with any we
 
 ## Contact
 
-Questions about privacy or the app: [manymesh@cooney-email.com](mailto:manymesh@cooney-email.com). Changes to this policy are published on this page.
+Questions about privacy or the app: [support@manymesh.net](mailto:support@manymesh.net). Changes to this policy are published on this page.

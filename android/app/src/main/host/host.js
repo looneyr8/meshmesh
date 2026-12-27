@@ -233,7 +233,7 @@ $('standalone').textContent=L('Открыть карты');
 // Safety: blocking people, hiding offensive words and reporting. The mesh has no server, so all of it works on this
 // device: request() drops what a blocked person sent and masks the words before the page sees them. The settings travel
 // with the notification settings (setAlerts), and the app applies the same rules in the background (Alerts.kt, alerts.js).
-const CONTACT='manymesh@cooney-email.com',PRIVACY='https://github.com/looneyr8/meshmesh/blob/main/docs/en/privacy.md',RULES=1;
+const CONTACT='support@manymesh.net',PRIVACY='https://github.com/looneyr8/meshmesh/blob/main/docs/en/privacy.md',RULES=1;
 // Slurs and the strongest abuse only; "*" stands for any ending. More words are the person's own choice (alerts.badWords).
 const BAD=['fuck*','motherfuck*','cunt*','nigger*','nigga*','faggot*','retarded','kikes','whore*','slut','sluts','bitch*','asshole*','cocksucker*','dickhead*','twat','twats','wanker*',
  'puta','putas','maricon*','maricón*','cabron*','cabrón*','gilipollas','caralho','viado*','buceta*','encule*','enculé*','salope*','connard*','pute','putes','fotze*','hurensohn*','wichser*','arschloch*','schlampe*',

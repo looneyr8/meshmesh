@@ -14,6 +14,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
@@ -196,15 +197,25 @@ class BleLink private constructor(private val context: Context, private val devi
         val TX: UUID = UUID.fromString("7a9e0003-98bd-4d56-89a8-c4eab4179010")
         val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
 
-        suspend fun open(context: Context, device: BluetoothDevice, onStage: (String) -> Unit): BleLink {
+        /** A phone often loses the first link to a board, mostly while pairing (Galaxy A18): a dropped link is opened again. */
+        suspend fun open(context: Context, device: BluetoothDevice, onStage: (String) -> Unit): BleLink = againIfDropped(3, 1_500) {
             val link = BleLink(context.applicationContext, device)
             try {
                 link.start(onStage)
             } catch (e: Throwable) {
+                val dropped = !link.open && e !is CancellationException // closed by the other side, not by the person
                 link.close()
-                throw e
+                throw if (dropped) DroppedException(e) else e
             }
-            return link
+            link
         }
     }
+}
+
+internal class DroppedException(val reason: Throwable) : IOException(reason.message, reason)
+
+/** Runs [open] up to [tries] times while it ends in a [DroppedException]; then the reason itself is thrown. */
+internal suspend fun <T> againIfDropped(tries: Int, pauseMs: Long, open: suspend () -> T): T {
+    for (attempt in 1 until tries) try { return open() } catch (_: DroppedException) { delay(pauseMs) }
+    try { return open() } catch (e: DroppedException) { throw e.reason }
 }
