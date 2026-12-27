@@ -52,11 +52,17 @@ jobs:
             /tmp/Manymesh.app/Contents/MacOS/Manymesh --smoke="$RUNNER_TEMP/$1.json" --connect="$2" & p=$!
             for i in $(seq 120); do [ -f "$RUNNER_TEMP/$1.json" ] && break; sleep 1; done; sleep 1; kill $p 2>/dev/null || true
             echo "== $1"; cat "$RUNNER_TEMP/$1.json"; echo
-            sips -s format jpeg -Z 1000 "$RUNNER_TEMP/$1.json.png" --out "$RUNNER_TEMP/$1.jpg" >/dev/null && { echo "FILE $1.jpg"; base64 -b 120 -i "$RUNNER_TEMP/$1.jpg"; echo END; }
             node -e "const r=JSON.parse(require('fs').readFileSync(process.argv[1]));process.exit(!r.error&&r.ble&&r.title==='Manymesh'&&r.board?.state==='connected'?0:1)" "$RUNNER_TEMP/$1.json"
           }
           try wifi '{"kind":"wifi","ssid":"","password":"x","address":"127.0.0.1:8790"}'
           try bridge '{"kind":"tcp","host":"127.0.0.1","port":8771}'
+      - name: Pictures of it, for the log
+        if: always()
+        run: |
+          for n in wifi bridge; do
+            [ -f "$RUNNER_TEMP/$n.json.png" ] || continue
+            sips -s format jpeg -Z 1000 "$RUNNER_TEMP/$n.json.png" --out "$RUNNER_TEMP/$n.jpg" >/dev/null; echo "FILE $n.jpg"; base64 -b 120 -i "$RUNNER_TEMP/$n.jpg"; echo END
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: manymesh-${{ matrix.os }}

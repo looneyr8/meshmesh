@@ -3,6 +3,7 @@
   "npmRebuild": false,
   "publish": null,
   "files": ["main.js", "preload.js", "lib/**", "i18n/**", "web/**", "mac/native.node", "build/icon.png", "!node_modules/@serialport/bindings-cpp/{build,src,prebuilds/{android,linux,win32}*}/**"],
+  "asarUnpack": ["mac/native.node"],
   "electronLanguages": ["en"],
   "protocols": [{ "name": "MeshCore link", "schemes": ["meshcore"] }],
   "mac": {
