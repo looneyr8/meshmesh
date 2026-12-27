@@ -7,7 +7,7 @@
   "electronLanguages": ["en"],
   "protocols": [{ "name": "MeshCore link", "schemes": ["meshcore"] }],
   "mac": {
-    "target": ["dmg"],
+    "target": ["zip"],
     "category": "public.app-category.social-networking",
     "icon": "build/icon.png",
     "identity": "-",

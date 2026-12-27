@@ -3,14 +3,14 @@
 The [Windows app](windows.md) built for macOS, folder `windows/`: the same screens, functions and version. What differs is
 in `windows/mac/` and `windows/lib/mac.js`.
 
-**Not tried on a Mac with a real board yet.** GitHub's Macs build it, start it from the disk image and connect it to a
+**Not tried on a Mac with a real board yet.** GitHub's Macs build it, start the download and connect it to a
 simulated board over HTTP and the TCP bridge. USB, Bluetooth pairing, joining the board's Wi-Fi, the position and
 writing firmware wait for a real Mac.
 
 ## Install
 
-Two disk images: `Manymesh-VERSION-mac-arm64.dmg` for a Mac with an Apple chip (M1 and newer), `-x64.dmg` for an Intel one. Apple menu →
-**About This Mac** says which it is. Open the image and drag Manymesh to Applications.
+Two downloads: `Manymesh-VERSION-mac-arm64.zip` for a Mac with an Apple chip (M1 and newer), `-x64.zip` for an Intel one. Apple menu →
+**About This Mac** says which it is. Open the zip and move Manymesh to Applications before starting it.
 
 The app is not signed by a registered developer yet, so macOS refuses it the first time. Close the warning, open **System Settings →
 Privacy & Security**, find Manymesh at the bottom and choose **Open Anyway**.
@@ -39,11 +39,11 @@ On a Mac with Xcode's command line tools:
 cd windows
 npm ci
 npm test
-npm run dist:mac   # dist/: two disk images
+npm run dist:mac   # dist/: two zip files
 ```
 
 `mac/build.sh` compiles `mac/native.mm`, the part that talks to CoreWLAN and Core Location. `mac/builder.json` holds the packaging and the texts of
-the permission questions. `.github/workflows/mac.yml` does all of it on GitHub; the disk images are at the bottom of
+the permission questions. `.github/workflows/mac.yml` does all of it on GitHub; the zip files are at the bottom of
 each run's page, under Artifacts.
 
 ## If something fails
