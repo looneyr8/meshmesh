@@ -1,7 +1,7 @@
 'use strict';
-// Manymesh for Windows: the device's own page (web/index.html) with the Android app's connection screen (host.js),
+// Manymesh for Windows and Mac: the device's own page (web/index.html) with the Android app's connection screen (host.js),
 // and the link to the board in this process (android MainActivity.kt; lib/service.js is MeshService).
-const { app, BrowserWindow, crashReporter, Menu, Notification, Tray, clipboard, dialog, ipcMain, nativeImage, net, powerSaveBlocker, protocol, session, shell } = require('electron');
+const { app, BrowserWindow, crashReporter, Menu, Notification, Tray, clipboard, dialog, ipcMain, nativeImage, net, powerSaveBlocker, protocol, session, shell, systemPreferences } = require('electron');
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url'), { execFile } = require('child_process');
 const i18n = require('./lib/i18n'), { t } = i18n;
 const { Prefs } = require('./lib/prefs');
@@ -10,12 +10,13 @@ const { MeshService, DEVICE_ADDRESS } = require('./lib/service');
 const { Bluetooth } = require('./lib/ble');
 const brand = require('./lib/brand'), { bring } = require('./lib/move');
 const { TcpLink } = require('./lib/tcp');
-const serial = require('./lib/serial'), wifi = require('./lib/wifi'), location = require('./lib/location');
+const serial = require('./lib/serial'), MAC = process.platform === 'darwin';
+const { wifi, location } = MAC ? require('./lib/mac')(require('./mac/native.node')) : { wifi: require('./lib/wifi'), location: require('./lib/location') };
 
 const ORIGIN = 'app://meshmesh', WEB = path.join(__dirname, 'web'); // web/: tools/collect.js
 const SMOKE = process.argv.find(a => a.startsWith('--smoke=')); // the build's check: starts, writes a report, quits
 const STORE = !!process.windowsStore; // the Microsoft Store package: Windows gives it its identity and meshcore:// links
-if (!STORE) app.setAppUserModelId('org.manymesh.windows');
+if (!STORE && !MAC) app.setAppUserModelId('org.manymesh.windows');
 if (SMOKE) app.setPath('userData', fs.mkdtempSync(path.join(app.getPath('temp'), 'meshmesh-smoke-')));
 crashReporter.start({ uploadToServer: false }); // nothing is sent: the dumps and meshmesh.log stay in the settings folder
 if (!SMOKE && !app.requestSingleInstanceLock()) app.exit(0);
@@ -139,7 +140,7 @@ const calls = {
     if (/^meshcore:\/\/contact\/add\?/i.test(link) && link.length <= 512) channelLink(link); else toast(t('Неверный контакт'), 'bad');
   },
   shareContact(link) { if (/^meshcore:\/\/contact\/add\?/.test(link) && link.length <= 512) { clipboard.writeText(link); toast(t('Ссылка скопирована'), 'ok'); } },
-  async scanQr() { const text = await page('MeshWin.scanQr()'); if (text) channelLink(text); },
+  async scanQr() { if (MAC) await systemPreferences.askForMediaAccess('camera').catch(() => {}); const text = await page('MeshWin.scanQr()'); if (text) channelLink(text); },
   // Like an Android build that is not from the site: there is no published Windows build to update from.
   checkUpdate: () => js(`MeshHost.update(${q({ state: 'off', message: t('Эта сборка установлена не с сайта: обновлять её нужно вручную') })})`),
   installUpdate() {}, flashFirmware: retry => service.flashFirmware(!!retry),
@@ -161,10 +162,10 @@ function createWindow() {
   web.on('will-navigate', (e, url) => { if (!url.startsWith(ORIGIN + '/')) { e.preventDefault(); if (/^meshcore:/i.test(url)) channelLink(url); else outside(url); } });
   web.on('render-process-gone', (e, d) => { log('page gone', d.reason, d.exitCode); if (!quitting) win.reload(); });
   web.on('select-bluetooth-device', (e, devices, choose) => { e.preventDefault(); bluetooth.select(devices, choose); });
-  // Alt+Left and the mouse's back button do what Android's back does.
+  // Alt+Left (on a Mac Command+[, as in Safari) and the mouse's back button do what Android's back does.
   const back = () => { if (ready) page('MeshHost.back()').then(handled => { if (!handled) win.minimize(); }, () => {}); };
   win.on('app-command', (e, c) => { if (c === 'browser-backward') { e.preventDefault(); back(); } });
-  web.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.alt && i.key === 'ArrowLeft') { e.preventDefault(); back(); } });
+  web.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && (MAC ? i.meta && i.key === '[' : i.alt && i.key === 'ArrowLeft')) { e.preventDefault(); back(); } });
   // Closing the window keeps a live link in the tray, as the Android service does in the background.
   win.on('close', e => {
     if (quitting || !tray || service.idle) return;
@@ -195,17 +196,26 @@ async function smoke() {
     report.ports = (await serial.list()).length; // the native serial module loads
     // What Windows answers about the position and Wi-Fi; a build machine usually has neither.
     report.location = await new Promise(r => { const stop = location.watch(f => { stop(); r(Object.keys(f).join() + ' ' + (f.error || '')); }); setTimeout(r, 15000, 'no answer'); });
-    report.wifi = await wifi.scan().then(l => l.length, e => e.message);
+    report.wifi = await Promise.race([wifi.scan().then(l => l.length, e => e.message), new Promise(r => setTimeout(r, 15000, 'no answer'))]);
     // A Store package has its own view of the temporary folder: netsh must see the Wi-Fi profile written there.
     const file = path.join(app.getPath('temp'), `meshmesh-${process.pid}.txt`); fs.writeFileSync(file, 'seen');
-    report.child = await new Promise(r => execFile('powershell.exe', ['-NoProfile', '-Command', `Get-Content -LiteralPath '${file}'`], { windowsHide: true }, (e, out) => r(e ? e.message : out.trim()))); fs.rmSync(file);
-    report.radio = await page('navigator.bluetooth.getAvailability()');
+    if (!MAC) report.child = await new Promise(r => execFile('powershell.exe', ['-NoProfile', '-Command', `Get-Content -LiteralPath '${file}'`], { windowsHide: true }, (e, out) => r(e ? e.message : out.trim()))); fs.rmSync(file);
+    if (MAC) report.menu = Menu.getApplicationMenu().items.map(i => i.role || i.label).join();
+    report.radio = await Promise.race([page('navigator.bluetooth.getAvailability()'), new Promise(r => setTimeout(r, 10000, 'no answer'))]);
+    const to = process.argv.find(a => a.startsWith('--connect=')); // a simulated board: {"kind":"wifi","address":"127.0.0.1:8790"}
+    if (to) {
+      await calls.connect(to.slice(10)); await new Promise(r => setTimeout(r, 3000));
+      report.board = service.state; report.home = await page(`document.body.innerText.slice(0,300)`);
+    }
     fs.writeFileSync(SMOKE.slice(8) + '.png', (await win.webContents.capturePage()).toPNG());
   } catch (e) { report.error = e.message; }
   fs.writeFileSync(SMOKE.slice(8), JSON.stringify(report, null, 1)); quitting = true; app.exit(report.error ? 1 : 0);
 }
 
 app.on('second-instance', (e, argv) => { open(); const l = linkIn(argv); if (l) channelLink(l); });
+app.on('activate', open); // a click on the Dock's icon
+let linkAtStart = null; // macOS gives a link in an event, also the one that started the program
+app.on('open-url', (e, url) => { e.preventDefault(); if (!linkIn([url])) return; if (win) { open(); channelLink(url); } else linkAtStart = url; });
 app.on('before-quit', () => { quitting = true; });
 let left = false;
 app.on('will-quit', e => { if (!left && service) { e.preventDefault(); left = true; Promise.race([service.disconnect(null), new Promise(r => setTimeout(r, 5000))]).finally(() => app.exit(0)); } }); // back to the computer's own Wi-Fi
@@ -239,7 +249,8 @@ app.whenReady().then(() => {
   // Only the newest question is answered: Chromium gives an answer to whatever pairing is under way, and one that comes
   // too early or twice crashes it.
   let asked = 0;
-  s.setBluetoothPairingHandler((d, reply) => {
+  if (!MAC) s.setBluetoothPairingHandler( // macOS asks for the PIN itself
+  (d, reply) => {
     const n = ++asked, done = r => { if (n !== asked) return; asked++; log('pairing answer', r.confirmed ? 'yes' : 'no'); reply(r); };
     log('pairing', d.pairingKind);
     if (d.pairingKind === 'providePin') { open(); page('MeshWin.askPin()').then(pin => done({ confirmed: !!pin, pin: pin || undefined }), () => done({ confirmed: false })); }
@@ -247,13 +258,15 @@ app.whenReady().then(() => {
     else done({ confirmed: true });
   });
   // OpenStreetMap asks applications to name themselves.
-  s.webRequest.onBeforeSendHeaders({ urls: ['https://*.openstreetmap.org/*'] }, (d, done) => done({ requestHeaders: { ...d.requestHeaders, 'User-Agent': `Manymesh-Windows/${app.getVersion()}` } }));
+  s.webRequest.onBeforeSendHeaders({ urls: ['https://*.openstreetmap.org/*'] }, (d, done) => done({ requestHeaders: { ...d.requestHeaders, 'User-Agent': `Manymesh-${MAC ? 'Mac' : 'Windows'}/${app.getVersion()}` } }));
 
-  Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: brand.NAME, submenu: [{ role: 'zoomIn', accelerator: 'Ctrl+=' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { role: 'togglefullscreen' }, { role: 'toggleDevTools' }, { type: 'separator' }, { role: 'quit' }] }]));
+  // On a Mac copying and pasting by keyboard works only through this menu.
+  if (MAC) Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' }]));
+  else Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: brand.NAME, submenu: [{ role: 'zoomIn', accelerator: 'Ctrl+=' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { role: 'togglefullscreen' }, { role: 'toggleDevTools' }, { type: 'separator' }, { role: 'quit' }] }]));
   if (!SMOKE) {
     if (app.isPackaged && !STORE) app.setAsDefaultProtocolClient('meshcore');
-    tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'build', 'icon.png')).resize({ width: 32, height: 32 })); tray.on('click', open); trayMenu();
-    pendingLink = linkIn(process.argv) || null;
+    tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'build', 'icon.png')).resize(MAC ? { width: 18, height: 18 } : { width: 32, height: 32 })); if (!MAC) tray.on('click', open); trayMenu();
+    pendingLink = linkAtStart || linkIn(process.argv) || null;
   }
   createWindow(); if (!SMOKE) watchUsb();
 });

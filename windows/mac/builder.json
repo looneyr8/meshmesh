@@ -1,0 +1,25 @@
+{
+  "appId": "org.manymesh.mac",
+  "npmRebuild": false,
+  "publish": null,
+  "files": ["main.js", "preload.js", "lib/**", "i18n/**", "web/**", "mac/native.node", "build/icon.png", "!node_modules/@serialport/bindings-cpp/{build,src,prebuilds/{android,linux,win32}*}/**"],
+  "electronLanguages": ["en"],
+  "protocols": [{ "name": "MeshCore link", "schemes": ["meshcore"] }],
+  "mac": {
+    "target": ["dmg"],
+    "category": "public.app-category.social-networking",
+    "icon": "build/icon.png",
+    "identity": "-",
+    "hardenedRuntime": false,
+    "entitlements": "mac/entitlements.plist",
+    "entitlementsInherit": "mac/entitlements.plist",
+    "artifactName": "Manymesh-${version}-mac-${arch}.${ext}",
+    "extendInfo": {
+      "NSBluetoothAlwaysUsageDescription": "Manymesh connects to your radio board over Bluetooth.",
+      "NSLocalNetworkUsageDescription": "Manymesh talks to your radio board over its Wi-Fi.",
+      "NSLocationUsageDescription": "Manymesh uses your position to find nearby networks and to log coverage when you turn that on. macOS also requires it for listing Wi-Fi networks.",
+      "NSLocationWhenInUseUsageDescription": "Manymesh uses your position to find nearby networks and to log coverage when you turn that on. macOS also requires it for listing Wi-Fi networks.",
+      "NSCameraUsageDescription": "Manymesh reads the QR codes of channels and contacts with the camera."
+    }
+  }
+}

@@ -62,8 +62,8 @@ class Bluetooth {
       const r = await within(150000, this.page('MeshBle.open()')); this.log('connect', r === TIMEOUT ? 'timeout' : r?.error || 'ok');
       if (r === TIMEOUT) throw new Error(t('Сопряжение не завершено: введите PIN с экрана устройства'));
       if (r?.error === 'service') throw new Error(t('Это не MeshMesh: нет сервиса MeshMesh BLE'));
-      if (r?.error === 'pair') throw new Error(t('Сопряжение не удалось. Если плату прошивали заново, удалите её в параметрах Bluetooth Windows и повторите'));
-      if (r?.error === 'dropped') { this.#logPairing(id); throw new Error(t('Плата разрывает связь Bluetooth сразу после подключения. Удалите её в параметрах Bluetooth Windows, отключите от неё телефон и повторите')); }
+      if (r?.error === 'pair') throw new Error(t('Сопряжение не удалось. Если плату прошивали заново, удалите её в параметрах Bluetooth компьютера и повторите'));
+      if (r?.error === 'dropped') { this.#logPairing(id); throw new Error(t('Плата разрывает связь Bluetooth сразу после подключения. Удалите её в параметрах Bluetooth компьютера, отключите от неё телефон и повторите')); }
       if (r?.error) throw new Error(`Bluetooth: ${r.error}`);
       return link;
     } catch (e) { link.close(); throw e; }

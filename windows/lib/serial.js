@@ -1,5 +1,5 @@
 'use strict';
-// USB serial to the board through its Windows COM port (android link/UsbLink.kt, flash/SerialIo.kt).
+// USB serial to the board through its COM port, on a Mac /dev/cu.* (android link/UsbLink.kt, flash/SerialIo.kt).
 const { SerialPort } = require('serialport');
 const { t } = require('./i18n');
 const { sleep, within, TIMEOUT } = require('./util');
@@ -22,7 +22,7 @@ function describe(p) {
 }
 /** Serial ports of USB devices; a port without USB IDs (a modem, Bluetooth) is not a board. */
 async function list() {
-  return (await SerialPort.list()).map(p => ({ path: p.path, vid: hex(p.vendorId), pid: hex(p.productId), friendlyName: p.friendlyName, manufacturer: p.manufacturer }))
+  return (await SerialPort.list()).map(p => ({ path: p.path.replace(/^\/dev\/tty\./, '/dev/cu.'), /* a Mac's tty.* waits for a modem's carrier */ vid: hex(p.vendorId), pid: hex(p.productId), friendlyName: p.friendlyName, manufacturer: p.manufacturer }))
     .filter(p => p.vid).sort((a, b) => a.path.localeCompare(b.path, 'en', { numeric: true }));
 }
 
@@ -32,7 +32,7 @@ function openPort(path, baudRate = 115200) {
     const port = new SerialPort({ path, baudRate, hupcl: false, autoOpen: false });
     port.open(e => {
       if (!e) return resolve(port);
-      reject(new Error(/denied|busy|lock/i.test(e.message) ? t('Порт {0} занят другой программой', path) : `${path}: ${e.message}`));
+      reject(new Error(/denied|busy|lock|temporarily/i.test(e.message) ? t('Порт {0} занят другой программой', path) : `${path}: ${e.message}`));
     });
   });
 }

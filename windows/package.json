@@ -10,6 +10,7 @@
     "start": "node collect.js && electron .",
     "test": "node --test --test-force-exit",
     "dist": "node collect.js && electron-builder --win --x64 --publish never",
+    "dist:mac": "node collect.js && sh mac/build.sh && electron-builder --config mac/builder.json --mac --arm64 --x64 --publish never",
     "store": "node collect.js && electron-builder --win appx --x64 --publish never"
   },
   "dependencies": { "serialport": "13.0.0" },
