@@ -41,7 +41,7 @@ peripheral supply off and switches off:
 | Station G2, ThinkNode M2 | ESP32 deep sleep | RESET: the button is not on an RTC pin and cannot wake it |
 | ThinkNode M9 | ESP32 deep sleep | RESET or the power slider: the M9 has no button on a GPIO |
 | T-Beam, T-Beam Supreme | the AXP PMU cuts every rail (deep sleep without a PMU) | the board's PWR key |
-| GAT562, T114, T096, fakeTec | soft off: the CPU sleeps in System ON waiting for the button, the rest is off | hold the joystick centre / USER (fakeTec: the button on P1.00, without one RESET) until the LED lights (~1 s), then release |
+| GAT562, T114, T096, fakeTec, RAK4631, XIAO nRF52840 | soft off: the CPU sleeps in System ON waiting for the button, the rest is off | hold the joystick centre / USER (fakeTec: the button on P1.00, RAK4631: AIN1 or WB_IO5, XIAO: D0; without one RESET) until the LED lights (~1 s), then release |
 
 On the ESP32 a short press wakes the board only for a moment: without a 0.7 s hold after the start it goes
 back to sleep. RESET always turns it on. The nRF52 does not use System OFF: leaving it is a reset with the

@@ -62,7 +62,8 @@ Wi-Fi-пароли, BLE PIN, реальные адреса узлов и коо�
   `esp32s3_xc4392` (ESP32-S3 N16R8 + шилд Jaycar XC4392 на своей плате, только 915–928 МГц, `docs/en/esp32s3-xc4392.md`),
   `thinknode_m2`, `heltec_e213` (e-ink 250×122: `src/EinkE213.cpp`, библиотека heltec-eink-modules как у MeshCore,
   обновление в своей задаче), на nRF52 — `heltec_t096` (`src/nrf52/HardwareT096.cpp`, усилитель KCT8103L)
-  и `faketec` (`src/nrf52/HardwareFaketec.cpp`, ProMicro, выводы MeshCore `promicro` в номерах GPIO). Устройств нет:
+  и `faketec` (`src/nrf52/HardwareFaketec.cpp`, ProMicro, выводы MeshCore `promicro` в номерах GPIO),
+  на том же слое `rak4631` и `xiao_nrf52_wio` (SoftDevice S140 7.3.0, приложение с 0x27000; `docs/en/wisblock-xiao.md`). Устройств нет:
   проверены сборка, эмулятор и веб-страница; работу на плате подтверждают владельцы. Выводы — `include/BoardPins.h`, свойства платы —
   `include/Board.h`; однокнопочные платы — `src/HardwareCompact.cpp` с интерфейсом
   Heltec, T-Deck — `src/HardwareTDeck.cpp` с интерфейсом M9. Общий код различает
