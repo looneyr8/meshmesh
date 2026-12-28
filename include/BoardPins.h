@@ -68,13 +68,15 @@ constexpr int battery=35, adcEnable=-1, gpsRx=-1, gpsTx=-1, gpsEnable=-1, gpsOn=
 constexpr float batteryScale=2.f;
 constexpr int led=25, ledOn=HIGH;
 #elif defined(MM_BOARD_XIAO_S3)
-// Wio-SX1262 for XIAO: DIO2 switches the antenna for TX, GPIO38 enables the receive path.
+// Wio-SX1262 for XIAO (the kit joined by the board-to-board connector): DIO2 switches the antenna for TX, GPIO38
+// enables the receive path. The user button (GPIO21, which is also the XIAO's own LED) and the LED (GPIO48) are on
+// the Wio board, as in MeshCore's xiao_s3_wio and Meshtastic's seeed_xiao_s3 variants.
 constexpr int spiClock=7, spiMiso=8, spiMosi=9, radioCs=41, radioIrq=39, radioReset=42, radioBusy=40, radioRxEn=38;
 constexpr float radioTcxo=1.8f;
-constexpr int sda=-1, scl=-1, oledReset=-1, button=0, vext=-1, vextOn=HIGH;
+constexpr int sda=-1, scl=-1, oledReset=-1, button=21, vext=-1, vextOn=HIGH;
 constexpr int battery=-1, adcEnable=-1, gpsRx=-1, gpsTx=-1, gpsEnable=-1, gpsOn=HIGH, gpsReset=-1, buzzer=-1;
 constexpr float batteryScale=1.f;
-constexpr int led=21, ledOn=LOW;
+constexpr int led=48, ledOn=HIGH;
 #elif defined(MM_BOARD_STATION_G2)
 constexpr int spiClock=12, spiMiso=14, spiMosi=13, radioCs=11, radioIrq=48, radioReset=21, radioBusy=47, radioRxEn=-1;
 constexpr float radioTcxo=1.8f;
@@ -163,6 +165,29 @@ constexpr int sda=36, scl=11, oledReset=-1, button=32, vext=-1, vextOn=HIGH;
 constexpr int battery=31, adcEnable=-1, gpsRx=20, gpsTx=22, gpsEnable=24, gpsOn=HIGH, gpsReset=-1, buzzer=-1;
 constexpr float batteryScale=1.815f; // mV per count of the 12-bit reading (MeshCore's ADC_MULTIPLIER)
 constexpr int led=15, ledOn=HIGH;
+#elif defined(MM_BOARD_RAK4631)
+// RAK4631 WisBlock core on a RAK19007 base with the RAK1921 OLED: nRF52840 GPIO numbers (P1.xx = 32+xx), from
+// MeshCore's and Meshtastic's rak4631 variants. The base has no user button: one may be soldered between AIN1 (J11,
+// P0.31) and GND, or be on WB_IO5 (P0.09, an NFC pin). gpsEnable is WB_IO2: it switches 3V3_S, the supply of the
+// module slots; the OLED header J12 is on 3V3 and stays powered.
+constexpr int spiClock=43, spiMiso=45, spiMosi=44, radioCs=42, radioIrq=47, radioReset=38, radioBusy=46, radioRxEn=-1;
+constexpr int radioPower=37;
+constexpr float radioTcxo=1.8f;
+constexpr int sda=13, scl=14, oledReset=-1, button=31, button2=9, vext=-1, vextOn=HIGH;
+constexpr int battery=5, adcEnable=-1, gpsRx=15, gpsTx=16, gpsEnable=34, gpsOn=HIGH, gpsReset=-1, buzzer=-1;
+constexpr float batteryScale=1.504f; // mV per count of the 12-bit reading (MeshCore: 3*1.73*1.187*1000/4096)
+constexpr int led=35, ledOn=HIGH;
+#elif defined(MM_BOARD_XIAO_NRF52)
+// Seeed XIAO nRF52840 with the Wio-SX1262 on its pin headers (kit 102010710): nRF52840 GPIO numbers (P1.xx = 32+xx),
+// from MeshCore's xiao_nrf52 and Meshtastic's seeed_xiao_nrf52840_kit variants. The ESP32-S3 kit wires the radio
+// otherwise. Optional: a button from D0 to GND, an SSD1306 OLED on D7 (SDA) and D6 (SCL).
+constexpr int spiClock=45, spiMiso=46, spiMosi=47, radioCs=4, radioIrq=3, radioReset=28, radioBusy=29, radioRxEn=5;
+constexpr int radioPower=-1;
+constexpr float radioTcxo=1.8f;
+constexpr int sda=44, scl=43, oledReset=-1, button=2, vext=-1, vextOn=HIGH;
+constexpr int battery=31, adcEnable=14, gpsRx=-1, gpsTx=-1, gpsEnable=-1, gpsOn=HIGH, gpsReset=-1, buzzer=-1;
+constexpr float batteryScale=2.197f; // 3.0 V reference, 12 bits, divider 3.0 (MeshCore)
+constexpr int led=6, ledOn=LOW; // the blue one of the three
 #endif
 #elif defined(MM_BOARD_TDECK)
 // LilyGO T-Deck / T-Deck Plus: display, LoRa and SD share one SPI bus, as on the M9.

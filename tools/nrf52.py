@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""nRF52 boards (GAT562 30S, Heltec T114; community: Heltec T096, fakeTec): package, back up and install through the Adafruit UF2 bootloader.
+"""nRF52 boards (GAT562 30S, Heltec T114; community: Heltec T096, fakeTec, RAK4631, XIAO nRF52840): package, back up and install through the Adafruit UF2 bootloader.
 
   package ENV [--without chess,pet,dice,wardrive] [--with-games] [--lang CODE]
                      firmware.bin, firmware.uf2 and INSTALL.txt in artifacts/meshmesh-<board>-<version>:
@@ -17,7 +17,8 @@
                      MeshMesh opens the serial DFU bootloader, which takes firmware-dfu.zip
                      (adafruit-nrfutil, single bank). Then the running build hash is compared.
 
-The bootloader writes only the blocks in the UF2 (application 0x26000-0xD4000): MeshMesh storage
+The bootloader writes only the blocks in the UF2 (application 0x26000-0xD4000, on the XIAO, whose
+SoftDevice is S140 7.3.0, from 0x27000): MeshMesh storage
 at 0xD4000 and the stock MeshCore InternalFS at 0xED000 are kept.
 """
 import argparse
@@ -39,14 +40,23 @@ from version import VERSION, check
 
 ROOT = Path(__file__).resolve().parents[1]
 BOARDS = {'gat562_30s': ('gat562-30s', 'GAT562 30S Mesh Kit'), 'heltec_t114': ('heltec-t114', 'Heltec Mesh Node T114'),
-          'heltec_t096': ('heltec-t096', 'Heltec Mesh Node T096'), 'faketec': ('faketec', 'fakeTec (ProMicro nRF52840)')}
-APP_START, APP_END = 0x26000, 0xD4000
+          'heltec_t096': ('heltec-t096', 'Heltec Mesh Node T096'), 'faketec': ('faketec', 'fakeTec (ProMicro nRF52840)'),
+          'rak4631': ('rak4631', 'RAK WisBlock RAK4631'), 'xiao_nrf52_wio': ('xiao-nrf52-wio', 'Seeed XIAO nRF52840 + Wio-SX1262')}
+APP_END = 0xD4000
+
+
+def app_start(env):
+    """The end of the SoftDevice in the board's bootloader: S140 7.3.0 on the XIAO, 6.1.1 on the others."""
+    return 0x27000 if env == 'xiao_nrf52_wio' else 0x26000
+
+
 FAMILY = 0xADA52840
 VID = 0x239A
 # Backups per board: the bootloader drive's Board-ID, the package target.
 BACKUPS = {'gat562_30s': ROOT / 'backups' / 'gat562', 'heltec_t114': ROOT / 'backups' / 't114',
-           'heltec_t096': ROOT / 'backups' / 't096', 'faketec': ROOT / 'backups' / 'faketec'}
-# Any other Adafruit-style bootloader: the GAT562 (RAK4631 id). The T096 bootloader's id is not known yet.
+           'heltec_t096': ROOT / 'backups' / 't096', 'faketec': ROOT / 'backups' / 'faketec',
+           'rak4631': ROOT / 'backups' / 'rak4631', 'xiao_nrf52_wio': ROOT / 'backups' / 'xiao-nrf52'}
+# Any other Adafruit-style bootloader: the GAT562 (RAK4631 id, so a RAK4631 is taken for it: use its UF2 drive by hand). The T096 bootloader's id is not known yet.
 BOARD_IDS = {'HT-n5262': 'heltec_t114', 'nRF52840-nicenano': 'faketec'}
 
 
@@ -135,7 +145,7 @@ def image(env, objcopy, out, lang=False):
     elf = (lang_build() if lang else plain_build()) / env / 'firmware.elf'
     subprocess.run([objcopy, '-O', 'binary', elf, out], check=True)
     data = out.read_bytes()
-    if APP_START + len(data) > APP_END:
+    if app_start(env) + len(data) > APP_END:
         raise SystemExit(f'Image of {len(data)} bytes runs into MeshMesh storage at 0x{APP_END:X}')
     return data
 
@@ -154,10 +164,10 @@ def languages(env, objcopy, target, base, only=None):
             data = image(env, objcopy, folder / 'firmware.bin', lang=True)
             if data.count(b'MMLANG:--') != 1:
                 raise SystemExit(f'{code}: the image needs exactly one language field')
-            (folder / 'firmware.uf2').write_bytes(uf2(data, APP_START))
+            (folder / 'firmware.uf2').write_bytes(uf2(data, app_start(env)))
             dfu_package(data, target / 'firmware-dfu.zip', folder / 'firmware-dfu.zip')
             out[code] = {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(), 'crc16': crc16(data)}
-            print(f'  {code}: {len(data)} bytes, {(APP_END - APP_START - len(data)) // 1024} KB free')
+            print(f'  {code}: {len(data)} bytes, {(APP_END - app_start(env) - len(data)) // 1024} KB free')
     finally:
         build(env)
     if image(env, objcopy, target / 'check.bin') != base:
@@ -187,7 +197,7 @@ def package(env, only=None):
     target = ROOT / 'artifacts' / (f'meshmesh-{name}-{version()}' + (('-without-' + '-'.join(WITHOUT) if WITHOUT else '') + ('-with-games' if GAMES else '')))
     target.mkdir(parents=True, exist_ok=True)
     data = image(env, objcopy, target / 'firmware.bin')
-    (target / 'firmware.uf2').write_bytes(uf2(data, APP_START))
+    (target / 'firmware.uf2').write_bytes(uf2(data, app_start(env)))
     shutil.copy(build_dir / 'firmware.zip', target / 'firmware-dfu.zip')
     shutil.rmtree(target / 'lang', ignore_errors=True)
     # With the games only English and Russian fit (docs/games.md): no language images unless one is asked for.
@@ -196,12 +206,12 @@ def package(env, only=None):
     (target / 'INSTALL.txt').write_text(f"""MeshMesh {version()} для {title}
 
 Установка через загрузчик UF2 (Adafruit nRF52):
-  1. Дважды быстро нажмите RESET: появится диск (GAT562-BOOT, у T114 — HT-n5262, у ProMicro — NICENANO).
+  1. Дважды быстро нажмите RESET: появится диск (GAT562-BOOT, у T114 — HT-n5262, у ProMicro — NICENANO, у RAK4631 — RAK4631, у XIAO — XIAO-…).
      Плата с MeshMesh входит в загрузчик и сама: python tools/nrf52.py flash <пакет>.
   2. Перед первой установкой сохраните CURRENT.UF2 с этого диска: это копия прежней прошивки.
   3. Скопируйте firmware.uf2 на диск. Плата перезапустится с MeshMesh.
 
-Записывается только область приложения 0x26000-0x{APP_END:X}. Хранилище MeshMesh (0xD4000-0xED000)
+Записывается только область приложения 0x{app_start(env):X}-0x{APP_END:X}. Хранилище MeshMesh (0xD4000-0xED000)
 и данные штатной MeshCore (InternalFS, 0xED000) сохраняются. При первом запуске хранилище MeshMesh
 создаётся, если область пуста; если там остались байты прежней прошивки, USB-команда fsformat
 создаёт его по запросу.
@@ -216,7 +226,7 @@ SHA-256 firmware.bin: {digest}
     uf2_digest = hashlib.sha256((target / 'firmware.uf2').read_bytes()).hexdigest()
     manifest = {'target': env, 'board': env, 'version': version(), 'chip': 'nrf52840', 'firmware_sha256': digest, 'size': len(data),
                 'uf2_sha256': uf2_digest, 'firmware.bin': {'bytes': len(data), 'sha256': digest},
-                'firmware.uf2': {'family': hex(FAMILY), 'base': hex(APP_START), 'sha256': uf2_digest}, 'languages': langs,
+                'firmware.uf2': {'family': hex(FAMILY), 'base': hex(app_start(env)), 'sha256': uf2_digest}, 'languages': langs,
                 'modules': [m for m in MODULES if m not in WITHOUT] + (['checkers', 'sea'] if GAMES else [])}
     release = json.loads((build_dir / 'release.json').read_text())
     if release['version'] != version():
@@ -283,12 +293,14 @@ def enter_bootloader(serial_ok=False):
 
 def check_bootloader(volume):
     info = (volume / 'INFO_UF2.TXT').read_text(errors='replace')
-    if 'S140 6.1.1' not in info:
-        raise SystemExit('Unexpected SoftDevice (the build needs S140 6.1.1):\n' + info)
+    if 'S140 6.1.1' not in info and not ('S140 7.3.0' in info and 'xiao' in info.lower()):
+        raise SystemExit('Unexpected SoftDevice (the build needs S140 6.1.1, for the XIAO 7.3.0):\n' + info)
     return info
 
 
 def drive_board(info):
+    if 'S140 7.3.0' in info:
+        return 'xiao_nrf52_wio'
     found = re.search(r'Board-ID: *(\S+)', info)
     return BOARD_IDS.get(found[1] if found else '', 'gat562_30s')
 

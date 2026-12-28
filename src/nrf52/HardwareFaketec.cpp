@@ -1,7 +1,8 @@
 // fakeTec / ProMicro nRF52840 DIY (nRF52840 + SX1262 module): an optional 0.96" SSD1306 OLED on I2C, an
 // optional button to GND, an optional GPS on Serial1. Without the OLED the board works through the app
 // (BLE, USB); without the button the boot-time role choice and the screen are simply not used.
-#if defined(MM_BOARD_FAKETEC)
+// Also the RAK4631 on a WisBlock base and the XIAO nRF52840 + Wio-SX1262 kit: the same parts on other pins.
+#if defined(MM_BOARD_FAKETEC) || defined(MM_BOARD_RAK4631) || defined(MM_BOARD_XIAO_NRF52)
 #include "Hardware.h"
 #include "Config.h"
 #include "OledLevel.h"
@@ -16,20 +17,25 @@ Adafruit_SSD1306 oled(128,64,&Wire,pins::oledReset);
 bool uartOn=false;
 bool probe(uint8_t address) {Wire.beginTransmission(address);return Wire.endTransmission()==0;}
 void output(int pin,int level){if(pin<0)return;pinMode(pin,OUTPUT);digitalWrite(pin,level);}
+#if defined(MM_BOARD_RAK4631)
+bool buttonDown(){return digitalRead(pins::button)==LOW||digitalRead(pins::button2)==LOW;}
+#else
+bool buttonDown(){return digitalRead(pins::button)==LOW;}
+#endif
 }
 void Hardware::brightness(uint8_t level) {
   if(!panel)return;if(!level){oled.ssd1306_command(SSD1306_DISPLAYOFF);return;}
   oled.ssd1306_command(SSD1306_DISPLAYON);oledLevel(level,false,[](uint8_t c){oled.ssd1306_command(c);});
 }
 void Hardware::setGps(bool enabled) {
-  gpsEnabled=enabled;
+  gpsEnabled=enabled&&pins::gpsRx>=0;if(pins::gpsRx<0)return;
   output(pins::gpsEnable,enabled?pins::gpsOn:!pins::gpsOn);
   // As on the GAT562: Uart::end() of a port never started waits forever, so start and stop it once.
   if(enabled&&!uartOn){Serial1.setPins(pins::gpsRx,pins::gpsTx);Serial1.begin(9600);uartOn=true;}
   else if(!enabled&&uartOn){Serial1.end();uartOn=false;}
 }
 void Hardware::begin() {
-  output(pins::radioPower,HIGH);delay(10); // SX1262 module supply
+  output(pins::radioPower,HIGH);delay(10); // SX1262 module supply (always on in the XIAO kit)
   output(pins::radioCs,HIGH);
   SPI.setPins(pins::spiMiso,pins::spiClock,pins::spiMosi);SPI.begin();
   Wire.setPins(pins::sda,pins::scl);Wire.begin();Wire.setClock(400000);
@@ -40,6 +46,9 @@ void Hardware::begin() {
   canvas=new GFXcanvas16(128,64);if(!canvas||!canvas->getBuffer()){Serial.println("FATAL framebuffer");while(true)delay(1000);}
   font.begin(*canvas);font.setFont(u8g2_font_6x13_t_cyrillic);font.setFontMode(1);canvas->fillScreen(0);text(0,13,"Manymesh");flush();
   pinMode(pins::button,INPUT_PULLUP);
+#if defined(MM_BOARD_RAK4631)
+  pinMode(pins::button2,INPUT_PULLUP);
+#endif
   output(pins::led,!pins::ledOn);pinMode(pins::battery,INPUT);
   setGps(config.gps);
   fsOk=LittleFS.mounted(); // mounted by main.cpp before the settings were read
@@ -53,14 +62,20 @@ void Hardware::tick() {
     DateTime now(gps.date.year(),gps.date.month(),gps.date.day(),gps.time.hour(),gps.time.minute(),gps.time.second());setUtc(now.unixtime(),"GPS");
   }
 }
-// Divider on AIN7 (P0.31), as MeshCore's PromicroBoard: 12 bits against the default 3.6 V reference.
+// As in MeshCore's board files: 12 bits against the default 3.6 V reference, on the XIAO against 3.0 V. The XIAO's
+// divider is connected by adcEnable LOW, and stays so: HIGH would put more than 3.6 V on its pin (variant.cpp).
 uint16_t Hardware::batteryNow() {
-  analogReference(AR_DEFAULT);analogReadResolution(12);uint32_t raw=0;for(int i=0;i<8;i++)raw+=analogRead(pins::battery);
+#if defined(MM_BOARD_XIAO_NRF52)
+  output(pins::adcEnable,LOW);analogReference(AR_INTERNAL_3_0);
+#else
+  analogReference(AR_DEFAULT);
+#endif
+  analogReadResolution(12);uint32_t raw=0;for(int i=0;i<8;i++)raw+=analogRead(pins::battery);
   return uint16_t(pins::batteryScale*(raw/8));
 }
 int Hardware::readKey() {
   static bool held=false,longSent=false,veryLongSent=false;static uint32_t down=0;
-  bool pressed=digitalRead(pins::button)==LOW;
+  bool pressed=buttonDown();
   if(pressed && !held) {held=true;longSent=veryLongSent=false;down=millis();}
   if(pressed && held && !longSent && millis()-down>=800) {longSent=true;keyCount++;lastKey=0xa3;return 0xa3;}
   if(pressed && held && !veryLongSent && millis()-down>=5000) {veryLongSent=true;keyCount++;lastKey=0xa4;return 0xa4;} // still held at 5 s (after 0xa3)

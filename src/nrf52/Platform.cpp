@@ -163,9 +163,9 @@ extern "C" int _gettimeofday(struct timeval* tv,void*){if(!tv)return 0;int64_t m
 extern "C" int settimeofday(const struct timeval* tv,const struct timezone*){if(!tv)return -1;epochOffsetMs=int64_t(tv->tv_sec)*1000+tv->tv_usec/1000-monotonicMs();return 0;}
 
 // ---- build hash: SHA-256 of the image from the application start to the end of its initialised data ----
-extern "C" uint32_t __etext,__data_start__,__data_end__;
+extern "C" uint32_t __isr_vector,__etext,__data_start__,__data_end__;
 const esp_app_desc_t* esp_ota_get_app_description(){
   static esp_app_desc_t desc;static bool done=false;if(done)return &desc;
-  uint32_t start=0x26000,end=uint32_t(&__etext)+(uint32_t(&__data_end__)-uint32_t(&__data_start__));
+  uint32_t start=uint32_t(&__isr_vector),end=uint32_t(&__etext)+(uint32_t(&__data_end__)-uint32_t(&__data_start__));
   SHA256 h;h.update((const void*)start,end-start);h.finalize(desc.app_elf_sha256,32);done=true;return &desc;
 }
