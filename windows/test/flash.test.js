@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict'), crypto = require('crypto'), zlib = require('zlib');
 const { EspLoader, Slip } = require('../lib/esploader');
 const nrf = require('../lib/nrfdfu');
-const { Inbox } = require('../lib/serial');
+const { Inbox, isNrfBootloader, isKnownBoard, describe } = require('../lib/serial');
 const { check, target, update } = require('../lib/firmware');
 
 test('SLIP: an escaped frame after boot text, one byte at a time; two frames in one read', () => {
@@ -10,6 +10,12 @@ test('SLIP: an escaped frame after boot text, one byte at a time; two frames in 
   let buffer = Buffer.alloc(0), frame = null; for (const b of wire) { [frame, buffer] = Slip.next(Buffer.concat([buffer, Buffer.from([b])])); if (frame) break; }
   assert.deepEqual(frame, packet);
   const [a, rest] = Slip.next(Buffer.concat([Slip.encode(Buffer.from([1, 8])), Slip.encode(Buffer.from([1, 10]))])); assert.deepEqual([...a], [1, 8]); assert.deepEqual([...Slip.next(rest)[0]], [1, 10]);
+});
+test('nRF52 boards and their bootloaders are told apart by USB IDs, Seeed ones too', () => {
+  const p = (vid, pid) => ({ vid, pid, path: 'COM7' }), rak = p(0x239a, 0x8029), rakBoot = p(0x239a, 0x0029), xiao = p(0x2886, 0x8044), xiaoBoot = p(0x2886, 0x0044), other = p(0x2886, 0x0002);
+  assert.deepEqual([rak, rakBoot, xiao, xiaoBoot, other].map(isNrfBootloader), [false, true, false, true, false]);
+  assert.deepEqual([rak, rakBoot, xiao, xiaoBoot, other].map(isKnownBoard), [true, false, true, false, false]);
+  assert.match(describe(rak), /RAK4631/); assert.match(describe(xiao), /XIAO nRF52840/);
 });
 test('nRF52 DFU packets are byte for byte those of site/nrf52dfu.js', () => {
   const image = Buffer.from(Array.from({ length: 1100 }, (_, i) => i * 37 + 0xc0 & 255)), p = nrf.packets(image, Buffer.from([1, 2, 0xdb, 0xc0, 5, 6])), all = Buffer.concat(p.map(x => x.data));

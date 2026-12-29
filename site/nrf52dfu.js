@@ -115,14 +115,15 @@ export async function webSerialIo(port) {
 }
 
 // The application's USB product ID has the 0x8000 bit (Adafruit core); the bootloader's has not.
+export const NRF_VIDS = [0x239a, 0x2886]; // Adafruit (GAT562, T114, RAK4631), Seeed (XIAO nRF52840)
 export const isBootloader = port => {
   const info = port.getInfo();
-  return info.usbVendorId === 0x239a && !(info.usbProductId & 0x8000);
+  return NRF_VIDS.includes(info.usbVendorId) && !(info.usbProductId & 0x8000);
 };
 
 // The device language. The image keeps a 16-byte "MMLANG:--" field (src/I18n.cpp); the site writes the
 // chosen language code there, so the first start after this install shows its menus.
-const MARK = [...'MMLANG:--'].map(c => c.charCodeAt(0)), FIELD = 16, APP_BASE = 0x26000;
+const MARK = [...'MMLANG:--'].map(c => c.charCodeAt(0)), FIELD = 16;
 function markAt(bin) {
   let found = -1;
   for (let i = 0; i + MARK.length <= bin.length; i++) {
@@ -148,10 +149,10 @@ export function withLanguage(bin, dat, code) {
 // firmware.uf2: 512-byte blocks, each with its flash address (offset 12), size (16) and data (32).
 export function uf2WithLanguage(uf2, code) {
   const out = uf2.slice(), view = new DataView(out.buffer);
-  const app = [];
+  const app = [], base = view.getUint32(12, true); // the application's start: 0x26000, on the XIAO 0x27000
   for (let b = 0; b + 512 <= out.length; b += 512) {
     const addr = view.getUint32(b + 12, true), size = view.getUint32(b + 16, true);
-    for (let i = 0; i < size; i++) app[addr - APP_BASE + i] = b + 32 + i;
+    for (let i = 0; i < size; i++) app[addr - base + i] = b + 32 + i;
   }
   const bytes = Uint8Array.from(app, i => out[i] ?? 0xff), at = markAt(bytes), f = field(code);
   for (let i = 0; i < FIELD; i++) out[app[at + i]] = f[i];

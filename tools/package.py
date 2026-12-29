@@ -30,9 +30,10 @@ COMMUNITY = {
 }
 TARGETS.update({env: name for env, (name, _, _) in COMMUNITY.items()})
 # nRF52 boards (tools/nrf52.py): UF2 and DFU packages instead of ESP images.
-NRF52 = {'gat562_30s': 'gat562-30s', 'heltec_t114': 'heltec-t114', 'heltec_t096': 'heltec-t096', 'faketec': 'faketec'}
+NRF52 = {'gat562_30s': 'gat562-30s', 'heltec_t114': 'heltec-t114', 'heltec_t096': 'heltec-t096', 'faketec': 'faketec',
+         'rak4631': 'rak4631', 'xiao_nrf52_wio': 'xiao-nrf52-wio'}
 # nRF52 boards nobody has checked on hardware yet (the site lists them as community boards).
-NRF52_COMMUNITY = {'heltec_t096', 'faketec'}
+NRF52_COMMUNITY = {'heltec_t096', 'faketec', 'rak4631', 'xiao_nrf52_wio'}
 TARGETS.update(NRF52)
 
 INSTALL = """Manymesh {version} для {board}

@@ -26,11 +26,11 @@ from serial.tools.list_ports import comports
 from device import connect
 from ports import M9_PORT
 
-NRF_VID = 0x239A  # Adafruit nRF52: the application's product ID has 0x8000, the bootloader's has not
+NRF_VIDS = (0x239A, 0x2886)  # Adafruit nRF52, Seeed XIAO nRF52840: the application's product ID has 0x8000, the bootloader's has not
 
 
 def nrf_ports(bootloader):
-    return [p.device for p in comports() if p.vid == NRF_VID and bool(p.pid & 0x8000) != bootloader and p.device.startswith('/dev/cu.')]
+    return [p.device for p in comports() if p.vid in NRF_VIDS and bool(p.pid & 0x8000) != bootloader and p.device.startswith('/dev/cu.')]
 
 
 class Port:

@@ -1,4 +1,4 @@
-# This fork's firmware for its own board. A push to main with a higher firmware version in versions.properties builds it
+# This fork's firmware for its own boards, one image per board. A push to main with a higher firmware version in versions.properties builds it
 # and puts it on the branch "firmware", where the apps look for updates (FEEDS in windows/lib/firmware.js,
 # FirmwareUpdate.kt and host.js). Other branches only build it.
 name: Firmware
@@ -16,12 +16,12 @@ concurrency:
   group: firmware-${{ github.ref }}
 
 env:
-  BOARDS: esp32s3_xc4392
+  BOARDS: esp32s3_xc4392 xiao_s3_wio rak4631 xiao_nrf52_wio
 
 jobs:
   firmware:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

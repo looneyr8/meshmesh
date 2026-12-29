@@ -71,6 +71,7 @@ class UsbLink private constructor(private val port: UsbSerialPort, val native: B
         const val NRF_VID = 0x239A // Adafruit nRF52 core (GAT562, T114): TinyUSB CDC, sends nothing without DTR
         const val NRF_APP_PID = 0x8029
         const val T114_APP_PID = 0x8071 // Heltec T114: its bootloader is 0x0071
+        const val SEEED_VID = 0x2886 // XIAO nRF52840: 0x8044, the Sense 0x8045; their bootloaders 0x0044, 0x0045
         private val WAKE = "\r\r\r\r".toByteArray()
 
         private val prober by lazy {
@@ -80,15 +81,20 @@ class UsbLink private constructor(private val port: UsbSerialPort, val native: B
             table.addProduct(ESP_VID, ESP_NATIVE_PID, CdcAcmSerialDriver::class.java)
             table.addProduct(NRF_VID, NRF_APP_PID, CdcAcmSerialDriver::class.java)
             table.addProduct(NRF_VID, T114_APP_PID, CdcAcmSerialDriver::class.java)
+            for (pid in intArrayOf(0x8044, 0x8045)) table.addProduct(SEEED_VID, pid, CdcAcmSerialDriver::class.java)
             UsbSerialProber(table)
         }
 
         fun driverFor(device: UsbDevice): UsbSerialDriver? =
             prober.probeDevice(device) ?: UsbSerialProber.getDefaultProber().probeDevice(device)
-                ?: if (device.vendorId == NRF_VID) CdcAcmSerialDriver(device) else null // its serial DFU bootloader
+                ?: if (isNrf(device)) CdcAcmSerialDriver(device) else null // its serial DFU bootloader
+
+        /** An nRF52 board or its bootloader. */
+        fun isNrf(device: UsbDevice) = isNrf(device.vendorId, device.productId)
+        fun isNrf(vid: Int, pid: Int) = vid == NRF_VID || (vid == SEEED_VID && (pid and 0x7fff) in 0x44..0x45)
 
         /** The Adafruit nRF52 bootloader: product IDs without the application's 0x8000 bit. */
-        fun isNrfBootloader(device: UsbDevice) = device.vendorId == NRF_VID && device.productId and 0x8000 == 0
+        fun isNrfBootloader(device: UsbDevice) = isNrf(device) && device.productId and 0x8000 == 0
 
         fun isNative(device: UsbDevice) = device.vendorId == ESP_VID && device.productId == ESP_NATIVE_PID
 
@@ -97,7 +103,8 @@ class UsbLink private constructor(private val port: UsbSerialPort, val native: B
             isNative(device) -> "Heltec V4 (USB ESP32-S3)"
             isNrfBootloader(device) -> I18n.t("Загрузчик nRF52 (DFU)")
             device.vendorId == NRF_VID && device.productId == T114_APP_PID -> "Heltec T114 (USB nRF52840)"
-            device.vendorId == NRF_VID -> "GAT562 (USB nRF52840)"
+            device.vendorId == NRF_VID -> "RAK4631 / GAT562 (USB nRF52840)"
+            isNrf(device) -> "XIAO nRF52840 (USB)"
             else -> device.productName ?: I18n.t("USB-устройство {0}", "%04X:%04X".format(device.vendorId, device.productId))
         }
 
@@ -115,7 +122,7 @@ class UsbLink private constructor(private val port: UsbSerialPort, val native: B
             port.setParameters(115200, 8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE)
             val native = isNative(device)
             // Heltec native USB and nRF52 TinyUSB: DTR on, RTS off; M9 CH340 auto-reset circuit: both off.
-            runCatching { port.dtr = native || device.vendorId == NRF_VID }
+            runCatching { port.dtr = native || isNrf(device) }
             runCatching { port.rts = false }
             return UsbLink(port, native)
         }

@@ -24,7 +24,7 @@ const parseCurrent = text => /^\s*SSID\s*:\s?(.+?)\s*$/m.exec(text)?.[1] || null
 
 async function scan() {
   try { return parseNetworks(await netsh('show', 'networks', 'mode=bssid')).filter(n => n.id.startsWith('MM-')); }
-  catch { throw new Error(t('Windows не показала список сетей Wi-Fi: включите Wi-Fi и службы определения местоположения')); }
+  catch { throw new Error(t('Компьютер не показал список сетей Wi-Fi: включите Wi-Fi и службы определения местоположения')); }
 }
 const current = async () => { try { return parseCurrent(await netsh('show', 'interfaces')); } catch { return null; } };
 const xml = s => s.replace(/[<>&'"]/g, c => `&#${c.charCodeAt(0)};`);

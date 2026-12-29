@@ -1,0 +1,70 @@
+# The Mac app: its tests, the two downloads (Apple silicon and Intel; zip, because making a disk image often fails on these busy Macs) and a start of the packaged program on a Mac.
+# The Intel Macs are the ones GitHub has free; Apple silicon is tried as well when this is started by hand.
+name: Mac app
+
+on:
+  push:
+    paths: ['windows/**', 'web/index.html', 'i18n/web/**', 'android/app/src/main/assets/**', 'android/app/src/main/host/**', '.github/workflows/mac.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["macos-26-intel","macos-26"]' || '["macos-26-intel"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: windows/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist:mac
+        timeout-minutes: 10
+      - name: Look at what was built
+        run: |
+          ls -l dist
+          for d in dist/mac dist/mac-arm64; do
+            app="$d/Manymesh.app"; codesign --verify --deep --strict "$app"
+            lipo -archs "$app/Contents/MacOS/Manymesh"
+            find "$app/Contents/Resources/app.asar.unpacked" -name '*.node' -exec lipo -info {} \;
+            for k in CFBundleIdentifier CFBundleShortVersionString LSMinimumSystemVersion NSBluetoothAlwaysUsageDescription NSLocalNetworkUsageDescription CFBundleURLTypes; do plutil -extract $k json -o - "$app/Contents/Info.plist" 2>/dev/null || plutil -extract $k raw "$app/Contents/Info.plist"; echo; done
+          done
+      # From the download, as a person would: the page, the serial and macOS modules, and a simulated board over HTTP and the TCP bridge.
+      - name: Start the download against a simulated board
+        run: |
+          python3 ../tools/web_demo.py --port 8790 >/dev/null 2>&1 &
+          for i in $(seq 30); do curl -sf -o /dev/null http://127.0.0.1:8790/api/status && break; sleep 1; done
+          node ../ios/test/bridge.js 8771 8790 &
+          [ "$(uname -m)" = arm64 ] && arch=arm64 || arch=x64
+          ditto -x -k dist/*-mac-$arch.zip /tmp/manymesh; codesign --verify --deep --strict /tmp/manymesh/Manymesh.app
+          try() {
+            /tmp/manymesh/Manymesh.app/Contents/MacOS/Manymesh --smoke="$RUNNER_TEMP/$1.json" --connect="$2" & p=$!
+            for i in $(seq 120); do [ -f "$RUNNER_TEMP/$1.json" ] && break; sleep 1; done; sleep 1; kill $p 2>/dev/null || true
+            echo "== $1"; cat "$RUNNER_TEMP/$1.json"; echo
+            node -e "const r=JSON.parse(require('fs').readFileSync(process.argv[1]));process.exit(!r.error&&r.ble&&r.title==='Manymesh'&&r.board?.state==='connected'?0:1)" "$RUNNER_TEMP/$1.json"
+          }
+          try wifi '{"kind":"wifi","ssid":"","password":"x","address":"127.0.0.1:8790"}'
+          try bridge '{"kind":"tcp","host":"127.0.0.1","port":8771}'
+      - name: Pictures of it, for the log
+        if: always()
+        run: |
+          for n in wifi bridge; do
+            [ -f "$RUNNER_TEMP/$n.json.png" ] || continue
+            sips -s format jpeg -Z 1000 "$RUNNER_TEMP/$n.json.png" --out "$RUNNER_TEMP/$n.jpg" >/dev/null; echo "FILE $n.jpg"; base64 -b 120 -i "$RUNNER_TEMP/$n.jpg"; echo END
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manymesh-${{ matrix.os }}
+          path: windows/dist/*.zip

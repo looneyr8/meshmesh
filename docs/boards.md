@@ -23,13 +23,15 @@
 | `tbeam_supreme` | LilyGO T-Beam Supreme (SX1262) | ESP32-S3, 8 МБ / 8 МБ | SX1262 | OLED SH1106, BOOT; GPS; PMU AXP2101 | как Heltec V4 |
 | `t3s3` | LilyGO T3-S3 (SX1262) | ESP32-S3, 4 МБ / 2 МБ | SX1262 | OLED SSD1306, BOOT | как Heltec V4 |
 | `tlora_v2_1_6` | LilyGO T-LoRa V2.1-1.6 | ESP32, 4 МБ / — | SX1276 | OLED SSD1306, BOOT | как Heltec V4 |
-| `xiao_s3_wio` | Seeed XIAO ESP32S3 + Wio-SX1262 | ESP32-S3, 8 МБ / 8 МБ | SX1262 | экрана нет, BOOT | веб, BLE, USB |
+| `xiao_s3_wio` | Seeed XIAO ESP32S3 + Wio-SX1262 | ESP32-S3, 8 МБ / 8 МБ | SX1262 | экрана нет, USER | веб, BLE, USB; [инструкция](en/wisblock-xiao.md) |
 | `station_g2` | B&Q Station G2 | ESP32-S3, 16 МБ / 8 МБ | SX1262 + усилитель | OLED SH1106, USER; GPS — внешний модуль | как Heltec V4 |
 | `esp32s3_xc4392` | ESP32-S3-DevKitC-1 или другая плата с ESP32-S3-WROOM-1-N16R8 + шилд Jaycar XC4392 | ESP32-S3, 16 МБ / 8 МБ | SX1276, 915 МГц | OLED SSD1351 128×128 (Jaycar XC3726), если установлен, BOOT, GPS по желанию | как Heltec V4; [подключение](en/esp32s3-xc4392.md) |
 | `thinknode_m2` | Elecrow ThinkNode M2 | ESP32-S3, 4 МБ / — | SX1262 | OLED SH1106, кнопка, зуммер | как Heltec V4 |
 | `heltec_e213` | Heltec Vision Master E213 | ESP32-S3, 16 МБ / 8 МБ | SX1262 | e-ink 2,13" 250×122, BOOT | как Heltec V4 (128×64, увеличено) |
 | `heltec_t096` | Heltec Mesh Node T096 | nRF52840, 1 МБ / — | SX1262 + KCT8103L | TFT ST7735 160×80, USER; GPS UC6580 | как Heltec V4 (128×64 по центру) |
 | `faketec` | fakeTec (ProMicro nRF52840 + SX1262) | nRF52840, 1 МБ / — | SX1262 (HT-RA62, E22) | OLED SSD1306 и кнопка — если установлены; GPS по желанию | как Heltec V4 |
+| `rak4631` | RAK WisBlock RAK4631 (база RAK19007) | nRF52840, 1 МБ / — | SX1262 | OLED SSD1306 (RAK1921); кнопка и GPS по желанию | как Heltec V4; [инструкция](en/wisblock-xiao.md) |
+| `xiao_nrf52_wio` | Seeed XIAO nRF52840 + Wio-SX1262 | nRF52840, 1 МБ / — | SX1262 | OLED SSD1306 и кнопка — если установлены | как Heltec V4; [инструкция](en/wisblock-xiao.md) |
 
 \* у ESP32 классического из 8 МБ PSRAM адресуются 4 МБ; прошивка их не требует.
 
@@ -55,7 +57,7 @@
 проверены только сборкой.
 
 Радиопараметры по умолчанию общие (868.731 МГц, 62.5 кГц, SF8, CR4/6, 10 dBm), кроме
-`esp32s3_xc4392`: 915.075 МГц, 125 кГц, SF9, CR4/5. Платы принимают 863–870 и 915–928 МГц (`include/Band.h`),
+`esp32s3_xc4392`, `xiao_s3_wio`, `rak4631` и `xiao_nrf52_wio`: 915.075 МГц, 125 кГц, SF9, CR4/5. Платы принимают 863–870 и 915–928 МГц (`include/Band.h`),
 `esp32s3_xc4392` — только 915–928. На какой диапазон рассчитаны антенна и радиомодуль платы, прошивка не знает.
 Предел мощности: Station G2 — 19 dBm (выход усилителя около 27 dBm, больше на входе
 повреждает его), T-LoRa и XC4392 (SX1276) — 20 dBm, остальные — 22 dBm.
@@ -195,8 +197,8 @@ Wi-Fi, BLE, GPS, батарея, питание PMU. Исключение — о
   (boosted gain) выключено, как в MeshCore для этой платы.
 - **ThinkNode M2:** TCXO 3.3 В, питание экрана GPIO46, кнопка GPIO47, зуммер GPIO5 —
   по MeshCore.
-- **XIAO ESP32S3 + Wio-SX1262:** кнопка — BOOT (GPIO0); управление приёмом антенны —
-  GPIO38.
+- **XIAO ESP32S3 + Wio-SX1262:** кнопка — USER на плате Wio (GPIO21, до декабря 2026 — BOOT), светодиод GPIO48;
+  управление приёмом антенны — GPIO38.
 - **Heltec V3:** уровень включения делителя батареи (GPIO37) определяется при
   загрузке — у ревизий он разный. С 0.30.3 делитель Heltec (V3, Wireless Tracker, E213, V4) читается через 10 мс
   после включения, с ослаблением АЦП 2,5 дБ и множителем 4,9 × 1,045 (E213 — 4,9 × 1,03), как в Meshtastic: замер сразу

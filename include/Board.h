@@ -61,7 +61,8 @@
 #elif defined(MM_BOARD_XIAO_S3)
 #define MM_BOARD_ID "xiao_s3_wio"
 #define MM_BOARD_NAME "Seeed XIAO ESP32S3 + Wio-SX1262"
-#define MM_BUTTON "BOOT"
+#define MM_BUTTON "USER"
+#define MM_AUSTRALIA 1
 #define MM_NODE_NAME "XIAO S3"
 #define MM_ABSENT 1,2,4,5,6,7,
 #elif defined(MM_BOARD_STATION_G2)
@@ -81,11 +82,7 @@
 #define MM_NODE_NAME "ESP32-S3"
 #define MM_MAX_POWER 20
 #define MM_BAND_915 1
-// Australia (Mid), the profile of most of New South Wales (nswmesh.au, May 2026).
-#define MM_RADIO_FREQ 915.075f
-#define MM_RADIO_BW 125.f
-#define MM_RADIO_SF 9
-#define MM_RADIO_CR 5
+#define MM_AUSTRALIA 1
 #define MM_GPS_DEFAULT true
 #define MM_ABSENT 1,2,4,6,7, // GPS: optional module
 #elif defined(MM_BOARD_THINKNODE_M2)
@@ -136,6 +133,22 @@
 // The battery divider is optional on these builds: a floating ADC input could read as an empty cell and
 // stop the board from starting (Power.cpp).
 #define MM_NO_BATTERY_GUARD 1
+#elif defined(MM_BOARD_RAK4631)
+// RAK4631 (nRF52840 + SX1262) on a RAK19007 base with the RAK1921 OLED; the button and the GPS are optional.
+#define MM_BOARD_ID "rak4631"
+#define MM_BOARD_NAME "RAK WisBlock RAK4631"
+#define MM_BUTTON "AIN1"
+#define MM_NODE_NAME "RAK4631"
+#define MM_AUSTRALIA 1
+#define MM_ABSENT 1,2,4,6,7,
+#elif defined(MM_BOARD_XIAO_NRF52)
+// XIAO nRF52840 + Wio-SX1262 kit: the OLED and the button are optional.
+#define MM_BOARD_ID "xiao_nrf52_wio"
+#define MM_BOARD_NAME "Seeed XIAO nRF52840 + Wio-SX1262"
+#define MM_BUTTON "D0"
+#define MM_NODE_NAME "XIAO nRF52"
+#define MM_AUSTRALIA 1
+#define MM_ABSENT 1,2,4,5,6,7,
 #else
 #define MM_BOARD_ID "m9"
 #define MM_BOARD_NAME "ThinkNode M9"
@@ -152,7 +165,14 @@
 #ifndef MM_MAX_POWER
 #define MM_MAX_POWER 22
 #endif
-// The radio profile of a new board (Config.h).
+// The radio profile of a new board (Config.h). The boards of this fork start with Australia (Mid), the profile of most
+// of New South Wales (nswmesh.au, May 2026).
+#if defined(MM_AUSTRALIA)
+#define MM_RADIO_FREQ 915.075f
+#define MM_RADIO_BW 125.f
+#define MM_RADIO_SF 9
+#define MM_RADIO_CR 5
+#endif
 #ifndef MM_RADIO_FREQ
 #define MM_RADIO_FREQ 868.731f
 #define MM_RADIO_BW 62.5f

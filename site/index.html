@@ -686,7 +686,7 @@ setTimeout(()=>document.documentElement.classList.remove('loading'),2500); // ne
 <script type="module" src="netpick.js"></script>
 <script type="module">
 // nRF52 boards (GAT562, T114): install over Web Serial with the bootloader's serial DFU (site/nrf52dfu.js).
-import {dfuFlash,touch1200,webSerialIo,isBootloader,withLanguage,uf2WithLanguage} from './nrf52dfu.js';
+import {NRF_VIDS,dfuFlash,touch1200,webSerialIo,isBootloader,withLanguage,uf2WithLanguage} from './nrf52dfu.js';
 const el=id=>document.getElementById(id),T=k=>L(k);
 let continuing=false;
 function label(next){continuing=next;el('nrfLabel').innerHTML='<span>'+T(next?'nrf.continue':'btn.install')+'</span>';}
@@ -701,7 +701,7 @@ el('nrfInstall').addEventListener('click',async()=>{
  if(!('serial' in navigator)){say(T('nrf.noSerial'),'warn');return;}
  btn.disabled=true;
  try{
-  const port=await navigator.serial.requestPort({filters:[{usbVendorId:0x239a}]});
+  const port=await navigator.serial.requestPort({filters:NRF_VIDS.map(usbVendorId=>({usbVendorId}))});
   if(!isBootloader(port)){
    say(T('nrf.toBootloader'));await touch1200(port);
    label(true);say(T('nrf.inBootloader'));return;}

@@ -1,28 +1,30 @@
 'use strict';
-// USB serial to the board through its Windows COM port (android link/UsbLink.kt, flash/SerialIo.kt).
+// USB serial to the board through its COM port, on a Mac /dev/cu.* (android link/UsbLink.kt, flash/SerialIo.kt).
 const { SerialPort } = require('serialport');
 const { t } = require('./i18n');
 const { sleep, within, TIMEOUT } = require('./util');
 const { LinkClosed } = require('./transport');
 
-const ESP = 0x303a, WCH = 0x1a86, NRF = 0x239a;
+const ESP = 0x303a, WCH = 0x1a86, NRF = 0x239a, SEEED = 0x2886;
 const hex = v => (v ? parseInt(v, 16) : 0);
 /** ESP32-S3 USB Serial/JTAG: no baud rate, its own reset sequence. */
 const isNative = p => p.vid === ESP && p.pid === 0x1001;
+/** An nRF52 board or its bootloader: Adafruit's IDs (GAT562, T114, RAK4631) or Seeed's (XIAO nRF52840, also the Sense). */
+const isNrf = p => p.vid === NRF || (p.vid === SEEED && [0x44, 0x45].includes(p.pid & 0x7fff));
 /** The Adafruit nRF52 bootloader: product IDs without the application's 0x8000 bit. */
-const isNrfBootloader = p => p.vid === NRF && !(p.pid & 0x8000);
+const isNrfBootloader = p => isNrf(p) && !(p.pid & 0x8000);
 /** Boards the app connects to by itself when they are plugged in (android res/xml/usb_devices.xml). */
-const isKnownBoard = p => isNative(p) || (p.vid === WCH && [0x7522, 0x7523].includes(p.pid)) || (p.vid === NRF && [0x8029, 0x8071].includes(p.pid));
+const isKnownBoard = p => isNative(p) || (p.vid === WCH && [0x7522, 0x7523].includes(p.pid)) || (p.vid === NRF && [0x8029, 0x8071].includes(p.pid)) || (p.vid === SEEED && isNrf(p) && !isNrfBootloader(p));
 
 function describe(p) {
   const name = isNative(p) ? 'ESP32-S3 (USB)' : p.vid === WCH && p.pid === 0x7522 ? 'ThinkNode M9 (CH340)' : isNrfBootloader(p) ? t('Загрузчик nRF52 (DFU)')
-    : p.vid === NRF && p.pid === 0x8071 ? 'Heltec T114 (USB nRF52840)' : p.vid === NRF && p.pid === 0x8029 ? 'GAT562 (USB nRF52840)'
+    : p.vid === NRF && p.pid === 0x8071 ? 'Heltec T114 (USB nRF52840)' : p.vid === NRF && p.pid === 0x8029 ? 'RAK4631 / GAT562 (USB nRF52840)' : isNrf(p) ? 'XIAO nRF52840 (USB)'
     : (p.friendlyName || p.manufacturer || 'USB').replace(/\s*\(COM\d+\)\s*$/i, '');
   return `${name} · ${p.path}`;
 }
 /** Serial ports of USB devices; a port without USB IDs (a modem, Bluetooth) is not a board. */
 async function list() {
-  return (await SerialPort.list()).map(p => ({ path: p.path, vid: hex(p.vendorId), pid: hex(p.productId), friendlyName: p.friendlyName, manufacturer: p.manufacturer }))
+  return (await SerialPort.list()).map(p => ({ path: p.path.replace(/^\/dev\/tty\./, '/dev/cu.'), /* a Mac's tty.* waits for a modem's carrier */ vid: hex(p.vendorId), pid: hex(p.productId), friendlyName: p.friendlyName, manufacturer: p.manufacturer }))
     .filter(p => p.vid).sort((a, b) => a.path.localeCompare(b.path, 'en', { numeric: true }));
 }
 
@@ -32,7 +34,7 @@ function openPort(path, baudRate = 115200) {
     const port = new SerialPort({ path, baudRate, hupcl: false, autoOpen: false });
     port.open(e => {
       if (!e) return resolve(port);
-      reject(new Error(/denied|busy|lock/i.test(e.message) ? t('Порт {0} занят другой программой', path) : `${path}: ${e.message}`));
+      reject(new Error(/denied|busy|lock|temporarily/i.test(e.message) ? t('Порт {0} занят другой программой', path) : `${path}: ${e.message}`));
     });
   });
 }
@@ -59,7 +61,7 @@ class UsbLink {
   static async open(info) {
     const port = await openPort(info.path);
     // Native USB and nRF52 TinyUSB: DTR on, RTS off; CH340 auto-reset circuit: both off.
-    await lines(port, isNative(info) || info.vid === NRF, false).catch(() => {});
+    await lines(port, isNative(info) || isNrf(info), false).catch(() => {});
     return new UsbLink(port, info);
   }
   #lost(reason) { if (!this.#open) return; this.#open = false; shut(this.port); this.onClosed(reason); }
@@ -107,4 +109,4 @@ class UsbSerialIo {
   setBaud(baudRate) { return call(this.port, 'update', { baudRate }); }
   close() { return shut(this.port); }
 }
-module.exports = { UsbLink, UsbSerialIo, Inbox, list, describe, isNative, isNrfBootloader, isKnownBoard };
+module.exports = { UsbLink, UsbSerialIo, Inbox, list, describe, isNative, isNrf, isNrfBootloader, isKnownBoard };

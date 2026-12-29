@@ -25,13 +25,15 @@ but their targets have not been added.
 | `tbeam_supreme` | LilyGO T-Beam Supreme (SX1262) | ESP32-S3, 8 MB / 8 MB | SX1262 | OLED SH1106, BOOT; GPS; PMU AXP2101 | like Heltec V4 |
 | `t3s3` | LilyGO T3-S3 (SX1262) | ESP32-S3, 4 MB / 2 MB | SX1262 | OLED SSD1306, BOOT | like Heltec V4 |
 | `tlora_v2_1_6` | LilyGO T-LoRa V2.1-1.6 | ESP32, 4 MB / — | SX1276 | OLED SSD1306, BOOT | like Heltec V4 |
-| `xiao_s3_wio` | Seeed XIAO ESP32S3 + Wio-SX1262 | ESP32-S3, 8 MB / 8 MB | SX1262 | no screen, BOOT | web, BLE, USB |
+| `xiao_s3_wio` | Seeed XIAO ESP32S3 + Wio-SX1262 | ESP32-S3, 8 MB / 8 MB | SX1262 | no screen, USER | web, BLE, USB; [guide](wisblock-xiao.md) |
 | `station_g2` | B&Q Station G2 | ESP32-S3, 16 MB / 8 MB | SX1262 + amplifier | OLED SH1106, USER; GPS — external module | like Heltec V4 |
 | `esp32s3_xc4392` | ESP32-S3-DevKitC-1 or another ESP32-S3-WROOM-1-N16R8 board + Jaycar XC4392 shield | ESP32-S3, 16 MB / 8 MB | SX1276, 915 MHz | OLED SSD1351 128×128 (Jaycar XC3726) if fitted, BOOT, optional GPS | like Heltec V4; [wiring](esp32s3-xc4392.md) |
 | `thinknode_m2` | Elecrow ThinkNode M2 | ESP32-S3, 4 MB / — | SX1262 | OLED SH1106, button, buzzer | like Heltec V4 |
 | `heltec_e213` | Heltec Vision Master E213 | ESP32-S3, 16 MB / 8 MB | SX1262 | e-ink 2.13" 250×122, BOOT | like Heltec V4 (128×64, scaled up) |
 | `heltec_t096` | Heltec Mesh Node T096 | nRF52840, 1 MB / — | SX1262 + KCT8103L | TFT ST7735 160×80, USER; GPS UC6580 | like Heltec V4 (128×64 centred) |
 | `faketec` | fakeTec (ProMicro nRF52840 + SX1262) | nRF52840, 1 MB / — | SX1262 (HT-RA62, E22) | OLED SSD1306 and button if fitted; optional GPS | like Heltec V4 |
+| `rak4631` | RAK WisBlock RAK4631 (RAK19007 base) | nRF52840, 1 MB / — | SX1262 | OLED SSD1306 (RAK1921); optional button and GPS | like Heltec V4; [guide](wisblock-xiao.md) |
+| `xiao_nrf52_wio` | Seeed XIAO nRF52840 + Wio-SX1262 | nRF52840, 1 MB / — | SX1262 | OLED SSD1306 and button if fitted | like Heltec V4; [guide](wisblock-xiao.md) |
 
 \* the classic ESP32 addresses 4 MB of the 8 MB PSRAM; the firmware does not require it.
 
@@ -56,7 +58,7 @@ about 9 KB (repeater) or 14 KB (room server) of internal memory. On these boards
 are verified only by building.
 
 The default radio parameters are shared (868.731 MHz, 62.5 kHz, SF8, CR4/6, 10 dBm), except
-`esp32s3_xc4392`: 915.075 MHz, 125 kHz, SF9, CR4/5. Boards take 863–870 and 915–928 MHz (`include/Band.h`),
+`esp32s3_xc4392`, `xiao_s3_wio`, `rak4631` and `xiao_nrf52_wio`: 915.075 MHz, 125 kHz, SF9, CR4/5. Boards take 863–870 and 915–928 MHz (`include/Band.h`),
 `esp32s3_xc4392` only 915–928. The firmware cannot tell which band a board's antenna and radio module are made for.
 Power limit: Station G2 — 19 dBm (amplifier output about 27 dBm; more at its input
 damages it), T-LoRa and XC4392 (SX1276) — 20 dBm, the rest — 22 dBm.
@@ -199,8 +201,8 @@ Places where sources disagree or behaviour was chosen without a board:
   boost (boosted gain) is off, as in MeshCore for this board.
 - **ThinkNode M2:** TCXO 3.3 V, screen power GPIO46, button GPIO47, buzzer GPIO5 —
   per MeshCore.
-- **XIAO ESP32S3 + Wio-SX1262:** the button is BOOT (GPIO0); antenna receive control —
-  GPIO38.
+- **XIAO ESP32S3 + Wio-SX1262:** the button is USER on the Wio board (GPIO21, before December 2026 BOOT), the LED GPIO48;
+  antenna receive control — GPIO38.
 - **Heltec V3:** the enable level of the battery divider (GPIO37) is detected at
   boot — it differs between revisions. Since 0.30.3 the Heltec divider (V3, Wireless Tracker, E213, V4) is read 10 ms
   after it is switched on, with 2.5 dB ADC attenuation and a 4.9 × 1.045 multiplier (E213: 4.9 × 1.03), as in Meshtastic:

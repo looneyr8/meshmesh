@@ -54,6 +54,8 @@ void onWrite(uint16_t,BLECharacteristic*,uint8_t* data,uint16_t size){
 void onAppWrite(uint16_t,BLECharacteristic*,uint8_t* data,uint16_t size){
   if(!bluetoothOn||!appFrames||!size||size>companion::MaxFrame)return;AppFrame f{};f.length=size;memcpy(f.data,data,size);xQueueSend(appFrames,&f,0);
 }
+volatile bool pinAsked=false;
+bool onPasskey(uint16_t,const uint8_t*,bool){pinAsked=true;return true;}
 void onConnect(uint16_t handle){client=handle;}
 void onDisconnect(uint16_t handle,uint8_t){if(handle==client){client=BLE_CONN_HANDLE_INVALID;companion::disconnected(companion::LinkBle);}}
 // The advert of stock MeshCore (its service, "MeshCore-<name>" in the scan response): MeshCore apps find the board
@@ -71,7 +73,7 @@ void start(){
   Bluefruit.autoConnLed(false);Bluefruit.setTxPower(4);
   Bluefruit.setName(bleName().c_str());
   char pin[8];snprintf(pin,sizeof(pin),"%06lu",(unsigned long)pinCode);
-  Bluefruit.Security.setMITM(true);Bluefruit.Security.setIOCaps(true,false,false);Bluefruit.Security.setPIN(pin);
+  Bluefruit.Security.setMITM(true);Bluefruit.Security.setIOCaps(true,false,false);Bluefruit.Security.setPIN(pin);Bluefruit.Security.setPairPasskeyCallback(onPasskey);
   Bluefruit.Periph.setConnectCallback(onConnect);Bluefruit.Periph.setDisconnectCallback(onDisconnect);
   service.begin();
   rx.setProperties(CHR_PROPS_WRITE);rx.setPermission(SECMODE_NO_ACCESS,SECMODE_ENC_WITH_MITM);rx.setMaxLen(255);rx.setWriteCallback(onWrite);rx.begin();
@@ -100,6 +102,7 @@ bool portalActive(){return false;}
 String portalPassword(){return "";}
 bool bleActive(){return bluetoothOn;}
 uint32_t blePin(){return pinCode;}
+bool blePairing(){if(!pinAsked)return false;pinAsked=false;return true;}
 String connectionCredentials(){
   StaticJsonDocument<384>d;d["wifi"]=false;d["ble"]=bluetoothOn;d["ble_name"]=bleName();d["pin"]=pinCode;
   if(bluetoothOn){uint8_t a[6];Bluefruit.getAddr(a);char s[18];snprintf(s,sizeof(s),"%02x:%02x:%02x:%02x:%02x:%02x",a[5],a[4],a[3],a[2],a[1],a[0]);d["ble_address"]=s;}
