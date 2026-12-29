@@ -96,7 +96,7 @@ python3 -m venv .venv
 
 Android app: `cd android && ./gradlew testDebugUnitTest assembleRelease` ([docs/en/android.md](docs/en/android.md)).
 
-Windows app: `cd windows && npm ci && npm test && npm run dist` ([docs/en/windows.md](docs/en/windows.md)).
+Windows app: [Microsoft Store](https://apps.microsoft.com/detail/9MVB4G9FLV5T), or build it: `cd windows && npm ci && npm test && npm run dist` ([docs/en/windows.md](docs/en/windows.md)).
 Mac app: the same folder, `npm run dist:mac` on a Mac ([docs/en/mac.md](docs/en/mac.md)).
 iPhone app: `cd ios && npm ci && npm test`, built on a Mac ([docs/en/iphone.md](docs/en/iphone.md)).
 The screen UI can be rendered on a computer without a board: `tools/ui_preview/build.sh m9 OUTDIR en`.

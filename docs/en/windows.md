@@ -14,8 +14,13 @@ The program is called Manymesh from 1.0.0 (MeshMesh before). The firmware of thi
 
 ## Install
 
-Run `Manymesh-Setup-VERSION.exe`, or `Manymesh-VERSION-portable.exe` without installing. The programs are not signed,
-so Windows SmartScreen warns the first time: **More info**, then **Run anyway**.
+**From the Microsoft Store (easiest):** [Manymesh](https://apps.microsoft.com/detail/9MVB4G9FLV5T). It is free, Microsoft signs
+it, so Windows shows no warning, and the Store keeps it up to date. An update reaches the Store only after Microsoft's
+review, so it can be behind the files below: on 29 December 2026 the Store had 1.0.0, without the blocking, reporting and
+word filter added in 1.1.0.
+
+**From a file:** run `Manymesh-Setup-VERSION.exe`, or `Manymesh-VERSION-portable.exe` without installing. These programs are
+not signed, so Windows SmartScreen warns the first time: **More info**, then **Run anyway**.
 
 ## Connect
 
@@ -40,7 +45,7 @@ menu. Alt+Left or the mouse's back button goes back.
 | Phone's GPS for wardriving and nearest networks | Windows location; the log takes only fixes of 50 m or better, so a laptop without GPS rarely qualifies |
 | Signal strength in the Bluetooth list | not shown |
 | Maps in the phone or on its SD card | maps on this computer |
-| Updates of the app from the site | none: install a newer version over the old one |
+| Updates of the app from the site | the Store version through the Store; otherwise install a newer version over the old one |
 | 15 languages | the same; a few texts still speak of Android or are in English in languages other than English |
 
 The app looks for newer board firmware each time it connects and twice a day after that, over any link, and says so once.
