@@ -1,0 +1,195 @@
+{
+  "version": "0.37.1",
+  "boards": [
+    {
+      "env": "esp32s3_xc4392",
+      "name": "ESP32-S3 N16R8 + XC4392",
+      "chip": "ESP32-S3",
+      "flash": "16MB",
+      "verified": false,
+      "community": true,
+      "langs": true,
+      "bytes": 2818608,
+      "zip": "firmware/meshmesh-esp32s3-xc4392-0.37.1.zip"
+    },
+    {
+      "env": "xiao_s3_wio",
+      "name": "Seeed XIAO ESP32S3 + Wio-SX1262",
+      "chip": "ESP32-S3",
+      "flash": "8MB",
+      "verified": false,
+      "community": true,
+      "langs": true,
+      "bytes": 2784528,
+      "zip": "firmware/meshmesh-xiao-s3-wio-0.37.1.zip"
+    },
+    {
+      "env": "rak4631",
+      "name": "RAK WisBlock RAK4631",
+      "chip": "nRF52840",
+      "flash": "1MB",
+      "verified": false,
+      "community": true,
+      "install": "uf2",
+      "uf2": "firmware/rak4631/firmware.uf2",
+      "langs": true,
+      "dfu": {
+        "bin": "firmware/rak4631/firmware.bin",
+        "dat": "firmware/rak4631/firmware.dat"
+      },
+      "lang_images": {
+        "uk": {
+          "bin": "firmware/rak4631/lang/uk/firmware.bin",
+          "dat": "firmware/rak4631/lang/uk/firmware.dat",
+          "uf2": "firmware/rak4631/lang/uk/firmware.uf2"
+        },
+        "es": {
+          "bin": "firmware/rak4631/lang/es/firmware.bin",
+          "dat": "firmware/rak4631/lang/es/firmware.dat",
+          "uf2": "firmware/rak4631/lang/es/firmware.uf2"
+        },
+        "pt": {
+          "bin": "firmware/rak4631/lang/pt/firmware.bin",
+          "dat": "firmware/rak4631/lang/pt/firmware.dat",
+          "uf2": "firmware/rak4631/lang/pt/firmware.uf2"
+        },
+        "fr": {
+          "bin": "firmware/rak4631/lang/fr/firmware.bin",
+          "dat": "firmware/rak4631/lang/fr/firmware.dat",
+          "uf2": "firmware/rak4631/lang/fr/firmware.uf2"
+        },
+        "de": {
+          "bin": "firmware/rak4631/lang/de/firmware.bin",
+          "dat": "firmware/rak4631/lang/de/firmware.dat",
+          "uf2": "firmware/rak4631/lang/de/firmware.uf2"
+        },
+        "it": {
+          "bin": "firmware/rak4631/lang/it/firmware.bin",
+          "dat": "firmware/rak4631/lang/it/firmware.dat",
+          "uf2": "firmware/rak4631/lang/it/firmware.uf2"
+        },
+        "pl": {
+          "bin": "firmware/rak4631/lang/pl/firmware.bin",
+          "dat": "firmware/rak4631/lang/pl/firmware.dat",
+          "uf2": "firmware/rak4631/lang/pl/firmware.uf2"
+        },
+        "tr": {
+          "bin": "firmware/rak4631/lang/tr/firmware.bin",
+          "dat": "firmware/rak4631/lang/tr/firmware.dat",
+          "uf2": "firmware/rak4631/lang/tr/firmware.uf2"
+        },
+        "zh": {
+          "bin": "firmware/rak4631/lang/zh/firmware.bin",
+          "dat": "firmware/rak4631/lang/zh/firmware.dat",
+          "uf2": "firmware/rak4631/lang/zh/firmware.uf2"
+        },
+        "ja": {
+          "bin": "firmware/rak4631/lang/ja/firmware.bin",
+          "dat": "firmware/rak4631/lang/ja/firmware.dat",
+          "uf2": "firmware/rak4631/lang/ja/firmware.uf2"
+        },
+        "ko": {
+          "bin": "firmware/rak4631/lang/ko/firmware.bin",
+          "dat": "firmware/rak4631/lang/ko/firmware.dat",
+          "uf2": "firmware/rak4631/lang/ko/firmware.uf2"
+        },
+        "ar": {
+          "bin": "firmware/rak4631/lang/ar/firmware.bin",
+          "dat": "firmware/rak4631/lang/ar/firmware.dat",
+          "uf2": "firmware/rak4631/lang/ar/firmware.uf2"
+        },
+        "id": {
+          "bin": "firmware/rak4631/lang/id/firmware.bin",
+          "dat": "firmware/rak4631/lang/id/firmware.dat",
+          "uf2": "firmware/rak4631/lang/id/firmware.uf2"
+        }
+      },
+      "bytes": 668964,
+      "zip": "firmware/meshmesh-rak4631-0.37.1.zip"
+    },
+    {
+      "env": "xiao_nrf52_wio",
+      "name": "Seeed XIAO nRF52840 + Wio-SX1262",
+      "chip": "nRF52840",
+      "flash": "1MB",
+      "verified": false,
+      "community": true,
+      "install": "uf2",
+      "uf2": "firmware/xiao_nrf52_wio/firmware.uf2",
+      "langs": true,
+      "dfu": {
+        "bin": "firmware/xiao_nrf52_wio/firmware.bin",
+        "dat": "firmware/xiao_nrf52_wio/firmware.dat"
+      },
+      "lang_images": {
+        "uk": {
+          "bin": "firmware/xiao_nrf52_wio/lang/uk/firmware.bin",
+          "dat": "firmware/xiao_nrf52_wio/lang/uk/firmware.dat",
+          "uf2": "firmware/xiao_nrf52_wio/lang/uk/firmware.uf2"
+        },
+        "es": {
+          "bin": "firmware/xiao_nrf52_wio/lang/es/firmware.bin",
+          "dat": "firmware/xiao_nrf52_wio/lang/es/firmware.dat",
+          "uf2": "firmware/xiao_nrf52_wio/lang/es/firmware.uf2"
+        },
+        "pt": {
+          "bin": "firmware/xiao_nrf52_wio/lang/pt/firmware.bin",
+          "dat": "firmware/xiao_nrf52_wio/lang/pt/firmware.dat",
+          "uf2": "firmware/xiao_nrf52_wio/lang/pt/firmware.uf2"
+        },
+        "fr": {
+          "bin": "firmware/xiao_nrf52_wio/lang/fr/firmware.bin",
+          "dat": "firmware/xiao_nrf52_wio/lang/fr/firmware.dat",
+          "uf2": "firmware/xiao_nrf52_wio/lang/fr/firmware.uf2"
+        },
+        "de": {
+          "bin": "firmware/xiao_nrf52_wio/lang/de/firmware.bin",
+          "dat": "firmware/xiao_nrf52_wio/lang/de/firmware.dat",
+          "uf2": "firmware/xiao_nrf52_wio/lang/de/firmware.uf2"
+        },
+        "it": {
+          "bin": "firmware/xiao_nrf52_wio/lang/it/firmware.bin",
+          "dat": "firmware/xiao_nrf52_wio/lang/it/firmware.dat",
+          "uf2": "firmware/xiao_nrf52_wio/lang/it/firmware.uf2"
+        },
+        "pl": {
+          "bin": "firmware/xiao_nrf52_wio/lang/pl/firmware.bin",
+          "dat": "firmware/xiao_nrf52_wio/lang/pl/firmware.dat",
+          "uf2": "firmware/xiao_nrf52_wio/lang/pl/firmware.uf2"
+        },
+        "tr": {
+          "bin": "firmware/xiao_nrf52_wio/lang/tr/firmware.bin",
+          "dat": "firmware/xiao_nrf52_wio/lang/tr/firmware.dat",
+          "uf2": "firmware/xiao_nrf52_wio/lang/tr/firmware.uf2"
+        },
+        "zh": {
+          "bin": "firmware/xiao_nrf52_wio/lang/zh/firmware.bin",
+          "dat": "firmware/xiao_nrf52_wio/lang/zh/firmware.dat",
+          "uf2": "firmware/xiao_nrf52_wio/lang/zh/firmware.uf2"
+        },
+        "ja": {
+          "bin": "firmware/xiao_nrf52_wio/lang/ja/firmware.bin",
+          "dat": "firmware/xiao_nrf52_wio/lang/ja/firmware.dat",
+          "uf2": "firmware/xiao_nrf52_wio/lang/ja/firmware.uf2"
+        },
+        "ko": {
+          "bin": "firmware/xiao_nrf52_wio/lang/ko/firmware.bin",
+          "dat": "firmware/xiao_nrf52_wio/lang/ko/firmware.dat",
+          "uf2": "firmware/xiao_nrf52_wio/lang/ko/firmware.uf2"
+        },
+        "ar": {
+          "bin": "firmware/xiao_nrf52_wio/lang/ar/firmware.bin",
+          "dat": "firmware/xiao_nrf52_wio/lang/ar/firmware.dat",
+          "uf2": "firmware/xiao_nrf52_wio/lang/ar/firmware.uf2"
+        },
+        "id": {
+          "bin": "firmware/xiao_nrf52_wio/lang/id/firmware.bin",
+          "dat": "firmware/xiao_nrf52_wio/lang/id/firmware.dat",
+          "uf2": "firmware/xiao_nrf52_wio/lang/id/firmware.uf2"
+        }
+      },
+      "bytes": 668324,
+      "zip": "firmware/meshmesh-xiao-nrf52-wio-0.37.1.zip"
+    }
+  ]
+}

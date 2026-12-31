@@ -1,0 +1,32 @@
+{
+  "name": "Manymesh \u2014 Seeed XIAO ESP32S3 + Wio-SX1262",
+  "version": "0.37.1",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "bootloader.bin",
+          "offset": 0,
+          "sha256": "876f58f4c5e2b2a3eae9e025b29096f034af99f6617edae3676817306d306dcf"
+        },
+        {
+          "path": "partitions-pl.bin",
+          "offset": 32768,
+          "sha256": "97ee83d1ab806af91f0c97a43fd03f77ce2e3d91052c3b0f20cf3d50b6936de8"
+        },
+        {
+          "path": "boot_app0.bin",
+          "offset": 57344,
+          "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+        },
+        {
+          "path": "firmware.bin",
+          "offset": 65536,
+          "sha256": "bcc4af3ab5e444cbb006fd7442e8e33b71772597e1a552da52f986c58a1f9ce4"
+        }
+      ]
+    }
+  ]
+}
