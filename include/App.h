@@ -34,6 +34,9 @@ void appsAddGames(char* text,size_t cap); // 0.33.0: the games of an order saved
 String executeCommand(const String& line);
 // Role changes restart the device; the restart waits for the reply to leave over USB, Wi-Fi or BLE.
 const char* roleName(uint8_t role);String setRole(uint8_t role);void restartTick();
+#if defined(MM_FULL_HOME)
+void uiLogo(); // the logo while the board starts; uiTick() goes on to the home page
+#endif
 void uiBegin();void uiTick();void uiKey(int key);bool uiScreenOff();
 void uiFarewell(); // power off (Power.cpp): "the device is off" and how to turn it on, the last frame before the screen goes dark
 // Touch (T-Deck; "uitouch" over USB on the 320x240 boards): 't' tap and 'h' hold at x,y; 'u','d','l','r' swipes.

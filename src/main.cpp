@@ -76,7 +76,11 @@ void usbScreenshot() {
   // The TFT canvas holds palette indices: the screenshot is the screen in RGB565.
   unsigned width=HiresCanvas::Width,height=HiresCanvas::Height,size=width*height*2;
 #else
-  unsigned width=hardware.canvas->width(),height=hardware.canvas->height(),size=width*height*2;
+  const GFXcanvas16* shown=hardware.canvas;
+#if defined(MM_FULL_HOME)
+  if(hardware.fullShown)shown=hardware.full;
+#endif
+  unsigned width=shown->width(),height=shown->height(),size=width*height*2;
 #endif
   char header[64];unsigned length=snprintf(header,sizeof(header),"RGB565 %u %u %u\n",width,height,size);
 #if defined(MM_HIRES)
@@ -89,7 +93,10 @@ void usbScreenshot() {
 #if defined(MM_HIRES)
   memcpy(usbBytes+length,hardware.canvas->getBuffer(),width*height);usbHead=length; // usbTick() converts and ends the line
 #else
-  memcpy(usbBytes+length,hardware.canvas->getBuffer(),size);usbBytes[usbSize-1]='\n';
+  memcpy(usbBytes+length,shown->getBuffer(),size);usbBytes[usbSize-1]='\n';
+#if defined(MM_FULL_HOME)
+  for(unsigned i=0;i<size;i+=2){uint16_t v;memcpy(&v,usbBytes+length+i,2);if(v<ColCount){v=palette565[v];memcpy(usbBytes+length+i,&v,2);}} // as on the screen
+#endif
 #endif
 }
 void usbTick() {

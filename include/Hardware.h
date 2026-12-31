@@ -25,6 +25,10 @@ class Hardware {
 #else
   Adafruit_ST7789 display;
 #endif
+#if defined(MM_FULL_HOME)
+  GFXcanvas16* full=nullptr; // 128x128: the logo and the home page of the XC3726 (UiFull.inc)
+  bool fullShown=false;      // `full` is on the screen, not the 128x64 canvas
+#endif
 #if defined(MM_HIRES)
   HiresCanvas* canvas=nullptr; // 128x64 layout coordinates on the 240x135 TFT
 #else
@@ -72,6 +76,9 @@ class Hardware {
   void beep();
   void ping(uint16_t hz,uint16_t ms);
   void flush();
+#if defined(MM_FULL_HOME)
+  void flushFull(); // the whole screen from `full`
+#endif
   // Power off (Power.cpp): the screen, GPS and peripheral supplies off; the levels are held through
   // deep sleep (ESP32) or System OFF (nRF52). started: begin() ran; false on a wake that goes back to
   // sleep, when only the pin levels are set again. A board with a PMU (T-Beam) is switched off by it here.

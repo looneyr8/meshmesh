@@ -43,7 +43,14 @@ String configJson(bool){return "{}";}
 String applySettings(JsonObjectConst v){if(v.containsKey("double_back"))config.doubleBack=v["double_back"];return "OK settings saved";} // the switches the checks read back
 // Hardware
 void Hardware::brightness(uint8_t){}void Hardware::beep(){}void Hardware::setGps(bool){}
+#if defined(MM_FULL_HOME)
+static uint16_t panel[128*128]; // what the 128x128 screen shows, as Hardware::flush and flushFull draw it
+static void pushRows(const uint16_t* px,int top,int rows){for(int i=0;i<rows*128;i++)panel[top*128+i]=px[i]<ColCount?palette565[px[i]]:px[i];}
+void Hardware::flushFull(){pushRows(full->getBuffer(),0,128);fullShown=true;}
+void Hardware::flush(){if(fullShown){memset(panel,0,sizeof panel);fullShown=false;}pushRows(canvas->getBuffer(),32,64);}
+#else
 void Hardware::flush(){}
+#endif
 void Hardware::text(int x,int y,const String& v,uint16_t color){font.setForegroundColor(color);font.setCursor(x,y);font.print(v);}
 void Hardware::line(int y,const String& v,uint16_t color){text(
 #if defined(MM_HELTEC_V4)
@@ -86,7 +93,11 @@ void Maps::draw(int x,int y,int w,int h){
 }
 void Navigation::begin(){}void Navigation::tick(){}void Navigation::start(){calibrating=true;}bool Navigation::finish(){calibrating=false;return true;}String Navigation::info(){return "{}";}
 static void save(const std::string& path){
-#if defined(MM_HIRES)
+#if defined(MM_FULL_HOME)
+ FILE* f=fopen(path.c_str(),"wb");fprintf(f,"P6 128 128 255\n");
+ for(uint16_t p:panel){uint8_t rgb[3]={uint8_t((p>>11&31)*255/31),uint8_t((p>>5&63)*255/63),uint8_t((p&31)*255/31)};fwrite(rgb,1,3,f);}
+ fclose(f);
+#elif defined(MM_HIRES)
  {const uint8_t* px=hardware.canvas->getBuffer();FILE* f=fopen(path.c_str(),"wb");fprintf(f,"P6 %d %d 255\n",HiresCanvas::Width,HiresCanvas::Height);
   for(int i=0;i<HiresCanvas::Width*HiresCanvas::Height;i++){uint16_t p=palette565[px[i]<ColCount?px[i]:ColInk];uint8_t rgb[3]={uint8_t((p>>11&31)*255/31),uint8_t((p>>5&63)*255/63),uint8_t((p&31)*255/31)};fwrite(rgb,1,3,f);}
   fclose(f);}
@@ -131,6 +142,9 @@ int main(int argc,char** argv){
  hardware.canvas=new HiresCanvas();strcpy(config.name,"T114");
 #elif defined(MM_HELTEC_V4)
  hardware.canvas=new GFXcanvas16(128,64);strcpy(config.name,"Heltec V4");
+#if defined(MM_FULL_HOME)
+ hardware.full=new GFXcanvas16(128,128);strcpy(config.name,"Manymesh-Node-1");
+#endif
 #if defined(MM_JOYSTICK)
  strcpy(config.name,"GAT562");
 #endif
@@ -193,6 +207,10 @@ int main(int argc,char** argv){
   return 0;}
  quickSend::begin();people::begin();wardrive::begin();wishlistChecks();uiBegin();scenario();return 0;
 }
+#if defined(MM_FULL_HOME)
+#include "scenario_full.inc"
+#else
 #include "scenario.inc"
+#endif
 
 namespace people {void wifiTick(){}void releaseWifi(){}bool wifiRunning(){return false;}const char* wifiState(){return "off";}}

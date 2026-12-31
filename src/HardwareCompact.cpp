@@ -3,6 +3,7 @@
 // The interface draws a 128x64 canvas (UiHeltec.cpp); this file puts it on the board's
 // screen, powers the peripherals and reads the button, battery and GPS.
 #include "Hardware.h"
+#include "App.h"
 #include "Config.h"
 #include "GpsProbe.h"
 #include "OledLevel.h"
@@ -42,7 +43,7 @@ class TrackerTft:public Adafruit_ST7735 {
 };
 TrackerTft tft;
 #elif defined(MM_PANEL_SSD1351)
-// Jaycar XC3726: 1.5" 128x128 colour OLED on its own SPI bus. The 128x64 canvas is centred.
+// Jaycar XC3726: 1.5" 128x128 colour OLED on its own SPI bus. The 128x64 canvas is centred; the logo and the home page fill it.
 SPIClass tftBus(HSPI);
 Adafruit_SSD1351 tft(128,128,&tftBus,pins::tftCs,pins::tftDc,pins::tftReset);
 #elif defined(MM_PANEL_EINK)
@@ -195,7 +196,13 @@ void Hardware::begin() {
   if(eink::begin())panel=canvas;
   Serial.printf("E-ink %s\n",eink::model());
 #endif
-  font.begin(*canvas);font.setFont(u8g2_font_6x13_t_cyrillic);font.setFontMode(1);canvas->fillScreen(0);text(0,13,"Manymesh");flush();
+  font.begin(*canvas);font.setFont(u8g2_font_6x13_t_cyrillic);font.setFontMode(1);canvas->fillScreen(0);
+#if defined(MM_FULL_HOME)
+  full=new GFXcanvas16(128,128);if(!full||!full->getBuffer()){Serial.println("FATAL framebuffer");while(true)delay(1000);}
+  uiLogo();
+#else
+  text(0,13,"Manymesh");flush();
+#endif
   pinMode(pins::button,INPUT_PULLUP);
   if(pins::adcEnable>=0){pinMode(pins::adcEnable,INPUT);delay(2);adcActive=!digitalRead(pins::adcEnable);output(pins::adcEnable,!adcActive);} // the enable level differs between Heltec revisions
 #if defined(MM_BOARD_HELTEC_E213)
@@ -270,10 +277,24 @@ int Hardware::wakePin() const {
 }
 void Hardware::beep() {if(pins::buzzer>=0&&config.sound)tone(pins::buzzer,2200,60);}
 void Hardware::ping(uint16_t hz,uint16_t ms) {if(pins::buzzer>=0&&config.sound)tone(pins::buzzer,hz,ms);}
+#if defined(MM_FULL_HOME)
+namespace {
+void pushRows(const uint16_t* px,int top,int rows) {
+  // The interface draws with palette entries (Palette.h), 0 and 1 among them; emoji and the logo with larger RGB565 values.
+  static uint16_t row[128];tft.startWrite();tft.setAddrWindow(0,top,128,rows);
+  for(int y=0;y<rows;y++,px+=128){for(int x=0;x<128;x++)row[x]=px[x]<ColCount?palette565[px[x]]:px[x];tft.writePixels(row,128);}
+  tft.endWrite();
+}
+}
+void Hardware::flushFull() {pushRows(full->getBuffer(),0,128);fullShown=true;}
+#endif
 void Hardware::flush() {
 #if defined(MM_PANEL_SSD1306) || defined(MM_PANEL_SH1106)
   if(!panel)return;oled.clearDisplay();for(int y=0;y<64;y++)for(int x=0;x<128;x++)if(canvas->getPixel(x,y))oled.drawPixel(x,y,1);oled.display();
-#elif defined(MM_PANEL_ST7735) || defined(MM_PANEL_SSD1351)
+#elif defined(MM_FULL_HOME)
+  if(fullShown){tft.fillRect(0,0,128,32,0);tft.fillRect(0,96,128,32,0);fullShown=false;}
+  pushRows(canvas->getBuffer(),32,64);
+#elif defined(MM_PANEL_ST7735)
   // The interface draws with 0 and 1 (Palette.h): 1 is white, not RGB565 0x0001.
   static uint16_t row[128];const uint16_t* px=canvas->getBuffer();tft.startWrite();tft.setAddrWindow((tft.width()-128)/2,(tft.height()-64)/2,128,64);
   for(int y=0;y<64;y++,px+=128){for(int x=0;x<128;x++)row[x]=px[x]<ColCount?palette565[px[x]]:px[x];tft.writePixels(row,128);}

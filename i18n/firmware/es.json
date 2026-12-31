@@ -6649,6 +6649,21 @@
   "ru": "Флот расставлен заново",
   "text": "Flota recolocada"
  },
+ "0dd82ebd": {
+  "en": "Fault",
+  "ru": "Сбой",
+  "text": "Fallo"
+ },
+ "3db01f89": {
+  "en": "Nearby",
+  "ru": "Рядом",
+  "text": "Cerca"
+ },
+ "6484652e": {
+  "en": "Unread",
+  "ru": "Новых",
+  "text": "Nuevos"
+ },
  "dde5c0b7": {
   "en": "Radio TX error",
   "ru": "Ошибка передачи",

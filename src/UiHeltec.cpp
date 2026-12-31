@@ -861,6 +861,11 @@ void drawFolderMono(){
 #if defined(MM_HIRES)
 #include "UiHires.inc"
 #endif
+#if defined(MM_FULL_HOME)
+#include "UiFull.inc"
+bool logoShown=false;uint32_t logoAt=0;
+bool fullHome(){return page==Home&&config.role==RoleNormal;} // a server's home stays the 128x64 one with its passwords
+#endif
 void draw(){
 #if defined(MM_HIRES)
  hi::draw();return; // T114: its own drawing at 240x135
@@ -870,10 +875,16 @@ void draw(){
  if(composing){drawCompose();return;}
 #endif
  c.fillScreen(0);const ChatMessage* last=&incomingPopup;
+#if defined(MM_FULL_HOME)
+ if(fullHome())popupAt=0; // this page shows the new message itself
+#endif
  if(popupAt&&millis()-popupAt<8000&&last&&!last->outgoing){drawPopup(*last);hardware.flush();return;}
  popupAt=0;
  if(chessPopupAt&&millis()-chessPopupAt<8000){drawChessPopup();hardware.flush();return;}
  chessPopupAt=0;String title;
+#if defined(MM_FULL_HOME)
+ if(fullHome()){full::drawHome();return;}
+#endif
  switch(page){
  case PeoplePage:title=t("Quick counter","Быстрый счётчик");drawTallyMono();break;
  case QuickPage:title=t("Quick send","Быстрая отправка");drawQuickMono();break;
@@ -1068,6 +1079,9 @@ void uiKey(int key){
  uiKeyNow(key);
 }
 static void uiKeyNow(int key){
+#if defined(MM_FULL_HOME)
+ if(logoShown){logoShown=false;lastInput=millis();dirty=true;return;} // a press only skips the logo
+#endif
  if(powerOffPending())return; // the screen says it is turning off
  lastInput=millis();dirty=true;
  if(screenOff){screenOff=false;hardware.brightness(config.brightness); // the first press only wakes the panel
@@ -1107,11 +1121,22 @@ static void uiKeyNow(int key){
  if(key==0xa3){Act acts[MenuMax];unsigned n=actions(acts);if(n==1)run(acts[0]);else if(n>1){menuOpen=true;menuIndex=0;menuAt=millis();}}
 }
 bool uiRadarPage(){return page==Signals;}
-void uiBegin(){openRolePick(true);chessSeen=chessNet.events;
+#if defined(MM_FULL_HOME)
+void uiLogo(){full::drawLogo();logoShown=true;logoAt=millis();}
+#endif
+void uiBegin(){
+#if !defined(MM_FULL_HOME) // the logo leads straight to the home page; the mode is chosen in Settings and the apps
+ openRolePick(true);
+#endif
+chessSeen=chessNet.events;
 #if MM_DUEL
  duelSeen=duels.events;
 #endif
- if(pins::led>=0)pinMode(pins::led,OUTPUT);led(false);lastInput=millis();if(meshRadio.historyCount){auto& m=meshRadio.history[meshRadio.historyCount-1];newest={m.source,m.session,m.id};}draw();}
+ if(pins::led>=0)pinMode(pins::led,OUTPUT);led(false);lastInput=millis();if(meshRadio.historyCount){auto& m=meshRadio.history[meshRadio.historyCount-1];newest={m.source,m.session,m.id};}
+#if defined(MM_FULL_HOME)
+ if(logoShown)return; // uiTick() draws the first page
+#endif
+ draw();}
 String uiStatus(){StaticJsonDocument<1024>d;if(page==QuickPage){d["quick_row"]=quickIndex;if(!quickTargets&&quickIndex&&quickIndex<=quickSend::Count)d["quick_index"]=quickIndex-1;d["quick_targets"]=quickTargets;if(quickTargets)d["quick_target_index"]=quickTargetIndex;d["quick_to"]=meshRadio.idText(quickReply?quickReplyTo:quickSend::state.to);}d["action"]=millis()-actionAt<3500?action:String();d["page"]=rolePick?"role":pageNames[page];d["role"]=roleName(config.role);if(rolePick){d["role_selected"]=roleSel;d["boot_pick"]=rolePickBoot;}if(radioEdit){d["page"]="radio";d["radio_row"]=radioRow;d["radio_editing"]=radioEditing;d["radio_digit"]=radioDigit;d["radio_draft"]=radioValue(radioDraft,radioRow);}d["locked"]=false;d["app_open"]=appOpen;d["menu"]=menuOpen;d["menu_index"]=menuIndex;if(menuOpen){Act choices[MenuMax];d["menu_count"]=actions(choices);}d["screen_off"]=screenOff;d["popup"]=popupAt!=0;
 #if defined(MM_ONE_BUTTON)
  d["click_wait"]=clickAt!=0; // a click waiting for a second one (double click = back)
@@ -1193,6 +1218,9 @@ void uiTick(){
  if(menuOpen&&now-menuAt>10000){menuOpen=false;dirty=true;}
  if(config.dimAfter&&!screenOff&&now-lastInput>=config.dimAfter*1000UL){screenOff=true;hardware.brightness(0);}
  if(screenOff)return;
+#if defined(MM_FULL_HOME)
+ if(logoShown){if(now-logoAt<full::LogoMs)return;logoShown=false;dirty=true;}
+#endif
  #if defined(MM_JOYSTICK)
  if(composing)dirty=true; // blinking cursor
  #endif
