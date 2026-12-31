@@ -1,0 +1,21 @@
+static void scenario(){
+ // The PCB nodes with the XC3726: the logo for two seconds, then the full-screen home page; no boot choice.
+ auto expect=[](const char* what,bool ok){if(!ok){printf("FAIL %s: %s\n",what,uiStatus().c_str());exit(1);}};
+ auto on=[](const char* part){return uiStatus().indexOf(part)>=0;};
+ auto top=[]{for(int i=0;i<32*128;i++)if(panel[i])return true;return false;}; // something above the 128x64 canvas
+ meshRadio.historyCount=0;strcpy(config.name,"Manymesh-Node-1");config.frequency=915.075f;
+ uiLogo();uiBegin();uiTick();save(outDir+"/xc4392-logo.ppm");uint16_t logoPixel=panel[64*128+64];expect("the logo in colour",logoPixel>0xf000);
+ fakeMillis+=1500;uiTick();expect("the logo stays",panel[64*128+64]==logoPixel&&!on("\"page\":\"role\""));
+ fakeMillis+=600;uiTick();expect("then the home page",panel[64*128+64]!=logoPixel&&on("\"page\":\"home\""));shot("xc4392-empty");
+ uiLogo();uiBegin();uiKey(13);uiTick();fakeMillis+=1000;uiTick();expect("a press skips the logo and nothing else",panel[64*128+64]!=logoPixel&&on("\"page\":\"home\""));
+ auto incoming=[](const char* name,const char* text,uint64_t to){ChatMessage m;m.source=peerId(0);m.destination=to;strcpy(m.name,name);strcpy(m.text,text);m.timestamp=time(nullptr);m.id=++nextId;meshRadio.history[meshRadio.historyCount++]=m;notifications::incoming(m);};
+ incoming("Alex","Can you hear me on channel 2? Signal is good up here.",meshRadio.nodeId);shot("xc4392-unread");expect("unread, no popup over it",on("\"unread\":1")&&top());
+ incoming("Someone with a long name","A longer message \xf0\x9f\x98\x80 that needs more than three rows, so that the screen turns to its next page after four seconds.",meshmesh::Broadcast);shot("xc4392-long");
+ for(int i=0;i<4;i++)tick();shot("xc4392-long-2");
+ key(0xa3);if(on("\"menu\":true")){shot("xc4392-menu");key(0x86);}else shot("xc4392-notice");
+ for(int i=0;i<12;i++)tick();
+ while(!on("\"page\":\"messages\""))key(13);shot("xc4392-messages");expect("another page is centred",!top());
+ key(0x86);for(int i=0;i<2;i++)tick();shot("xc4392-read");expect("read",on("\"unread\":0")&&top());
+ meshRadio.ready=false;meshRadio.radioError=-2;meshRadio.dirty=true;shot("xc4392-fault");meshRadio.ready=true;
+ config.role=RoleRepeater;meshRadio.dirty=true;shot("xc4392-repeater");expect("a repeater's home is centred",!top());config.role=RoleNormal;
+}

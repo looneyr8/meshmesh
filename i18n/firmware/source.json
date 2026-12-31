@@ -526,7 +526,7 @@
   ],
   "where": [
    "src/Ui.cpp:537: row(t(\"Clock\",\"Часы\"),(hardware.clockSource==\"unset\"?t(\"not set\",\"не задано\"):hardware.clockSource==\"manual\"?t(\"manual\",\"вручную\"):hardware.clockSource)+(hardware.clockTrusted?t(\" · trusted\",\" · доверено\"):String()),ink)",
-   "src/UiHeltec.cpp:945: say(0,51,t(\"Clock \",\"Часы \")+clockText(time(nullptr))+\" \"+(hardware.clockSource==\"unset\"?t(\"not set\",\"не задано\"):hardware.clockSource),small);break;}",
+   "src/UiHeltec.cpp:956: say(0,51,t(\"Clock \",\"Часы \")+clockText(time(nullptr))+\" \"+(hardware.clockSource==\"unset\"?t(\"not set\",\"не задано\"):hardware.clockSource),small);break;}",
    "src/UiHires.inc:360: text(6,106,fit(t(\"Clock \",\"Часы \")+clockText(time(nullptr))+\" \"+(hardware.clockSource==\"unset\"?t(\"not set\",\"не задано\"):hardware.clockSource),228,small),ColDim,small);"
   ]
  },
@@ -620,7 +620,7 @@
   "where": [
    "src/Ui.cpp:300: {IcRadar,accent,t(\"Radar\",\"Радар\"),\"Wi-Fi, BLE, LoRa\",0},",
    "src/UiHeltec.cpp:296: case Signals:return t(\"Radar\",\"Радар\");case WardrivePage:return t(\"Wardrive\",\"Вардрайв\");case PeoplePage:return t(\"Quick counter\",\"Быстрый счётчик\");case Chess:return t(\"Chess\",\"Шахматы\");",
-   "src/UiHeltec.cpp:923: title=beacon?t(\"CSI beacon \",\"Маяк CSI \")+String(radar.csiRate)+t(\"/s\",\"/с\"):t(\"Radar\",\"Радар\")+"
+   "src/UiHeltec.cpp:934: title=beacon?t(\"CSI beacon \",\"Маяк CSI \")+String(radar.csiRate)+t(\"/s\",\"/с\"):t(\"Radar\",\"Радар\")+"
   ]
  },
  "08e64970": {
@@ -851,7 +851,7 @@
   ],
   "where": [
    "src/UiHeltec.cpp:754: footer(t(\"click-next hold-run\",\"клик-далее держ-ОК\"));",
-   "src/UiHeltec.cpp:988: (quickTargets||!quickIndex||quickIndex>quickSend::Count?t(\"click-next hold-run\",\"клик-далее держ-ОК\"):t(\"click-next hold-send\",\"клик-выбор держ-слать\")):",
+   "src/UiHeltec.cpp:999: (quickTargets||!quickIndex||quickIndex>quickSend::Count?t(\"click-next hold-run\",\"клик-далее держ-ОК\"):t(\"click-next hold-send\",\"клик-выбор держ-слать\")):",
    "src/UiHires.inc:615: if(menuOpen){Act acts[MenuMax];unsigned n=actions(acts);if(n){menuIndex%=n;menuBox(n,menuIndex,[&](unsigned i){return actName(acts[i]);});}footer({t(\"click-next hold-run\",\"клик-далее держ-ОК\")});}"
   ]
  },
@@ -921,6 +921,15 @@
    "src/Ui.cpp:257: case Sensors:return t(\"Navigation\",\"Навигация\");case Settings:return t(\"Settings\",\"Настройки\");case Radio:return t(\"Radio\",\"Радио\");case Display:return t(\"Screen & device\",\"Экран и устройство\");case Network:return t(\"Con",
    "src/Ui.cpp:307: {IcDice,dicer.last()?warn:dim,t(\"Dice\",\"Кости\"),diceTileDetail(),0},",
    "src/UiHeltec.cpp:297: case CheckersPage:return t(\"Checkers\",\"Шашки\");case SeaPage:return t(\"Sea battle\",\"Морской бой\");case PetPage:return t(\"Pet\",\"Питомец\");case DicePage:return t(\"Dice\",\"Кости\");"
+  ]
+ },
+ "0dd82ebd": {
+  "cells": 5,
+  "families": [
+   "compact"
+  ],
+  "where": [
+   "src/UiFull.inc:44: say(91,24,fitted(meshRadio.ready?t(\"Radio\",\"Радио\"):t(\"Fault\",\"Сбой\"),37,tiny),tiny,state);"
   ]
  },
  "0e1a8928": {
@@ -1179,7 +1188,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:929: if(sel<0){say(0,30,beacon?t(\"Beacon on\",\"Маяк включён\"):t(\"No signals yet\",\"Сигналов пока нет\"));say(0,44,st.length()?st:beacon?t(\"hold: switch off\",\"держите: выключить\"):",
+   "src/UiHeltec.cpp:940: if(sel<0){say(0,30,beacon?t(\"Beacon on\",\"Маяк включён\"):t(\"No signals yet\",\"Сигналов пока нет\"));say(0,44,st.length()?st:beacon?t(\"hold: switch off\",\"держите: выключить\"):",
    "src/UiHires.inc:220: if(sel<0){empty(IcRadar,beacon?t(\"Beacon on\",\"Маяк включён\"):t(\"No signals yet\",\"Сигналов пока нет\"),st.length()?st:beacon?t(\"hold: switch off\",\"держите: выключить\"):"
   ]
  },
@@ -1471,7 +1480,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:965: say(0,30,String(ESP.getFreeHeap()/1024)+\"K RAM\"+(ESP.getPsramSize()?\"  \"+String(ESP.getFreePsram()/1024)+\"K PSRAM\":String()),small);say(0,39,t(\"relayed \",\"переслано \")+String(meshRadio.relayed)+t(\"  rejected \",\"  откл. \"",
+   "src/UiHeltec.cpp:976: say(0,30,String(ESP.getFreeHeap()/1024)+\"K RAM\"+(ESP.getPsramSize()?\"  \"+String(ESP.getFreePsram()/1024)+\"K PSRAM\":String()),small);say(0,39,t(\"relayed \",\"переслано \")+String(meshRadio.relayed)+t(\"  rejected \",\"  откл. \"",
    "src/UiHires.inc:386: text(6,88,fit(t(\"relayed \",\"переслано \")+String(meshRadio.relayed)+t(\"  rejected \",\"  откл. \")+String(meshRadio.rejected),228,small),ColDim,small);"
   ]
  },
@@ -1513,7 +1522,7 @@
   ],
   "where": [
    "src/Ui.cpp:372: String preview=last?(last->outgoing?t(\"You: \",\"Вы: \"):c||isRoom(id)?String(last->name)+\": \":String())+bubbleText(*last):!c?t(\"No messages yet\",\"Сообщений ещё нет\"):channels::isPublic(c->secret)?t(\"Open MeshCore channel\",",
-   "src/UiHeltec.cpp:895: else{say(0,30,t(\"No messages yet\",\"Сообщений ещё нет\"));say(0,44,t(\"They appear here\",\"Здесь появятся входящие\"),small);}break;}",
+   "src/UiHeltec.cpp:906: else{say(0,30,t(\"No messages yet\",\"Сообщений ещё нет\"));say(0,44,t(\"They appear here\",\"Здесь появятся входящие\"),small);}break;}",
    "src/UiHires.inc:163: if(!m){empty(IcChat,t(\"No messages yet\",\"Сообщений ещё нет\"),t(\"They appear here\",\"Здесь появятся входящие\"));return;}"
   ]
  },
@@ -1636,7 +1645,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:901: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51",
+   "src/UiHeltec.cpp:912: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51",
    "src/UiHires.inc:185: where=(metres<1000?String(int(metres))+t(\" m \",\" м \"):String(metres/1000,1)+t(\" km \",\" км \"))+dirs[k];}"
   ]
  },
@@ -1820,7 +1829,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:893: if(m){String who=m->outgoing?t(\"You\",\"Вы\"):String(m->name);if(channels::isChannel(m->destination))who+=channelTag(m->destination);const char* states[]={\"\",tr(\"queued\",\"очередь\"),tr(\"sent\",\"отправл.\"),tr(\"delivered\",\"дост",
+   "src/UiHeltec.cpp:904: if(m){String who=m->outgoing?t(\"You\",\"Вы\"):String(m->name);if(channels::isChannel(m->destination))who+=channelTag(m->destination);const char* states[]={\"\",tr(\"queued\",\"очередь\"),tr(\"sent\",\"отправл.\"),tr(\"delivered\",\"дост",
    "src/UiHires.inc:165: const char* states[]={\"\",tr(\"queued\",\"очередь\"),tr(\"sent\",\"отправл.\"),tr(\"delivered\",\"доставл.\"),tr(\"no ACK\",\"нет ACK\")};"
   ]
  },
@@ -1879,7 +1888,7 @@
   ],
   "where": [
    "src/UiHeltec.cpp:718: String hint(){Act acts[MenuMax];unsigned n=actions(acts);if(!n)return \"<  >\";return n==1?t(\"OK: \",\"OK: \")+actName(acts[0]):t(\"OK: menu  < >\",\"OK: меню  < >\");}",
-   "src/UiHeltec.cpp:977: t(\"OK: menu  < >\",\"OK: меню  < >\"):"
+   "src/UiHeltec.cpp:988: t(\"OK: menu  < >\",\"OK: меню  < >\"):"
   ]
  },
  "1abacfa5": {
@@ -2065,7 +2074,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:966: say(0,48,t(\"up \",\"работа \")+ago(millis())+t(\"  boot \",\"  загр. \")+String(config.bootCounter),small);",
+   "src/UiHeltec.cpp:977: say(0,48,t(\"up \",\"работа \")+ago(millis())+t(\"  boot \",\"  загр. \")+String(config.bootCounter),small);",
    "src/UiHires.inc:387: text(6,106,fit(t(\"up \",\"работа \")+ago(millis())+t(\"  boot \",\"  загр. \")+String(config.bootCounter),228,small),ColDim,small);"
   ]
  },
@@ -2126,7 +2135,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:916: sayRight(128,31,wifiLost?(f.kind==RadarTarget::Ble?bleState():wifiState()):!fresh?(radar.samples>1?t(\"lost\",\"потерян\"):t(\"no signal\",\"нет сигнала\")):trend>0?t(\"stronger\",\"теплее\"):trend<0?t(\"weaker\",\"холоднее\"):t(\"steady",
+   "src/UiHeltec.cpp:927: sayRight(128,31,wifiLost?(f.kind==RadarTarget::Ble?bleState():wifiState()):!fresh?(radar.samples>1?t(\"lost\",\"потерян\"):t(\"no signal\",\"нет сигнала\")):trend>0?t(\"stronger\",\"теплее\"):trend<0?t(\"weaker\",\"холоднее\"):t(\"steady",
    "src/UiHires.inc:208: right(236,64,lost?(f.kind==RadarTarget::Ble?bleState():wifiState()):!fresh?(radar.samples>1?t(\"lost\",\"потерян\"):t(\"no signal\",\"нет сигнала\")):trend>0?t(\"stronger\",\"теплее\"):trend<0?t(\"weaker\",\"холоднее\"):t(\"steady\",\"ровн"
   ]
  },
@@ -2202,7 +2211,7 @@
   ],
   "where": [
    "src/Ui.cpp:257: case Sensors:return t(\"Navigation\",\"Навигация\");case Settings:return t(\"Settings\",\"Настройки\");case Radio:return t(\"Radio\",\"Радио\");case Display:return t(\"Screen & device\",\"Экран и устройство\");case Network:return t(\"Con",
-   "src/UiHeltec.cpp:912: else if(radar.tracking){const RadarTarget& f=radar.focus;bool fresh=homingFresh();int trend=radar.trend();title=t(\"Homing\",\"Пеленг\");",
+   "src/UiHeltec.cpp:923: else if(radar.tracking){const RadarTarget& f=radar.focus;bool fresh=homingFresh();int trend=radar.trend();title=t(\"Homing\",\"Пеленг\");",
    "src/UiHires.inc:107: case Signals:return radar.tracking?t(\"Homing\",\"Пеленг\"):t(\"Radar\",\"Радар\");case FolderPage:return appsFolderName(code>>8);}"
   ]
  },
@@ -3010,7 +3019,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:982: page==DicePage?(dicer.s.mode==dice::Sheet?t(\"click-next hold-menu\",\"клик-далее держ-меню\"):t(\"click-roll hold-menu\",\"клик-бросок держ-меню\")):"
+   "src/UiHeltec.cpp:993: page==DicePage?(dicer.s.mode==dice::Sheet?t(\"click-next hold-menu\",\"клик-далее держ-меню\"):t(\"click-roll hold-menu\",\"клик-бросок держ-меню\")):"
   ]
  },
  "2a76df25": {
@@ -3188,7 +3197,7 @@
   ],
   "where": [
    "src/Ui.cpp:752: footer({{\"^v\",t(\"choose\",\"выбор\")},{\"OK\",quickTargets||selected==0?t(\"select\",\"выбрать\"):t(\"send\",\"слать\")},{\"BACK\",t(\"exit\",\"выход\")}});",
-   "src/UiHeltec.cpp:986: String(\"^v \")+t(\"choose\",\"выбор\")+\" OK \"+(quickTargets||!quickIndex?t(\"select\",\"выбрать\"):quickIndex>quickSend::Count?t(\"exit\",\"выход\"):t(\"send\",\"слать\")):"
+   "src/UiHeltec.cpp:997: String(\"^v \")+t(\"choose\",\"выбор\")+\" OK \"+(quickTargets||!quickIndex?t(\"select\",\"выбрать\"):quickIndex>quickSend::Count?t(\"exit\",\"выход\"):t(\"send\",\"слать\")):"
   ]
  },
  "2c4bf677": {
@@ -3434,7 +3443,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:942: say(0,23,!config.gps?t(\"GPS off\",\"GPS выключен\"):fix?t(\"Position fix\",\"Позиция есть\"):hardware.clockConflict?t(\"Old GPS date\",\"Старая дата GPS\"):hardware.gps.passedChecksum()?t(\"Searching sky\",\"Поиск спутников\"):t(\"No da",
+   "src/UiHeltec.cpp:953: say(0,23,!config.gps?t(\"GPS off\",\"GPS выключен\"):fix?t(\"Position fix\",\"Позиция есть\"):hardware.clockConflict?t(\"Old GPS date\",\"Старая дата GPS\"):hardware.gps.passedChecksum()?t(\"Searching sky\",\"Поиск спутников\"):t(\"No da",
    "src/UiHires.inc:357: text(36,42,fit(!config.gps?t(\"GPS off\",\"GPS выключен\"):fix?t(\"Position fix\",\"Позиция есть\"):hardware.clockConflict?t(\"Old GPS date\",\"Старая дата GPS\"):hardware.gps.passedChecksum()?t(\"Searching sky\",\"Поиск спутников\"):t("
   ]
  },
@@ -3556,7 +3565,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:890: say(0,43,\"RX \"+String(meshRadio.rxCount)+\"  TX \"+String(meshRadio.txCount)+t(\"  near \",\" рядом \")+String(near),small);"
+   "src/UiHeltec.cpp:901: say(0,43,\"RX \"+String(meshRadio.rxCount)+\"  TX \"+String(meshRadio.txCount)+t(\"  near \",\" рядом \")+String(near),small);"
   ]
  },
  "313721f1": {
@@ -3565,7 +3574,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:945: say(0,51,t(\"Clock \",\"Часы \")+clockText(time(nullptr))+\" \"+(hardware.clockSource==\"unset\"?t(\"not set\",\"не задано\"):hardware.clockSource),small);break;}",
+   "src/UiHeltec.cpp:956: say(0,51,t(\"Clock \",\"Часы \")+clockText(time(nullptr))+\" \"+(hardware.clockSource==\"unset\"?t(\"not set\",\"не задано\"):hardware.clockSource),small);break;}",
    "src/UiHires.inc:360: text(6,106,fit(t(\"Clock \",\"Часы \")+clockText(time(nullptr))+\" \"+(hardware.clockSource==\"unset\"?t(\"not set\",\"не задано\"):hardware.clockSource),228,small),ColDim,small);"
   ]
  },
@@ -3639,7 +3648,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:886: case NotifyPage:title=t(\"Notifications\",\"Уведомления\");say(0,28,t(\"LED / screen / popup\",\"LED / экран / окно\"),small);say(0,42,t(\"hold: menu\",\"держ: меню\"),small);break;",
+   "src/UiHeltec.cpp:897: case NotifyPage:title=t(\"Notifications\",\"Уведомления\");say(0,28,t(\"LED / screen / popup\",\"LED / экран / окно\"),small);say(0,42,t(\"hold: menu\",\"держ: меню\"),small);break;",
    "src/UiHires.inc:595: case NotifyPage:statusBar(t(\"Notifications\",\"Уведомления\"));lines(t(\"LED / screen / popup\",\"LED / экран / окно\"),10,60,220,18,2,ColInk);break;case Home:home();break;case Messages:messages();break;case Nodes:nodes();break"
   ]
  },
@@ -3768,7 +3777,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:883: for(unsigned i=0;i<n&&i<4;i++){auto& e=l[order[i]];say(0,20+i*9,clipped(wdHash(e.hash,e.size)+\" \"+wdSnr(e.snr)+t(\"dB echo \",\"дБ эхо \")+String(e.echoes)+\" rx \"+String(e.rx),25),small);}}"
+   "src/UiHeltec.cpp:894: for(unsigned i=0;i<n&&i<4;i++){auto& e=l[order[i]];say(0,20+i*9,clipped(wdHash(e.hash,e.size)+\" \"+wdSnr(e.snr)+t(\"dB echo \",\"дБ эхо \")+String(e.echoes)+\" rx \"+String(e.rx),25),small);}}"
   ]
  },
  "33c54309": {
@@ -3823,7 +3832,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:942: say(0,23,!config.gps?t(\"GPS off\",\"GPS выключен\"):fix?t(\"Position fix\",\"Позиция есть\"):hardware.clockConflict?t(\"Old GPS date\",\"Старая дата GPS\"):hardware.gps.passedChecksum()?t(\"Searching sky\",\"Поиск спутников\"):t(\"No da",
+   "src/UiHeltec.cpp:953: say(0,23,!config.gps?t(\"GPS off\",\"GPS выключен\"):fix?t(\"Position fix\",\"Позиция есть\"):hardware.clockConflict?t(\"Old GPS date\",\"Старая дата GPS\"):hardware.gps.passedChecksum()?t(\"Searching sky\",\"Поиск спутников\"):t(\"No da",
    "src/UiHires.inc:357: text(36,42,fit(!config.gps?t(\"GPS off\",\"GPS выключен\"):fix?t(\"Position fix\",\"Позиция есть\"):hardware.clockConflict?t(\"Old GPS date\",\"Старая дата GPS\"):hardware.gps.passedChecksum()?t(\"Searching sky\",\"Поиск спутников\"):t("
   ]
  },
@@ -4143,7 +4152,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:947: case Ble:title=\"Bluetooth\";if(bleActive()){String n=bleName();say(0,23,n,width(n,bold)<=128?bold:small);say(0,37,\"PIN \"+String(blePin()),bold);}else{say(0,27,t(\"Bluetooth off\",\"Bluetooth выкл.\"));say(0,41,t(\"Secure pairi",
+   "src/UiHeltec.cpp:958: case Ble:title=\"Bluetooth\";if(bleActive()){String n=bleName();say(0,23,n,width(n,bold)<=128?bold:small);say(0,37,\"PIN \"+String(blePin()),bold);}else{say(0,27,t(\"Bluetooth off\",\"Bluetooth выкл.\"));say(0,41,t(\"Secure pairi",
    "src/UiHires.inc:370: text(36,58,fit(t(\"Secure pairing\",\"Защищённое сопряжение\"),196,tiny),ColDim,tiny);"
   ]
  },
@@ -4293,6 +4302,15 @@
    "src/Ui.cpp:1054: else if(page==Sensors){if(selected==0)gpsToggle();else if(selected==1){bool sent=meshRadio.sendPosition();notice(sent?t(\"Position shared\",\"Позиция передана\"):t(\"Waiting for GPS fix\",\"Ожидание GPS-позиции\"),sent?ok:warn);"
   ]
  },
+ "3db01f89": {
+  "cells": 6,
+  "families": [
+   "compact"
+  ],
+  "where": [
+   "src/UiFull.inc:47: tile(0,t(\"Nearby\",\"Рядом\"),near,ColCard,ColDim,ColViolet);"
+  ]
+ },
  "3db61861": {
   "cells": 7,
   "families": [
@@ -4353,7 +4371,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:893: if(m){String who=m->outgoing?t(\"You\",\"Вы\"):String(m->name);if(channels::isChannel(m->destination))who+=channelTag(m->destination);const char* states[]={\"\",tr(\"queued\",\"очередь\"),tr(\"sent\",\"отправл.\"),tr(\"delivered\",\"дост",
+   "src/UiHeltec.cpp:904: if(m){String who=m->outgoing?t(\"You\",\"Вы\"):String(m->name);if(channels::isChannel(m->destination))who+=channelTag(m->destination);const char* states[]={\"\",tr(\"queued\",\"очередь\"),tr(\"sent\",\"отправл.\"),tr(\"delivered\",\"дост",
    "src/UiHires.inc:165: const char* states[]={\"\",tr(\"queued\",\"очередь\"),tr(\"sent\",\"отправл.\"),tr(\"delivered\",\"доставл.\"),tr(\"no ACK\",\"нет ACK\")};"
   ]
  },
@@ -4728,7 +4746,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:903: else{say(0,30,t(\"No nodes heard\",\"Узлы пока не найдены\"));say(0,44,t(\"hold: announce\",\"держите: объявить\"),small);}break;}",
+   "src/UiHeltec.cpp:914: else{say(0,30,t(\"No nodes heard\",\"Узлы пока не найдены\"));say(0,44,t(\"hold: announce\",\"держите: объявить\"),small);}break;}",
    "src/UiHires.inc:175: if(!p){empty(IcMesh,t(\"No nodes heard\",\"Узлы пока не найдены\"),t(\"hold: announce\",\"держите: объявить\"));return;}"
   ]
  },
@@ -4796,7 +4814,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:901: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51",
+   "src/UiHeltec.cpp:912: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51",
    "src/UiHires.inc:185: where=(metres<1000?String(int(metres))+t(\" m \",\" м \"):String(metres/1000,1)+t(\" km \",\" км \"))+dirs[k];}"
   ]
  },
@@ -4907,7 +4925,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:893: if(m){String who=m->outgoing?t(\"You\",\"Вы\"):String(m->name);if(channels::isChannel(m->destination))who+=channelTag(m->destination);const char* states[]={\"\",tr(\"queued\",\"очередь\"),tr(\"sent\",\"отправл.\"),tr(\"delivered\",\"дост",
+   "src/UiHeltec.cpp:904: if(m){String who=m->outgoing?t(\"You\",\"Вы\"):String(m->name);if(channels::isChannel(m->destination))who+=channelTag(m->destination);const char* states[]={\"\",tr(\"queued\",\"очередь\"),tr(\"sent\",\"отправл.\"),tr(\"delivered\",\"дост",
    "src/UiHires.inc:165: const char* states[]={\"\",tr(\"queued\",\"очередь\"),tr(\"sent\",\"отправл.\"),tr(\"delivered\",\"доставл.\"),tr(\"no ACK\",\"нет ACK\")};"
   ]
  },
@@ -5754,7 +5772,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:906: String state=radar.wifi!=Radar::WifiReady?t(\"no Wi-Fi: AP on?\",\"нет Wi-Fi: точка?\"):!heard?t(\"no beacon\",\"нет маяка\"):radar.csiStale?t(\"CSI frozen\",\"CSI стоит\"):radar.calibrateUntil?t(\"calibrating\",\"калибровка\"):radar.mo",
+   "src/UiHeltec.cpp:917: String state=radar.wifi!=Radar::WifiReady?t(\"no Wi-Fi: AP on?\",\"нет Wi-Fi: точка?\"):!heard?t(\"no beacon\",\"нет маяка\"):radar.csiStale?t(\"CSI frozen\",\"CSI стоит\"):radar.calibrateUntil?t(\"calibrating\",\"калибровка\"):radar.mo",
    "src/UiHires.inc:199: String state=radar.wifi!=Radar::WifiReady?t(\"no Wi-Fi: AP on?\",\"нет Wi-Fi: точка?\"):!heard?t(\"no beacon\",\"нет маяка\"):radar.csiStale?t(\"CSI frozen\",\"CSI стоит\"):radar.calibrateUntil?t(\"calibrating\",\"калибровка\"):radar.mo"
   ]
  },
@@ -6049,7 +6067,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:916: sayRight(128,31,wifiLost?(f.kind==RadarTarget::Ble?bleState():wifiState()):!fresh?(radar.samples>1?t(\"lost\",\"потерян\"):t(\"no signal\",\"нет сигнала\")):trend>0?t(\"stronger\",\"теплее\"):trend<0?t(\"weaker\",\"холоднее\"):t(\"steady",
+   "src/UiHeltec.cpp:927: sayRight(128,31,wifiLost?(f.kind==RadarTarget::Ble?bleState():wifiState()):!fresh?(radar.samples>1?t(\"lost\",\"потерян\"):t(\"no signal\",\"нет сигнала\")):trend>0?t(\"stronger\",\"теплее\"):trend<0?t(\"weaker\",\"холоднее\"):t(\"steady",
    "src/UiHires.inc:208: right(236,64,lost?(f.kind==RadarTarget::Ble?bleState():wifiState()):!fresh?(radar.samples>1?t(\"lost\",\"потерян\"):t(\"no signal\",\"нет сигнала\")):trend>0?t(\"stronger\",\"теплее\"):trend<0?t(\"weaker\",\"холоднее\"):t(\"steady\",\"ровн"
   ]
  },
@@ -6642,7 +6660,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:946: case Wifi:title=\"Wi-Fi\";if(portalActive()){say(0,23,\"MM-\"+meshRadio.idText(meshRadio.nodeId).substring(6),bold);say(0,36,portalPassword());say(0,48,\"192.168.4.1\",small);}else{say(0,27,t(\"Access point off\",\"Точка доступа ",
+   "src/UiHeltec.cpp:957: case Wifi:title=\"Wi-Fi\";if(portalActive()){say(0,23,\"MM-\"+meshRadio.idText(meshRadio.nodeId).substring(6),bold);say(0,36,portalPassword());say(0,48,\"192.168.4.1\",small);}else{say(0,27,t(\"Access point off\",\"Точка доступа ",
    "src/UiHires.inc:365: else{text(36,42,fit(t(\"Access point off\",\"Точка доступа выкл.\"),196,bold),ColInk,bold);text(36,58,fit(t(\"Web chat and settings\",\"Веб-чат и настройки\"),196,tiny),ColDim,tiny);}"
   ]
  },
@@ -6868,6 +6886,16 @@
    "src/Duel.cpp:180: else if(g->state==Duel::Invited||fresh){finish(*g,Duel::Undecided,Duel::Cancelled);news(*g,String(g->name)+tr(\" cancelled the game\",\" отменил игру\"));}"
   ]
  },
+ "6484652e": {
+  "cells": 6,
+  "families": [
+   "compact"
+  ],
+  "where": [
+   "src/UiFull.inc:48: if(unreadCount)tile(66,t(\"Unread\",\"Новых\"),unreadCount,ColWarn,ColBack,ColBack);else tile(66,t(\"Unread\",\"Новых\"),0,ColCard,ColDim,ColFaint);",
+   "src/UiFull.inc:48: if(unreadCount)tile(66,t(\"Unread\",\"Новых\"),unreadCount,ColWarn,ColBack,ColBack);else tile(66,t(\"Unread\",\"Новых\"),0,ColCard,ColDim,ColFaint);"
+  ]
+ },
  "64882be4": {
   "cells": 15,
   "families": [
@@ -6883,7 +6911,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:893: if(m){String who=m->outgoing?t(\"You\",\"Вы\"):String(m->name);if(channels::isChannel(m->destination))who+=channelTag(m->destination);const char* states[]={\"\",tr(\"queued\",\"очередь\"),tr(\"sent\",\"отправл.\"),tr(\"delivered\",\"дост",
+   "src/UiHeltec.cpp:904: if(m){String who=m->outgoing?t(\"You\",\"Вы\"):String(m->name);if(channels::isChannel(m->destination))who+=channelTag(m->destination);const char* states[]={\"\",tr(\"queued\",\"очередь\"),tr(\"sent\",\"отправл.\"),tr(\"delivered\",\"дост",
    "src/UiHires.inc:165: const char* states[]={\"\",tr(\"queued\",\"очередь\"),tr(\"sent\",\"отправл.\"),tr(\"delivered\",\"доставл.\"),tr(\"no ACK\",\"нет ACK\")};"
   ]
  },
@@ -7107,7 +7135,7 @@
   ],
   "where": [
    "src/Ui.cpp:298: {IcCompass,warn,t(\"Navigation\",\"Навигация\"),hardware.gpsFix()?\"GPS: \"+count(hardware.gps.satellites.value(),\"sat\",\"sats\",\"спутник\",\"спутника\",\"спутников\"):config.gps?t(\"GPS: searching\",\"GPS: поиск\"):t(\"GPS off\",\"GPS выкл",
-   "src/UiHeltec.cpp:942: say(0,23,!config.gps?t(\"GPS off\",\"GPS выключен\"):fix?t(\"Position fix\",\"Позиция есть\"):hardware.clockConflict?t(\"Old GPS date\",\"Старая дата GPS\"):hardware.gps.passedChecksum()?t(\"Searching sky\",\"Поиск спутников\"):t(\"No da",
+   "src/UiHeltec.cpp:953: say(0,23,!config.gps?t(\"GPS off\",\"GPS выключен\"):fix?t(\"Position fix\",\"Позиция есть\"):hardware.clockConflict?t(\"Old GPS date\",\"Старая дата GPS\"):hardware.gps.passedChecksum()?t(\"Searching sky\",\"Поиск спутников\"):t(\"No da",
    "src/UiHires.inc:357: text(36,42,fit(!config.gps?t(\"GPS off\",\"GPS выключен\"):fix?t(\"Position fix\",\"Позиция есть\"):hardware.clockConflict?t(\"Old GPS date\",\"Старая дата GPS\"):hardware.gps.passedChecksum()?t(\"Searching sky\",\"Поиск спутников\"):t("
   ]
  },
@@ -7581,7 +7609,7 @@
   "where": [
    "src/UiHeltec.cpp:298: case Wifi:return \"Wi-Fi\";case Ble:return \"Bluetooth\";case Settings:return t(\"Settings\",\"Настройки\");case NotifyPage:return t(\"Notifications\",\"Уведомления\");case FolderPage:return appsFolderName(folderAt);}",
    "src/UiHeltec.cpp:548: case ActNotify:return t(\"Notifications\",\"Уведомления\");",
-   "src/UiHeltec.cpp:886: case NotifyPage:title=t(\"Notifications\",\"Уведомления\");say(0,28,t(\"LED / screen / popup\",\"LED / экран / окно\"),small);say(0,42,t(\"hold: menu\",\"держ: меню\"),small);break;"
+   "src/UiHeltec.cpp:897: case NotifyPage:title=t(\"Notifications\",\"Уведомления\");say(0,28,t(\"LED / screen / popup\",\"LED / экран / окно\"),small);say(0,42,t(\"hold: menu\",\"держ: меню\"),small);break;"
   ]
  },
  "6f3f3bbb": {
@@ -7591,7 +7619,7 @@
   ],
   "where": [
    "src/UiHeltec.cpp:724: Act acts[MenuMax];unsigned n=actions(acts);if(!n)return \"\";return n==1?t(\"hold: \",\"держ: \")+actName(acts[0]):t(\"hold: menu\",\"держ: меню\");}",
-   "src/UiHeltec.cpp:886: case NotifyPage:title=t(\"Notifications\",\"Уведомления\");say(0,28,t(\"LED / screen / popup\",\"LED / экран / окно\"),small);say(0,42,t(\"hold: menu\",\"держ: меню\"),small);break;",
+   "src/UiHeltec.cpp:897: case NotifyPage:title=t(\"Notifications\",\"Уведомления\");say(0,28,t(\"LED / screen / popup\",\"LED / экран / окно\"),small);say(0,42,t(\"hold: menu\",\"держ: меню\"),small);break;",
    "src/UiChessCompact.inc:159: say(68,63,chessCursor<0?(chessHeld<0?t(\"hold: menu\",\"держ: меню\"):t(\"hold: cancel\",\"держ: отмена\")):chessHeld<0?t(\"hold: pick\",\"держ: взять\"):t(\"hold: move\",\"держ: сходить\"),u8g2_font_4x6_t_cyrillic);}"
   ]
  },
@@ -7640,7 +7668,7 @@
   ],
   "where": [
    "src/Ui.cpp:251: String distanceText(float m,float bearing){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;return (m<1000?Strin",
-   "src/UiHeltec.cpp:901: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51",
+   "src/UiHeltec.cpp:912: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51",
    "src/UiHires.inc:184: if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;"
   ]
  },
@@ -7653,7 +7681,7 @@
   "where": [
    "src/Ui.cpp:338: text(44,56,fit(meshRadio.ready?String(config.frequency,3)+t(\" MHz · SF\",\" МГц · SF\")+String(config.sf)+\" · BW \"+String(config.bandwidth,1)+\" · CR 4/\"+String(config.cr):t(\"Radio error \",\"Ошибка радио \")+String(meshRadio.r",
    "src/UiServer.inc:66: text(50,54,fit(meshRadio.ready?String(config.frequency,3)+t(\" MHz · SF\",\" МГц · SF\")+String(config.sf)+\" · \"+String(config.power)+\" dBm\":t(\"Radio error \",\"Ошибка радио \")+String(meshRadio.radioError),170,small),meshRadio",
-   "src/UiHeltec.cpp:888: if(meshRadio.ready){sayRight(128,20,String(config.frequency,3)+t(\" MHz\",\" МГц\"));sayRight(128,30,\"SF\"+String(config.sf)+\" BW\"+String(config.bandwidth,1));}else sayRight(128,24,t(\"Radio error \",\"Ошибка радио \")+String(mes"
+   "src/UiHeltec.cpp:899: if(meshRadio.ready){sayRight(128,20,String(config.frequency,3)+t(\" MHz\",\" МГц\"));sayRight(128,30,\"SF\"+String(config.sf)+\" BW\"+String(config.bandwidth,1));}else sayRight(128,24,t(\"Radio error \",\"Ошибка радио \")+String(mes"
   ]
  },
  "70772e45": {
@@ -8275,7 +8303,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:906: String state=radar.wifi!=Radar::WifiReady?t(\"no Wi-Fi: AP on?\",\"нет Wi-Fi: точка?\"):!heard?t(\"no beacon\",\"нет маяка\"):radar.csiStale?t(\"CSI frozen\",\"CSI стоит\"):radar.calibrateUntil?t(\"calibrating\",\"калибровка\"):radar.mo",
+   "src/UiHeltec.cpp:917: String state=radar.wifi!=Radar::WifiReady?t(\"no Wi-Fi: AP on?\",\"нет Wi-Fi: точка?\"):!heard?t(\"no beacon\",\"нет маяка\"):radar.csiStale?t(\"CSI frozen\",\"CSI стоит\"):radar.calibrateUntil?t(\"calibrating\",\"калибровка\"):radar.mo",
    "src/UiHires.inc:199: String state=radar.wifi!=Radar::WifiReady?t(\"no Wi-Fi: AP on?\",\"нет Wi-Fi: точка?\"):!heard?t(\"no beacon\",\"нет маяка\"):radar.csiStale?t(\"CSI frozen\",\"CSI стоит\"):radar.calibrateUntil?t(\"calibrating\",\"калибровка\"):radar.mo"
   ]
  },
@@ -8534,7 +8562,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:900: say(0,42,p->heard?String(int(p->rssi))+\" dBm SNR \"+String(p->snr,1)+\", \"+ago(millis()-p->seen):t(\"saved, not heard\",\"сохранён, не слышен\"),small);",
+   "src/UiHeltec.cpp:911: say(0,42,p->heard?String(int(p->rssi))+\" dBm SNR \"+String(p->snr,1)+\", \"+ago(millis()-p->seen):t(\"saved, not heard\",\"сохранён, не слышен\"),small);",
    "src/UiHires.inc:181: text(12,82,p->heard?String(int(p->rssi))+\" dBm  SNR \"+String(p->snr,1):t(\"saved, not heard\",\"сохранён, не слышен\"),p->heard?ColInk:ColDim,small);"
   ]
  },
@@ -8704,7 +8732,7 @@
   "where": [
    "src/Ui.cpp:251: String distanceText(float m,float bearing){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;return (m<1000?Strin",
    "src/Ui.cpp:520: const char* dirs[]={tr(\"N\",\"С\"),tr(\"E\",\"В\"),tr(\"S\",\"Ю\"),tr(\"W\",\"З\")};for(int k=0;k<4;k++){float rad=k*M_PI/2;textCenter(cx+roundf((r-16)*sinf(rad)),cy-roundf((r-16)*cosf(rad))+4,dirs[k],k?dim:bad,bold);}",
-   "src/UiHeltec.cpp:901: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51"
+   "src/UiHeltec.cpp:912: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51"
   ]
  },
  "7dd55181": {
@@ -8722,7 +8750,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:942: say(0,23,!config.gps?t(\"GPS off\",\"GPS выключен\"):fix?t(\"Position fix\",\"Позиция есть\"):hardware.clockConflict?t(\"Old GPS date\",\"Старая дата GPS\"):hardware.gps.passedChecksum()?t(\"Searching sky\",\"Поиск спутников\"):t(\"No da",
+   "src/UiHeltec.cpp:953: say(0,23,!config.gps?t(\"GPS off\",\"GPS выключен\"):fix?t(\"Position fix\",\"Позиция есть\"):hardware.clockConflict?t(\"Old GPS date\",\"Старая дата GPS\"):hardware.gps.passedChecksum()?t(\"Searching sky\",\"Поиск спутников\"):t(\"No da",
    "src/UiHires.inc:357: text(36,42,fit(!config.gps?t(\"GPS off\",\"GPS выключен\"):fix?t(\"Position fix\",\"Позиция есть\"):hardware.clockConflict?t(\"Old GPS date\",\"Старая дата GPS\"):hardware.gps.passedChecksum()?t(\"Searching sky\",\"Поиск спутников\"):t("
   ]
  },
@@ -9099,7 +9127,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:947: case Ble:title=\"Bluetooth\";if(bleActive()){String n=bleName();say(0,23,n,width(n,bold)<=128?bold:small);say(0,37,\"PIN \"+String(blePin()),bold);}else{say(0,27,t(\"Bluetooth off\",\"Bluetooth выкл.\"));say(0,41,t(\"Secure pairi",
+   "src/UiHeltec.cpp:958: case Ble:title=\"Bluetooth\";if(bleActive()){String n=bleName();say(0,23,n,width(n,bold)<=128?bold:small);say(0,37,\"PIN \"+String(blePin()),bold);}else{say(0,27,t(\"Bluetooth off\",\"Bluetooth выкл.\"));say(0,41,t(\"Secure pairi",
    "src/UiHires.inc:369: {String n=on?bleName():String(t(\"Bluetooth off\",\"Bluetooth выкл.\"));const uint8_t* f=width(n,bold)<=196?bold:small;text(36,42,fit(n,196,f),ColInk,f);} // the whole name, key digits too"
   ]
  },
@@ -9204,7 +9232,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:965: say(0,30,String(ESP.getFreeHeap()/1024)+\"K RAM\"+(ESP.getPsramSize()?\"  \"+String(ESP.getFreePsram()/1024)+\"K PSRAM\":String()),small);say(0,39,t(\"relayed \",\"переслано \")+String(meshRadio.relayed)+t(\"  rejected \",\"  откл. \"",
+   "src/UiHeltec.cpp:976: say(0,30,String(ESP.getFreeHeap()/1024)+\"K RAM\"+(ESP.getPsramSize()?\"  \"+String(ESP.getFreePsram()/1024)+\"K PSRAM\":String()),small);say(0,39,t(\"relayed \",\"переслано \")+String(meshRadio.relayed)+t(\"  rejected \",\"  откл. \"",
    "src/UiHires.inc:386: text(6,88,fit(t(\"relayed \",\"переслано \")+String(meshRadio.relayed)+t(\"  rejected \",\"  откл. \")+String(meshRadio.rejected),228,small),ColDim,small);"
   ]
  },
@@ -9492,7 +9520,7 @@
   ],
   "where": [
    "src/Ui.cpp:251: String distanceText(float m,float bearing){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;return (m<1000?Strin",
-   "src/UiHeltec.cpp:901: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51",
+   "src/UiHeltec.cpp:912: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51",
    "src/UiHires.inc:184: if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;"
   ]
  },
@@ -9593,7 +9621,7 @@
   ],
   "where": [
    "src/UiHeltec.cpp:295: switch(p){case Messages:return t(\"Messages\",\"Сообщения\");case QuickPage:return t(\"Quick send\",\"Быстрая отправка\");case Nodes:return t(\"Nodes\",\"Узлы\");case Gps:return \"GPS\";",
-   "src/UiHeltec.cpp:892: case Messages:{const ChatMessage* m=shownMessage();title=t(\"Messages\",\"Сообщения\")+(m?\" \"+String(meshRadio.historyCount-messageOffset)+\"/\"+String(meshRadio.historyCount):\"\");",
+   "src/UiHeltec.cpp:903: case Messages:{const ChatMessage* m=shownMessage();title=t(\"Messages\",\"Сообщения\")+(m?\" \"+String(meshRadio.historyCount-messageOffset)+\"/\"+String(meshRadio.historyCount):\"\");",
    "src/UiHires.inc:575: if(popupAt&&millis()-popupAt<8000&&last&&!last->outgoing){statusBar(t(\"Messages\",\"Сообщения\"));popup(*last);footer({t(\"click: close\",\"клик: закрыть\")});hardware.flush();return;}"
   ]
  },
@@ -9639,7 +9667,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:948: case Settings:title=t(\"Settings\",\"Настройки\");say(0,20,t(\"Language: \",\"Язык: \")+langNames[config.lang<LangCount?config.lang:0],small);say(0,28,t(\"Battery: \",\"Батарея: \")+(config.batteryVolts?t(\"volts\",\"вольты\"):t(\"percen",
+   "src/UiHeltec.cpp:959: case Settings:title=t(\"Settings\",\"Настройки\");say(0,20,t(\"Language: \",\"Язык: \")+langNames[config.lang<LangCount?config.lang:0],small);say(0,28,t(\"Battery: \",\"Батарея: \")+(config.batteryVolts?t(\"volts\",\"вольты\"):t(\"percen",
    "src/UiHires.inc:376: {IcPulse,ColGood,t(\"Battery: \",\"Батарея: \")+(config.batteryVolts?t(\"volts\",\"вольты\"):t(\"percent\",\"проценты\"))},"
   ]
  },
@@ -9750,7 +9778,7 @@
   ],
   "where": [
    "src/Ui.cpp:630: else if(radar.moving){state=t(\"MOTION\",\"ДВИЖЕНИЕ\");color=bad;}",
-   "src/UiHeltec.cpp:906: String state=radar.wifi!=Radar::WifiReady?t(\"no Wi-Fi: AP on?\",\"нет Wi-Fi: точка?\"):!heard?t(\"no beacon\",\"нет маяка\"):radar.csiStale?t(\"CSI frozen\",\"CSI стоит\"):radar.calibrateUntil?t(\"calibrating\",\"калибровка\"):radar.mo",
+   "src/UiHeltec.cpp:917: String state=radar.wifi!=Radar::WifiReady?t(\"no Wi-Fi: AP on?\",\"нет Wi-Fi: точка?\"):!heard?t(\"no beacon\",\"нет маяка\"):radar.csiStale?t(\"CSI frozen\",\"CSI стоит\"):radar.calibrateUntil?t(\"calibrating\",\"калибровка\"):radar.mo",
    "src/UiHires.inc:199: String state=radar.wifi!=Radar::WifiReady?t(\"no Wi-Fi: AP on?\",\"нет Wi-Fi: точка?\"):!heard?t(\"no beacon\",\"нет маяка\"):radar.csiStale?t(\"CSI frozen\",\"CSI стоит\"):radar.calibrateUntil?t(\"calibrating\",\"калибровка\"):radar.mo"
   ]
  },
@@ -9769,7 +9797,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:943: say(0,33,t(\"Satellites \",\"Спутники \")+String(hardware.gps.satellites.value())+\"  NMEA \"+String(hardware.gps.passedChecksum()),small);",
+   "src/UiHeltec.cpp:954: say(0,33,t(\"Satellites \",\"Спутники \")+String(hardware.gps.satellites.value())+\"  NMEA \"+String(hardware.gps.passedChecksum()),small);",
    "src/UiHires.inc:358: text(36,58,t(\"Satellites \",\"Спутники \")+String(hardware.gps.satellites.value())+\"  NMEA \"+String(hardware.gps.passedChecksum()),ColDim,tiny);"
   ]
  },
@@ -9924,7 +9952,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:946: case Wifi:title=\"Wi-Fi\";if(portalActive()){say(0,23,\"MM-\"+meshRadio.idText(meshRadio.nodeId).substring(6),bold);say(0,36,portalPassword());say(0,48,\"192.168.4.1\",small);}else{say(0,27,t(\"Access point off\",\"Точка доступа ",
+   "src/UiHeltec.cpp:957: case Wifi:title=\"Wi-Fi\";if(portalActive()){say(0,23,\"MM-\"+meshRadio.idText(meshRadio.nodeId).substring(6),bold);say(0,36,portalPassword());say(0,48,\"192.168.4.1\",small);}else{say(0,27,t(\"Access point off\",\"Точка доступа ",
    "src/UiHires.inc:365: else{text(36,42,fit(t(\"Access point off\",\"Точка доступа выкл.\"),196,bold),ColInk,bold);text(36,58,fit(t(\"Web chat and settings\",\"Веб-чат и настройки\"),196,tiny),ColDim,tiny);}"
   ]
  },
@@ -10036,7 +10064,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:906: String state=radar.wifi!=Radar::WifiReady?t(\"no Wi-Fi: AP on?\",\"нет Wi-Fi: точка?\"):!heard?t(\"no beacon\",\"нет маяка\"):radar.csiStale?t(\"CSI frozen\",\"CSI стоит\"):radar.calibrateUntil?t(\"calibrating\",\"калибровка\"):radar.mo",
+   "src/UiHeltec.cpp:917: String state=radar.wifi!=Radar::WifiReady?t(\"no Wi-Fi: AP on?\",\"нет Wi-Fi: точка?\"):!heard?t(\"no beacon\",\"нет маяка\"):radar.csiStale?t(\"CSI frozen\",\"CSI стоит\"):radar.calibrateUntil?t(\"calibrating\",\"калибровка\"):radar.mo",
    "src/UiHires.inc:199: String state=radar.wifi!=Radar::WifiReady?t(\"no Wi-Fi: AP on?\",\"нет Wi-Fi: точка?\"):!heard?t(\"no beacon\",\"нет маяка\"):radar.csiStale?t(\"CSI frozen\",\"CSI стоит\"):radar.calibrateUntil?t(\"calibrating\",\"калибровка\"):radar.mo"
   ]
  },
@@ -10056,7 +10084,7 @@
   ],
   "where": [
    "src/UiHeltec.cpp:568: case ActLanguage:return t(\"Language: \",\"Язык: \")+langNames[config.lang<LangCount?config.lang:0];case ActBattery:return config.batteryVolts?t(\"Battery: volts\",\"Батарея: вольты\"):t(\"Battery: percent\",\"Батарея: проценты\");",
-   "src/UiHeltec.cpp:948: case Settings:title=t(\"Settings\",\"Настройки\");say(0,20,t(\"Language: \",\"Язык: \")+langNames[config.lang<LangCount?config.lang:0],small);say(0,28,t(\"Battery: \",\"Батарея: \")+(config.batteryVolts?t(\"volts\",\"вольты\"):t(\"percen",
+   "src/UiHeltec.cpp:959: case Settings:title=t(\"Settings\",\"Настройки\");say(0,20,t(\"Language: \",\"Язык: \")+langNames[config.lang<LangCount?config.lang:0],small);say(0,28,t(\"Battery: \",\"Батарея: \")+(config.batteryVolts?t(\"volts\",\"вольты\"):t(\"percen",
    "src/UiHires.inc:375: {IcChat,ColAccent,t(\"Language: \",\"Язык: \")+langNames[config.lang<LangCount?config.lang:0]},"
   ]
  },
@@ -10103,7 +10131,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:1156: }else if(config.notifyFailed&&(e.kind==notifications::TxError||e.kind==notifications::Unconfirmed)){ledAt=now;ledPattern=3;notice(e.kind==notifications::TxError?t(\"Radio TX error\",\"Ошибка передачи\"):channels::isChannel(e"
+   "src/UiHeltec.cpp:1181: }else if(config.notifyFailed&&(e.kind==notifications::TxError||e.kind==notifications::Unconfirmed)){ledAt=now;ledPattern=3;notice(e.kind==notifications::TxError?t(\"Radio TX error\",\"Ошибка передачи\"):channels::isChannel(e"
   ]
  },
  "93c8b75f": {
@@ -10283,7 +10311,7 @@
   "where": [
    "src/Ui.cpp:251: String distanceText(float m,float bearing){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;return (m<1000?Strin",
    "src/Ui.cpp:520: const char* dirs[]={tr(\"N\",\"С\"),tr(\"E\",\"В\"),tr(\"S\",\"Ю\"),tr(\"W\",\"З\")};for(int k=0;k<4;k++){float rad=k*M_PI/2;textCenter(cx+roundf((r-16)*sinf(rad)),cy-roundf((r-16)*cosf(rad))+4,dirs[k],k?dim:bad,bold);}",
-   "src/UiHeltec.cpp:901: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51"
+   "src/UiHeltec.cpp:912: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51"
   ]
  },
  "96da71cd": {
@@ -10474,7 +10502,7 @@
   ],
   "where": [
    "src/Ui.cpp:251: String distanceText(float m,float bearing){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;return (m<1000?Strin",
-   "src/UiHeltec.cpp:901: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51",
+   "src/UiHeltec.cpp:912: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51",
    "src/UiHires.inc:184: if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;"
   ]
  },
@@ -10495,7 +10523,7 @@
   ],
   "where": [
    "src/Ui.cpp:752: footer({{\"^v\",t(\"choose\",\"выбор\")},{\"OK\",quickTargets||selected==0?t(\"select\",\"выбрать\"):t(\"send\",\"слать\")},{\"BACK\",t(\"exit\",\"выход\")}});",
-   "src/UiHeltec.cpp:986: String(\"^v \")+t(\"choose\",\"выбор\")+\" OK \"+(quickTargets||!quickIndex?t(\"select\",\"выбрать\"):quickIndex>quickSend::Count?t(\"exit\",\"выход\"):t(\"send\",\"слать\")):",
+   "src/UiHeltec.cpp:997: String(\"^v \")+t(\"choose\",\"выбор\")+\" OK \"+(quickTargets||!quickIndex?t(\"select\",\"выбрать\"):quickIndex>quickSend::Count?t(\"exit\",\"выход\"):t(\"send\",\"слать\")):",
    "src/UiHires.inc:622: else if(page==QuickPage)footer({t(\"click: choose\",\"клик: выбор\"),quickTargets||!quickIndex?t(\"hold: \",\"держ: \")+t(\"select\",\"выбрать\"):quickIndex>quickSend::Count?t(\"hold: \",\"держ: \")+t(\"exit\",\"выход\"):t(\"hold: send\",\"дер"
   ]
  },
@@ -10909,7 +10937,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:942: say(0,23,!config.gps?t(\"GPS off\",\"GPS выключен\"):fix?t(\"Position fix\",\"Позиция есть\"):hardware.clockConflict?t(\"Old GPS date\",\"Старая дата GPS\"):hardware.gps.passedChecksum()?t(\"Searching sky\",\"Поиск спутников\"):t(\"No da",
+   "src/UiHeltec.cpp:953: say(0,23,!config.gps?t(\"GPS off\",\"GPS выключен\"):fix?t(\"Position fix\",\"Позиция есть\"):hardware.clockConflict?t(\"Old GPS date\",\"Старая дата GPS\"):hardware.gps.passedChecksum()?t(\"Searching sky\",\"Поиск спутников\"):t(\"No da",
    "src/UiHires.inc:357: text(36,42,fit(!config.gps?t(\"GPS off\",\"GPS выключен\"):fix?t(\"Position fix\",\"Позиция есть\"):hardware.clockConflict?t(\"Old GPS date\",\"Старая дата GPS\"):hardware.gps.passedChecksum()?t(\"Searching sky\",\"Поиск спутников\"):t("
   ]
  },
@@ -11088,7 +11116,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:906: String state=radar.wifi!=Radar::WifiReady?t(\"no Wi-Fi: AP on?\",\"нет Wi-Fi: точка?\"):!heard?t(\"no beacon\",\"нет маяка\"):radar.csiStale?t(\"CSI frozen\",\"CSI стоит\"):radar.calibrateUntil?t(\"calibrating\",\"калибровка\"):radar.mo",
+   "src/UiHeltec.cpp:917: String state=radar.wifi!=Radar::WifiReady?t(\"no Wi-Fi: AP on?\",\"нет Wi-Fi: точка?\"):!heard?t(\"no beacon\",\"нет маяка\"):radar.csiStale?t(\"CSI frozen\",\"CSI стоит\"):radar.calibrateUntil?t(\"calibrating\",\"калибровка\"):radar.mo",
    "src/UiHires.inc:199: String state=radar.wifi!=Radar::WifiReady?t(\"no Wi-Fi: AP on?\",\"нет Wi-Fi: точка?\"):!heard?t(\"no beacon\",\"нет маяка\"):radar.csiStale?t(\"CSI frozen\",\"CSI стоит\"):radar.calibrateUntil?t(\"calibrating\",\"калибровка\"):radar.mo"
   ]
  },
@@ -11099,7 +11127,7 @@
   ],
   "where": [
    "src/UiHeltec.cpp:299: return t(\"Modules\",\"Модули\");}",
-   "src/UiHeltec.cpp:964: default:title=t(\"Modules\",\"Модули\");say(0,21,\"LoRa \"+String(meshRadio.ready?\"OK\":\"ERR\")+\"  FS \"+String(hardware.fsOk?\"OK\":\"ERR\")+\"  GPS \"+String(!config.gps?\"-\":hardware.gps.passedChecksum()?\"OK\":\"?\"),small);"
+   "src/UiHeltec.cpp:975: default:title=t(\"Modules\",\"Модули\");say(0,21,\"LoRa \"+String(meshRadio.ready?\"OK\":\"ERR\")+\"  FS \"+String(hardware.fsOk?\"OK\":\"ERR\")+\"  GPS \"+String(!config.gps?\"-\":hardware.gps.passedChecksum()?\"OK\":\"?\"),small);"
   ]
  },
  "a1b13732": {
@@ -11493,7 +11521,7 @@
   "where": [
    "src/Ui.cpp:251: String distanceText(float m,float bearing){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;return (m<1000?Strin",
    "src/Ui.cpp:520: const char* dirs[]={tr(\"N\",\"С\"),tr(\"E\",\"В\"),tr(\"S\",\"Ю\"),tr(\"W\",\"З\")};for(int k=0;k<4;k++){float rad=k*M_PI/2;textCenter(cx+roundf((r-16)*sinf(rad)),cy-roundf((r-16)*cosf(rad))+4,dirs[k],k?dim:bad,bold);}",
-   "src/UiHeltec.cpp:901: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51"
+   "src/UiHeltec.cpp:912: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51"
   ]
  },
  "a6bc62ad": {
@@ -11619,7 +11647,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:982: page==DicePage?(dicer.s.mode==dice::Sheet?t(\"click-next hold-menu\",\"клик-далее держ-меню\"):t(\"click-roll hold-menu\",\"клик-бросок держ-меню\")):"
+   "src/UiHeltec.cpp:993: page==DicePage?(dicer.s.mode==dice::Sheet?t(\"click-next hold-menu\",\"клик-далее держ-меню\"):t(\"click-roll hold-menu\",\"клик-бросок держ-меню\")):"
   ]
  },
  "a8d00f7d": {
@@ -11637,7 +11665,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:916: sayRight(128,31,wifiLost?(f.kind==RadarTarget::Ble?bleState():wifiState()):!fresh?(radar.samples>1?t(\"lost\",\"потерян\"):t(\"no signal\",\"нет сигнала\")):trend>0?t(\"stronger\",\"теплее\"):trend<0?t(\"weaker\",\"холоднее\"):t(\"steady",
+   "src/UiHeltec.cpp:927: sayRight(128,31,wifiLost?(f.kind==RadarTarget::Ble?bleState():wifiState()):!fresh?(radar.samples>1?t(\"lost\",\"потерян\"):t(\"no signal\",\"нет сигнала\")):trend>0?t(\"stronger\",\"теплее\"):trend<0?t(\"weaker\",\"холоднее\"):t(\"steady",
    "src/UiHires.inc:208: right(236,64,lost?(f.kind==RadarTarget::Ble?bleState():wifiState()):!fresh?(radar.samples>1?t(\"lost\",\"потерян\"):t(\"no signal\",\"нет сигнала\")):trend>0?t(\"stronger\",\"теплее\"):trend<0?t(\"weaker\",\"холоднее\"):t(\"steady\",\"ровн"
   ]
  },
@@ -11944,8 +11972,9 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:895: else{say(0,30,t(\"No messages yet\",\"Сообщений ещё нет\"));say(0,44,t(\"They appear here\",\"Здесь появятся входящие\"),small);}break;}",
-   "src/UiHires.inc:163: if(!m){empty(IcChat,t(\"No messages yet\",\"Сообщений ещё нет\"),t(\"They appear here\",\"Здесь появятся входящие\"));return;}"
+   "src/UiHeltec.cpp:906: else{say(0,30,t(\"No messages yet\",\"Сообщений ещё нет\"));say(0,44,t(\"They appear here\",\"Здесь появятся входящие\"),small);}break;}",
+   "src/UiHires.inc:163: if(!m){empty(IcChat,t(\"No messages yet\",\"Сообщений ещё нет\"),t(\"They appear here\",\"Здесь появятся входящие\"));return;}",
+   "src/UiFull.inc:53: else{String a=t(\"No messages yet\",\"Сообщений ещё нет\"),b=t(\"They appear here\",\"Здесь появятся входящие\");a=fitted(a,122,body);b=fitted(b,122,small);"
   ]
  },
  "ae88f6be": {
@@ -12733,7 +12762,7 @@
   "where": [
    "src/Ui.cpp:251: String distanceText(float m,float bearing){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;return (m<1000?Strin",
    "src/Ui.cpp:520: const char* dirs[]={tr(\"N\",\"С\"),tr(\"E\",\"В\"),tr(\"S\",\"Ю\"),tr(\"W\",\"З\")};for(int k=0;k<4;k++){float rad=k*M_PI/2;textCenter(cx+roundf((r-16)*sinf(rad)),cy-roundf((r-16)*cosf(rad))+4,dirs[k],k?dim:bad,bold);}",
-   "src/UiHeltec.cpp:901: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51"
+   "src/UiHeltec.cpp:912: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51"
   ]
  },
  "bca41134": {
@@ -12845,8 +12874,8 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:973: t(\"hold: open\",\"держ: открыть\"):",
-   "src/UiHeltec.cpp:975: appClosed()?t(\"hold: open\",\"держ: открыть\"):page==PeoplePage?",
+   "src/UiHeltec.cpp:984: t(\"hold: open\",\"держ: открыть\"):",
+   "src/UiHeltec.cpp:986: appClosed()?t(\"hold: open\",\"держ: открыть\"):page==PeoplePage?",
    "src/UiDiceCompact.inc:168: if(!r){say(0,30,t(\"No rolls yet\",\"Бросков ещё нет\"));say(0,44,appOpen?t(\"Click to roll\",\"Клик - бросить\"):t(\"hold: open\",\"держ: открыть\"),small);return;}"
   ]
  },
@@ -13246,7 +13275,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:905: if(radar.csi==Radar::CsiSensor){title=t(\"Motion CSI\",\"Движение CSI\");bool heard=radar.beaconHeard();",
+   "src/UiHeltec.cpp:916: if(radar.csi==Radar::CsiSensor){title=t(\"Motion CSI\",\"Движение CSI\");bool heard=radar.beaconHeard();",
    "src/UiHires.inc:198: if(radar.csi==Radar::CsiSensor){title=t(\"Motion CSI\",\"Движение CSI\");bool heard=radar.beaconHeard();"
   ]
  },
@@ -13393,7 +13422,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:988: (quickTargets||!quickIndex||quickIndex>quickSend::Count?t(\"click-next hold-run\",\"клик-далее держ-ОК\"):t(\"click-next hold-send\",\"клик-выбор держ-слать\")):"
+   "src/UiHeltec.cpp:999: (quickTargets||!quickIndex||quickIndex>quickSend::Count?t(\"click-next hold-run\",\"клик-далее держ-ОК\"):t(\"click-next hold-send\",\"клик-выбор держ-слать\")):"
   ]
  },
  "c4a85995": {
@@ -13421,7 +13450,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:903: else{say(0,30,t(\"No nodes heard\",\"Узлы пока не найдены\"));say(0,44,t(\"hold: announce\",\"держите: объявить\"),small);}break;}",
+   "src/UiHeltec.cpp:914: else{say(0,30,t(\"No nodes heard\",\"Узлы пока не найдены\"));say(0,44,t(\"hold: announce\",\"держите: объявить\"),small);}break;}",
    "src/UiHires.inc:175: if(!p){empty(IcMesh,t(\"No nodes heard\",\"Узлы пока не найдены\"),t(\"hold: announce\",\"держите: объявить\"));return;}"
   ]
  },
@@ -13584,7 +13613,7 @@
   ],
   "where": [
    "src/Ui.cpp:752: footer({{\"^v\",t(\"choose\",\"выбор\")},{\"OK\",quickTargets||selected==0?t(\"select\",\"выбрать\"):t(\"send\",\"слать\")},{\"BACK\",t(\"exit\",\"выход\")}});",
-   "src/UiHeltec.cpp:986: String(\"^v \")+t(\"choose\",\"выбор\")+\" OK \"+(quickTargets||!quickIndex?t(\"select\",\"выбрать\"):quickIndex>quickSend::Count?t(\"exit\",\"выход\"):t(\"send\",\"слать\")):"
+   "src/UiHeltec.cpp:997: String(\"^v \")+t(\"choose\",\"выбор\")+\" OK \"+(quickTargets||!quickIndex?t(\"select\",\"выбрать\"):quickIndex>quickSend::Count?t(\"exit\",\"выход\"):t(\"send\",\"слать\")):"
   ]
  },
  "c7cc0357": {
@@ -13927,7 +13956,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:933: t(\"Wi-Fi and LoRa\",\"Wi-Fi и LoRa\")",
+   "src/UiHeltec.cpp:944: t(\"Wi-Fi and LoRa\",\"Wi-Fi и LoRa\")",
    "src/UiHires.inc:224: t(\"Wi-Fi and LoRa\",\"Wi-Fi и LoRa\")"
   ]
  },
@@ -14119,7 +14148,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:916: sayRight(128,31,wifiLost?(f.kind==RadarTarget::Ble?bleState():wifiState()):!fresh?(radar.samples>1?t(\"lost\",\"потерян\"):t(\"no signal\",\"нет сигнала\")):trend>0?t(\"stronger\",\"теплее\"):trend<0?t(\"weaker\",\"холоднее\"):t(\"steady",
+   "src/UiHeltec.cpp:927: sayRight(128,31,wifiLost?(f.kind==RadarTarget::Ble?bleState():wifiState()):!fresh?(radar.samples>1?t(\"lost\",\"потерян\"):t(\"no signal\",\"нет сигнала\")):trend>0?t(\"stronger\",\"теплее\"):trend<0?t(\"weaker\",\"холоднее\"):t(\"steady",
    "src/UiHires.inc:208: right(236,64,lost?(f.kind==RadarTarget::Ble?bleState():wifiState()):!fresh?(radar.samples>1?t(\"lost\",\"потерян\"):t(\"no signal\",\"нет сигнала\")):trend>0?t(\"stronger\",\"теплее\"):trend<0?t(\"weaker\",\"холоднее\"):t(\"steady\",\"ровн"
   ]
  },
@@ -14262,7 +14291,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:891: unsigned mv=hardware.batteryMv;say(0,52,(mv>4250?t(\"USB power\",\"Питание USB\"):String(mv/1000.f,2)+\"V\")+(config.relay?t(\"  relay on\",\"  ретрансляция\"):\"\"),small);break;}"
+   "src/UiHeltec.cpp:902: unsigned mv=hardware.batteryMv;say(0,52,(mv>4250?t(\"USB power\",\"Питание USB\"):String(mv/1000.f,2)+\"V\")+(config.relay?t(\"  relay on\",\"  ретрансляция\"):\"\"),small);break;}"
   ]
  },
  "d23a6b60": {
@@ -14395,7 +14424,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:929: if(sel<0){say(0,30,beacon?t(\"Beacon on\",\"Маяк включён\"):t(\"No signals yet\",\"Сигналов пока нет\"));say(0,44,st.length()?st:beacon?t(\"hold: switch off\",\"держите: выключить\"):",
+   "src/UiHeltec.cpp:940: if(sel<0){say(0,30,beacon?t(\"Beacon on\",\"Маяк включён\"):t(\"No signals yet\",\"Сигналов пока нет\"));say(0,44,st.length()?st:beacon?t(\"hold: switch off\",\"держите: выключить\"):",
    "src/UiHires.inc:220: if(sel<0){empty(IcRadar,beacon?t(\"Beacon on\",\"Маяк включён\"):t(\"No signals yet\",\"Сигналов пока нет\"),st.length()?st:beacon?t(\"hold: switch off\",\"держите: выключить\"):"
   ]
  },
@@ -14583,7 +14612,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:979: t(\"click +1 hold-menu\",\"клик +1 держ-меню\"):"
+   "src/UiHeltec.cpp:990: t(\"click +1 hold-menu\",\"клик +1 держ-меню\"):"
   ]
  },
  "d528eacc": {
@@ -14611,7 +14640,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:891: unsigned mv=hardware.batteryMv;say(0,52,(mv>4250?t(\"USB power\",\"Питание USB\"):String(mv/1000.f,2)+\"V\")+(config.relay?t(\"  relay on\",\"  ретрансляция\"):\"\"),small);break;}"
+   "src/UiHeltec.cpp:902: unsigned mv=hardware.batteryMv;say(0,52,(mv>4250?t(\"USB power\",\"Питание USB\"):String(mv/1000.f,2)+\"V\")+(config.relay?t(\"  relay on\",\"  ретрансляция\"):\"\"),small);break;}"
   ]
  },
  "d5ea5328": {
@@ -14647,9 +14676,9 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:911: say(30,62,String(radar.csiRate)+t(\"/s\",\"/с\"),small);}",
-   "src/UiHeltec.cpp:920: String st=f.kind==RadarTarget::Lora?String(radar.samples)+t(\" pkts\",\" пак.\"):String(radar.rate)+t(\"/s\",\"/с\");say(30,62,st,small);}",
-   "src/UiHeltec.cpp:923: title=beacon?t(\"CSI beacon \",\"Маяк CSI \")+String(radar.csiRate)+t(\"/s\",\"/с\"):t(\"Radar\",\"Радар\")+"
+   "src/UiHeltec.cpp:922: say(30,62,String(radar.csiRate)+t(\"/s\",\"/с\"),small);}",
+   "src/UiHeltec.cpp:931: String st=f.kind==RadarTarget::Lora?String(radar.samples)+t(\" pkts\",\" пак.\"):String(radar.rate)+t(\"/s\",\"/с\");say(30,62,st,small);}",
+   "src/UiHeltec.cpp:934: title=beacon?t(\"CSI beacon \",\"Маяк CSI \")+String(radar.csiRate)+t(\"/s\",\"/с\"):t(\"Radar\",\"Радар\")+"
   ]
  },
  "d6404c3c": {
@@ -14918,7 +14947,7 @@
   ],
   "where": [
    "src/UiHeltec.cpp:570: case ActScreen:return t(\"Screen off: \",\"Гасить: \")+(config.dimAfter?String(config.dimAfter)+t(\" s\",\" с\"):t(\"never\",\"никогда\"));case ActContrast:return t(\"Contrast: \",\"Контраст: \")+String(config.brightness);",
-   "src/UiHeltec.cpp:949: say(0,36,t(\"Screen off: \",\"Гасить экран: \")+(config.dimAfter?String(config.dimAfter)+t(\" s\",\" с\"):t(\"never\",\"никогда\")),small);say(0,44,t(\"Contrast: \",\"Контраст: \")+String(config.brightness),small);",
+   "src/UiHeltec.cpp:960: say(0,36,t(\"Screen off: \",\"Гасить экран: \")+(config.dimAfter?String(config.dimAfter)+t(\" s\",\" с\"):t(\"never\",\"никогда\")),small);say(0,44,t(\"Contrast: \",\"Контраст: \")+String(config.brightness),small);",
    "src/UiHires.inc:377: {IcScreen,ColInfo,t(\"Screen off: \",\"Гасить экран: \")+(config.dimAfter?String(config.dimAfter)+t(\" s\",\" с\"):t(\"never\",\"никогда\"))},"
   ]
  },
@@ -14964,7 +14993,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:971: t(\"OK: open  < >\",\"OK: открыть  < >\"):"
+   "src/UiHeltec.cpp:982: t(\"OK: open  < >\",\"OK: открыть  < >\"):"
   ]
  },
  "dbd2bbf3": {
@@ -14973,7 +15002,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:948: case Settings:title=t(\"Settings\",\"Настройки\");say(0,20,t(\"Language: \",\"Язык: \")+langNames[config.lang<LangCount?config.lang:0],small);say(0,28,t(\"Battery: \",\"Батарея: \")+(config.batteryVolts?t(\"volts\",\"вольты\"):t(\"percen",
+   "src/UiHeltec.cpp:959: case Settings:title=t(\"Settings\",\"Настройки\");say(0,20,t(\"Language: \",\"Язык: \")+langNames[config.lang<LangCount?config.lang:0],small);say(0,28,t(\"Battery: \",\"Батарея: \")+(config.batteryVolts?t(\"volts\",\"вольты\"):t(\"percen",
    "src/UiHires.inc:376: {IcPulse,ColGood,t(\"Battery: \",\"Батарея: \")+(config.batteryVolts?t(\"volts\",\"вольты\"):t(\"percent\",\"проценты\"))},"
   ]
  },
@@ -14983,7 +15012,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:923: title=beacon?t(\"CSI beacon \",\"Маяк CSI \")+String(radar.csiRate)+t(\"/s\",\"/с\"):t(\"Radar\",\"Радар\")+",
+   "src/UiHeltec.cpp:934: title=beacon?t(\"CSI beacon \",\"Маяк CSI \")+String(radar.csiRate)+t(\"/s\",\"/с\"):t(\"Radar\",\"Радар\")+",
    "src/UiHires.inc:214: title=beacon?t(\"CSI beacon \",\"Маяк CSI \")+String(radar.csiRate)+t(\"/s\",\"/с\"):t(\"Radar\",\"Радар\")+"
   ]
  },
@@ -15012,7 +15041,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:920: String st=f.kind==RadarTarget::Lora?String(radar.samples)+t(\" pkts\",\" пак.\"):String(radar.rate)+t(\"/s\",\"/с\");say(30,62,st,small);}",
+   "src/UiHeltec.cpp:931: String st=f.kind==RadarTarget::Lora?String(radar.samples)+t(\" pkts\",\" пак.\"):String(radar.rate)+t(\"/s\",\"/с\");say(30,62,st,small);}",
    "src/UiHires.inc:212: text(6,113,f.kind==RadarTarget::Lora?String(radar.samples)+t(\" pkts\",\" пак.\"):String(radar.rate)+t(\"/s\",\"/с\"),ColDim,tiny);return;}"
   ]
  },
@@ -15143,7 +15172,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:1156: }else if(config.notifyFailed&&(e.kind==notifications::TxError||e.kind==notifications::Unconfirmed)){ledAt=now;ledPattern=3;notice(e.kind==notifications::TxError?t(\"Radio TX error\",\"Ошибка передачи\"):channels::isChannel(e"
+   "src/UiHeltec.cpp:1181: }else if(config.notifyFailed&&(e.kind==notifications::TxError||e.kind==notifications::Unconfirmed)){ledAt=now;ledPattern=3;notice(e.kind==notifications::TxError?t(\"Radio TX error\",\"Ошибка передачи\"):channels::isChannel(e"
   ]
  },
  "ddebda8a": {
@@ -15154,7 +15183,7 @@
   ],
   "where": [
    "src/Ui.cpp:1091: if(notifications::enabled(notifications::mode(notification.message,config.notifyPopup,2),notification.mention)&&page!=DiceView&&page!=PeopleView)notice(t(\"New message from \",\"Сообщение от \")+notification.message.name,acc",
-   "src/UiHeltec.cpp:1156: }else if(config.notifyFailed&&(e.kind==notifications::TxError||e.kind==notifications::Unconfirmed)){ledAt=now;ledPattern=3;notice(e.kind==notifications::TxError?t(\"Radio TX error\",\"Ошибка передачи\"):channels::isChannel(e"
+   "src/UiHeltec.cpp:1181: }else if(config.notifyFailed&&(e.kind==notifications::TxError||e.kind==notifications::Unconfirmed)){ledAt=now;ledPattern=3;notice(e.kind==notifications::TxError?t(\"Radio TX error\",\"Ошибка передачи\"):channels::isChannel(e"
   ]
  },
  "de82dc1b": {
@@ -15200,7 +15229,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:966: say(0,48,t(\"up \",\"работа \")+ago(millis())+t(\"  boot \",\"  загр. \")+String(config.bootCounter),small);",
+   "src/UiHeltec.cpp:977: say(0,48,t(\"up \",\"работа \")+ago(millis())+t(\"  boot \",\"  загр. \")+String(config.bootCounter),small);",
    "src/UiHires.inc:387: text(6,106,fit(t(\"up \",\"работа \")+ago(millis())+t(\"  boot \",\"  загр. \")+String(config.bootCounter),228,small),ColDim,small);"
   ]
  },
@@ -15414,7 +15443,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:910: say(0,52,String(radar.activity*1000,1)+t(\" / thr \",\" / порог \")+String(threshold*1000,1)+(radar.baseline>0?\"\":\"*\"),small);",
+   "src/UiHeltec.cpp:921: say(0,52,String(radar.activity*1000,1)+t(\" / thr \",\" / порог \")+String(threshold*1000,1)+(radar.baseline>0?\"\":\"*\"),small);",
    "src/UiHires.inc:202: text(6,102,String(radar.activity*1000,1)+t(\" / thr \",\" / порог \")+String(threshold*1000,1)+\"  \"+String(radar.csiRate)+t(\"/s\",\"/с\"),ColDim,small);return;}"
   ]
  },
@@ -15585,7 +15614,7 @@
   ],
   "where": [
    "src/Ui.cpp:582: if(!radar.count)textCenter(252,110,state.length()?state:t(\"No signals yet\",\"Сигналов пока нет\"),radar.wifi==Radar::WifiReady?dim:warn,small);",
-   "src/UiHeltec.cpp:929: if(sel<0){say(0,30,beacon?t(\"Beacon on\",\"Маяк включён\"):t(\"No signals yet\",\"Сигналов пока нет\"));say(0,44,st.length()?st:beacon?t(\"hold: switch off\",\"держите: выключить\"):",
+   "src/UiHeltec.cpp:940: if(sel<0){say(0,30,beacon?t(\"Beacon on\",\"Маяк включён\"):t(\"No signals yet\",\"Сигналов пока нет\"));say(0,44,st.length()?st:beacon?t(\"hold: switch off\",\"держите: выключить\"):",
    "src/UiHires.inc:220: if(sel<0){empty(IcRadar,beacon?t(\"Beacon on\",\"Маяк включён\"):t(\"No signals yet\",\"Сигналов пока нет\"),st.length()?st:beacon?t(\"hold: switch off\",\"держите: выключить\"):"
   ]
  },
@@ -15725,7 +15754,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:948: case Settings:title=t(\"Settings\",\"Настройки\");say(0,20,t(\"Language: \",\"Язык: \")+langNames[config.lang<LangCount?config.lang:0],small);say(0,28,t(\"Battery: \",\"Батарея: \")+(config.batteryVolts?t(\"volts\",\"вольты\"):t(\"percen",
+   "src/UiHeltec.cpp:959: case Settings:title=t(\"Settings\",\"Настройки\");say(0,20,t(\"Language: \",\"Язык: \")+langNames[config.lang<LangCount?config.lang:0],small);say(0,28,t(\"Battery: \",\"Батарея: \")+(config.batteryVolts?t(\"volts\",\"вольты\"):t(\"percen",
    "src/UiHires.inc:376: {IcPulse,ColGood,t(\"Battery: \",\"Батарея: \")+(config.batteryVolts?t(\"volts\",\"вольты\"):t(\"percent\",\"проценты\"))},"
   ]
  },
@@ -15832,8 +15861,8 @@
   ],
   "where": [
    "src/UiServer.inc:36: String reply=setRole(selected);bool done=reply.startsWith(\"OK\");notice(done?t(\"Restarting: \",\"Перезапуск: \")+roleTitle(selected):reply,done?ok:bad);return true;",
-   "src/UiHeltec.cpp:1011: if(ok){if(roleSel==config.role){rolePick=false;return;}String r=setRole(roleSel);notice(r.startsWith(\"OK\")?t(\"Restarting: \",\"Перезапуск: \")+roleShort(roleSel):r);if(!r.startsWith(\"OK\"))rolePick=false;return;}",
-   "src/UiHeltec.cpp:1084: if(key==0xa3){if(roleSel==config.role){rolePick=false;return;}String r=setRole(roleSel);notice(r.startsWith(\"OK\")?t(\"Restarting: \",\"Перезапуск: \")+roleShort(roleSel):r);if(!r.startsWith(\"OK\"))rolePick=false;}return;}"
+   "src/UiHeltec.cpp:1022: if(ok){if(roleSel==config.role){rolePick=false;return;}String r=setRole(roleSel);notice(r.startsWith(\"OK\")?t(\"Restarting: \",\"Перезапуск: \")+roleShort(roleSel):r);if(!r.startsWith(\"OK\"))rolePick=false;return;}",
+   "src/UiHeltec.cpp:1098: if(key==0xa3){if(roleSel==config.role){rolePick=false;return;}String r=setRole(roleSel);notice(r.startsWith(\"OK\")?t(\"Restarting: \",\"Перезапуск: \")+roleShort(roleSel):r);if(!r.startsWith(\"OK\"))rolePick=false;}return;}"
   ]
  },
  "ea17de99": {
@@ -16231,7 +16260,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:882: if(wardriveList){unsigned order[24];const wardrive::Repeater* l;unsigned n=wdOrder(order,l);if(!n)say(0,30,t(\"No repeaters yet\",\"Ретрансляторов нет\"),small);"
+   "src/UiHeltec.cpp:893: if(wardriveList){unsigned order[24];const wardrive::Repeater* l;unsigned n=wdOrder(order,l);if(!n)say(0,30,t(\"No repeaters yet\",\"Ретрансляторов нет\"),small);"
   ]
  },
  "ef76a03a": {
@@ -16288,7 +16317,7 @@
   ],
   "where": [
    "src/Ui.cpp:603: text(14,142,\"-100\",faint,small);textRight(306,142,\"-35 dBm\",faint,small);textCenter(160,142,t(\"peak \",\"пик \")+(radar.samples?String(int(lroundf(radar.peak)))+\" dBm (\"+String(radar.fast-radar.peak,0)+\")\":String(\"-\")),dim,",
-   "src/UiHeltec.cpp:918: sayRight(128,41,t(\"peak \",\"пик \")+(radar.samples?String(int(lroundf(radar.peak))):String(\"-\")),small);",
+   "src/UiHeltec.cpp:929: sayRight(128,41,t(\"peak \",\"пик \")+(radar.samples?String(int(lroundf(radar.peak))):String(\"-\")),small);",
    "src/UiHires.inc:210: right(236,82,t(\"peak \",\"пик \")+(radar.samples?String(int(lroundf(radar.peak))):String(\"-\")),ColDim,small);"
   ]
  },
@@ -16438,7 +16467,7 @@
   ],
   "where": [
    "src/Ui.cpp:752: footer({{\"^v\",t(\"choose\",\"выбор\")},{\"OK\",quickTargets||selected==0?t(\"select\",\"выбрать\"):t(\"send\",\"слать\")},{\"BACK\",t(\"exit\",\"выход\")}});",
-   "src/UiHeltec.cpp:986: String(\"^v \")+t(\"choose\",\"выбор\")+\" OK \"+(quickTargets||!quickIndex?t(\"select\",\"выбрать\"):quickIndex>quickSend::Count?t(\"exit\",\"выход\"):t(\"send\",\"слать\")):",
+   "src/UiHeltec.cpp:997: String(\"^v \")+t(\"choose\",\"выбор\")+\" OK \"+(quickTargets||!quickIndex?t(\"select\",\"выбрать\"):quickIndex>quickSend::Count?t(\"exit\",\"выход\"):t(\"send\",\"слать\")):",
    "src/UiHires.inc:622: else if(page==QuickPage)footer({t(\"click: choose\",\"клик: выбор\"),quickTargets||!quickIndex?t(\"hold: \",\"держ: \")+t(\"select\",\"выбрать\"):quickIndex>quickSend::Count?t(\"hold: \",\"держ: \")+t(\"exit\",\"выход\"):t(\"hold: send\",\"дер"
   ]
  },
@@ -16450,7 +16479,7 @@
   ],
   "where": [
    "src/Ui.cpp:1102: notice(t(\"Network nearby: \",\"Рядом сеть: \")+(r.place!=255?netfind::placeName(r.place)+\" \":String())+\"SF\"+String(r.radio.sf)+t(\" · Settings > Radio\",\" · Настройки › Радио\"),info);",
-   "src/UiHeltec.cpp:1161: notice(t(\"Network nearby: \",\"Рядом сеть: \")+(r.place!=255?netfind::placeName(r.place)+\" \":String())+\"SF\"+String(r.radio.sf));ledAt=now;ledPattern=1;"
+   "src/UiHeltec.cpp:1190: notice(t(\"Network nearby: \",\"Рядом сеть: \")+(r.place!=255?netfind::placeName(r.place)+\" \":String())+\"SF\"+String(r.radio.sf));ledAt=now;ledPattern=1;"
   ]
  },
  "f29830d4": {
@@ -16531,7 +16560,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:949: say(0,36,t(\"Screen off: \",\"Гасить экран: \")+(config.dimAfter?String(config.dimAfter)+t(\" s\",\" с\"):t(\"never\",\"никогда\")),small);say(0,44,t(\"Contrast: \",\"Контраст: \")+String(config.brightness),small);",
+   "src/UiHeltec.cpp:960: say(0,36,t(\"Screen off: \",\"Гасить экран: \")+(config.dimAfter?String(config.dimAfter)+t(\" s\",\" с\"):t(\"never\",\"никогда\")),small);say(0,44,t(\"Contrast: \",\"Контраст: \")+String(config.brightness),small);",
    "src/UiHires.inc:377: {IcScreen,ColInfo,t(\"Screen off: \",\"Гасить экран: \")+(config.dimAfter?String(config.dimAfter)+t(\" s\",\" с\"):t(\"never\",\"никогда\"))},"
   ]
  },
@@ -16610,7 +16639,7 @@
   "where": [
    "src/Ui.cpp:697: if(page==Radio){switch(i){case 0:return String(c.frequency,3)+t(\" MHz\",\" МГц\");case 1:return String(c.bandwidth,1)+t(\" kHz\",\" кГц\");case 2:return \"SF\"+String(c.sf);case 3:return \"4/\"+String(c.cr);case 4:return String(c.p",
    "src/UiHeltec.cpp:838: say(0,21,roleShort(config.role),bold);if(meshRadio.ready)sayRight(128,20,String(config.frequency,3)+t(\" MHz\",\" МГц\"));else sayRight(128,20,hardware.fsOk?t(\"Radio error\",\"Ошибка радио\"):t(\"No storage\",\"Нет хранилища\"));",
-   "src/UiHeltec.cpp:888: if(meshRadio.ready){sayRight(128,20,String(config.frequency,3)+t(\" MHz\",\" МГц\"));sayRight(128,30,\"SF\"+String(config.sf)+\" BW\"+String(config.bandwidth,1));}else sayRight(128,24,t(\"Radio error \",\"Ошибка радио \")+String(mes"
+   "src/UiHeltec.cpp:899: if(meshRadio.ready){sayRight(128,20,String(config.frequency,3)+t(\" MHz\",\" МГц\"));sayRight(128,30,\"SF\"+String(config.sf)+\" BW\"+String(config.bandwidth,1));}else sayRight(128,24,t(\"Radio error \",\"Ошибка радио \")+String(mes"
   ]
  },
  "f639bb47": {
@@ -16698,7 +16727,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:916: sayRight(128,31,wifiLost?(f.kind==RadarTarget::Ble?bleState():wifiState()):!fresh?(radar.samples>1?t(\"lost\",\"потерян\"):t(\"no signal\",\"нет сигнала\")):trend>0?t(\"stronger\",\"теплее\"):trend<0?t(\"weaker\",\"холоднее\"):t(\"steady",
+   "src/UiHeltec.cpp:927: sayRight(128,31,wifiLost?(f.kind==RadarTarget::Ble?bleState():wifiState()):!fresh?(radar.samples>1?t(\"lost\",\"потерян\"):t(\"no signal\",\"нет сигнала\")):trend>0?t(\"stronger\",\"теплее\"):trend<0?t(\"weaker\",\"холоднее\"):t(\"steady",
    "src/UiHires.inc:208: right(236,64,lost?(f.kind==RadarTarget::Ble?bleState():wifiState()):!fresh?(radar.samples>1?t(\"lost\",\"потерян\"):t(\"no signal\",\"нет сигнала\")):trend>0?t(\"stronger\",\"теплее\"):trend<0?t(\"weaker\",\"холоднее\"):t(\"steady\",\"ровн"
   ]
  },
@@ -16832,7 +16861,7 @@
   ],
   "where": [
    "src/UiHeltec.cpp:570: case ActScreen:return t(\"Screen off: \",\"Гасить: \")+(config.dimAfter?String(config.dimAfter)+t(\" s\",\" с\"):t(\"never\",\"никогда\"));case ActContrast:return t(\"Contrast: \",\"Контраст: \")+String(config.brightness);",
-   "src/UiHeltec.cpp:949: say(0,36,t(\"Screen off: \",\"Гасить экран: \")+(config.dimAfter?String(config.dimAfter)+t(\" s\",\" с\"):t(\"never\",\"никогда\")),small);say(0,44,t(\"Contrast: \",\"Контраст: \")+String(config.brightness),small);",
+   "src/UiHeltec.cpp:960: say(0,36,t(\"Screen off: \",\"Гасить экран: \")+(config.dimAfter?String(config.dimAfter)+t(\" s\",\" с\"):t(\"never\",\"никогда\")),small);say(0,44,t(\"Contrast: \",\"Контраст: \")+String(config.brightness),small);",
    "src/UiHires.inc:378: {IcGear,ColDim,t(\"Contrast: \",\"Контраст: \")+String(config.brightness)},"
   ]
  },
@@ -16889,7 +16918,7 @@
   ],
   "where": [
    "src/Ui.cpp:251: String distanceText(float m,float bearing){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;return (m<1000?Strin",
-   "src/UiHeltec.cpp:901: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51",
+   "src/UiHeltec.cpp:912: float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;say(0,51",
    "src/UiHires.inc:184: if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr(\"N\",\"С\"),tr(\"NE\",\"СВ\"),tr(\"E\",\"В\"),tr(\"SE\",\"ЮВ\"),tr(\"S\",\"Ю\"),tr(\"SW\",\"ЮЗ\"),tr(\"W\",\"З\"),tr(\"NW\",\"СЗ\")};int k=int((bearing+22.5f)/45)%8;"
   ]
  },
@@ -17059,7 +17088,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:931: t(\"BLE and LoRa\",\"BLE и LoRa\")",
+   "src/UiHeltec.cpp:942: t(\"BLE and LoRa\",\"BLE и LoRa\")",
    "src/UiHires.inc:222: t(\"BLE and LoRa\",\"BLE и LoRa\")"
   ]
  },
@@ -17144,7 +17173,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:906: String state=radar.wifi!=Radar::WifiReady?t(\"no Wi-Fi: AP on?\",\"нет Wi-Fi: точка?\"):!heard?t(\"no beacon\",\"нет маяка\"):radar.csiStale?t(\"CSI frozen\",\"CSI стоит\"):radar.calibrateUntil?t(\"calibrating\",\"калибровка\"):radar.mo",
+   "src/UiHeltec.cpp:917: String state=radar.wifi!=Radar::WifiReady?t(\"no Wi-Fi: AP on?\",\"нет Wi-Fi: точка?\"):!heard?t(\"no beacon\",\"нет маяка\"):radar.csiStale?t(\"CSI frozen\",\"CSI стоит\"):radar.calibrateUntil?t(\"calibrating\",\"калибровка\"):radar.mo",
    "src/UiHires.inc:199: String state=radar.wifi!=Radar::WifiReady?t(\"no Wi-Fi: AP on?\",\"нет Wi-Fi: точка?\"):!heard?t(\"no beacon\",\"нет маяка\"):radar.csiStale?t(\"CSI frozen\",\"CSI стоит\"):radar.calibrateUntil?t(\"calibrating\",\"калибровка\"):radar.mo"
   ]
  },
@@ -17265,7 +17294,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:902: else if(p->position)say(0,51,t(\"has GPS position\",\"есть GPS-позиция\"),small);}",
+   "src/UiHeltec.cpp:913: else if(p->position)say(0,51,t(\"has GPS position\",\"есть GPS-позиция\"),small);}",
    "src/UiHires.inc:186: else if(p->position)where=t(\"has GPS position\",\"есть GPS-позиция\");"
   ]
  },
