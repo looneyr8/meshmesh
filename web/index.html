@@ -1607,7 +1607,7 @@ function fields(page){const h=heltec();return page==='radio'?[
  ...config.double_back===undefined?[]:[{k:'double_back',n:L('Двойной клик — назад'),h:L('Как в штатной MeshCore; одиночный клик срабатывает на 0,4 с позже'),t:'sw'}],
  ...h||config.lock_details===undefined?[]:[{k:'lock_details',n:L('Экран блокировки'),h:L('Соперник и ход в шахматах, отправитель сообщения'),t:'sel',o:[[true,L('Подробно')],[false,L('Скрыто')]]}],
  ...absent(5)?[]:[{k:'gps',n:extGps()?L('Внешний GPS'):L('Приёмник GPS'),h:L('Питание приёмника'),t:'sw'}],
- ...absent(5)||config.share_position===undefined?[]:[{k:'share_position',n:L('Передавать позицию соседям'),h:L('Каждые 10 минут и только в зоне прямой связи: ретрансляторы её не передают, но прочитать может любой, кто рядом'),t:'sw'}],
+ ...absent(5)||config.share_position===undefined?[]:[{k:'share_position',n:L('Передавать позицию соседям'),h:L('Каждые 10 минут, а на ходу через 50 м, но не чаще раза в минуту. Только в зоне прямой связи: ретрансляторы её не передают, но прочитать может любой, кто рядом'),t:'sw'}],
  {k:'utc_offset',n:L('Смещение UTC'),h:L('Местное время, шаг 15 минут'),t:'sel',o:utcOptions()},
  {k:'battery_volts',n:L('Батарея в строке'),h:L('Заряд батареи узла: на экране платы и в строке этой страницы'),t:'sel',o:[[false,L('Проценты')],[true,L('Вольты')]]}]}
 document.addEventListener('change',async e=>{const k=e.target.dataset.chpolicy;if(!k)return;try{await chanDo({action:'policy',channel:e.target.dataset.channel,[k]:Number(e.target.value)});await loadChans();render()}catch(error){notify(error.message,'bad')}});

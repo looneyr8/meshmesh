@@ -695,7 +695,7 @@ void run(Act a){
 #if defined(MM_FULL_HOME)
  case ActNearbyStay:nearbyStay=!nearbyStay;break;
 #endif
- case ActShareAuto:notice(applyOne("share_position",!config.sharePosition).startsWith("OK")?config.sharePosition?t("Every 10 min nearby","Рядом каждые 10 мин"):t("Auto share is off","Автопередача выкл."):t("Radio busy, retry","Радио занято, повторите"));break;
+ case ActShareAuto:notice(applyOne("share_position",!config.sharePosition).startsWith("OK")?config.sharePosition?t("Auto share is on","Автопередача вкл."):t("Auto share is off","Автопередача выкл."):t("Radio busy, retry","Радио занято, повторите"));break;
  case ActPosition:notice(meshRadio.sendPosition()?t("Position shared","Позиция передана"):t("Needs a GPS fix","Нужна позиция GPS"));break;
  case ActWifi:portalToggle();break;case ActBle:bleToggle();break;
  case ActSound:applyOne("sound",!config.sound);hardware.beep();break;

@@ -966,7 +966,7 @@
  "Приёмник GPS": "GPS alıcısı",
  "Питание приёмника": "Alıcı beslemesi",
  "Передавать позицию соседям": "Konumu yakınla paylaş",
- "Каждые 10 минут и только в зоне прямой связи: ретрансляторы её не передают, но прочитать может любой, кто рядом": "10 dakikada bir ve yalnızca doğrudan menzilde: tekrarlayıcılar iletmez, ama yakındaki herkes okuyabilir",
+ "Каждые 10 минут, а на ходу через 50 м, но не чаще раза в минуту. Только в зоне прямой связи: ретрансляторы её не передают, но прочитать может любой, кто рядом": "10 dakikada bir, hareket halinde 50 m sonra, en çok dakikada bir. Yalnızca doğrudan menzilde: tekrarlayıcılar iletmez, ama yakındaki herkes okuyabilir",
  "Смещение UTC": "UTC farkı",
  "Местное время, шаг 15 минут": "Yerel saat, 15 dk adımlarla",
  "Батарея в строке": "Pil göstergesi",

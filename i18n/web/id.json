@@ -952,7 +952,7 @@
  "Приёмник GPS": "Penerima GPS",
  "Питание приёмника": "Daya penerima",
  "Передавать позицию соседям": "Bagikan posisi ke sekitar",
- "Каждые 10 минут и только в зоне прямой связи: ретрансляторы её не передают, но прочитать может любой, кто рядом": "Tiap 10 menit dan hanya dalam jangkauan langsung: repeater tidak meneruskannya, tetapi siapa pun di dekat dapat membacanya",
+ "Каждые 10 минут, а на ходу через 50 м, но не чаще раза в минуту. Только в зоне прямой связи: ретрансляторы её не передают, но прочитать может любой, кто рядом": "Tiap 10 menit, dan saat bergerak setelah 50 m, paling sering sekali per menit. Hanya jangkauan langsung: repeater tidak meneruskannya, tetapi siapa pun di dekat dapat membacanya",
  "Смещение UTC": "Selisih UTC",
  "Местное время, шаг 15 минут": "Waktu lokal, langkah 15 menit",
  "Батарея в строке": "Baterai di bilah",

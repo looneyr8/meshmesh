@@ -980,7 +980,7 @@
  "Приёмник GPS": "Récepteur GPS",
  "Питание приёмника": "Alimentation du récepteur",
  "Передавать позицию соседям": "Partager la position à proximité",
- "Каждые 10 минут и только в зоне прямой связи: ретрансляторы её не передают, но прочитать может любой, кто рядом": "Toutes les 10 minutes et en portée directe seulement : les répéteurs ne la relaient pas, mais toute personne proche peut la lire",
+ "Каждые 10 минут, а на ходу через 50 м, но не чаще раза в минуту. Только в зоне прямой связи: ретрансляторы её не передают, но прочитать может любой, кто рядом": "Toutes les 10 minutes et, en déplacement, après 50 m, au plus une fois par minute. Portée directe seulement : les répéteurs ne la relaient pas, mais toute personne proche peut la lire",
  "Смещение UTC": "Décalage UTC",
  "Местное время, шаг 15 минут": "Heure locale, pas de 15 min",
  "Батарея в строке": "Batterie dans la barre",

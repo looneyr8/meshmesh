@@ -1770,15 +1770,6 @@
    "src/Ui.cpp:427: textCenter(160,128,online?t(\"Finding location by IP...\",\"Определяю положение по IP...\"):!maps.available?t(\"Needs Wi-Fi internet or an SD card\",\"Нужен интернет по Wi-Fi или SD-карта\"):t(\"Connect Wi-Fi or load a map\",\"Подк"
   ]
  },
- "1923463a": {
-  "cells": 19,
-  "families": [
-   "compact"
-  ],
-  "where": [
-   "src/UiHeltec.cpp:698: case ActShareAuto:notice(applyOne(\"share_position\",!config.sharePosition).startsWith(\"OK\")?config.sharePosition?t(\"Every 10 min nearby\",\"Рядом каждые 10 мин\"):t(\"Auto share is off\",\"Автопередача выкл.\"):t(\"Radio busy, re"
-  ]
- },
  "19405072": {
   "cells": 8,
   "families": [
@@ -3604,7 +3595,7 @@
    "shared"
   ],
   "where": [
-   "src/MeshRadio.cpp:479: String s=m.route==ChatMessage::RouteDirect?(hops.length()?hops:String(tr(\"routed\",\"по маршруту\")))"
+   "src/MeshRadio.cpp:482: String s=m.route==ChatMessage::RouteDirect?(hops.length()?hops:String(tr(\"routed\",\"по маршруту\")))"
   ]
  },
  "31760903": {
@@ -3631,7 +3622,7 @@
    "shared"
   ],
   "where": [
-   "src/MeshRadio.cpp:478: String hops=m.hops==255?String():!m.hops?String(brief?tr(\"direct\",\"напр.\"):tr(\"direct\",\"напрямую\")):(brief?String(m.hops)+tr(\" rpt\",\" ретр.\"):String(tr(\"via \",\"через \"))+m.hops+tr(\" rpt\",\" ретр.\"));"
+   "src/MeshRadio.cpp:481: String hops=m.hops==255?String():!m.hops?String(brief?tr(\"direct\",\"напр.\"):tr(\"direct\",\"напрямую\")):(brief?String(m.hops)+tr(\" rpt\",\" ретр.\"):String(tr(\"via \",\"через \"))+m.hops+tr(\" rpt\",\" ретр.\"));"
   ]
  },
  "326bd72e": {
@@ -8697,8 +8688,8 @@
    "shared"
   ],
   "where": [
-   "src/MeshRadio.cpp:478: String hops=m.hops==255?String():!m.hops?String(brief?tr(\"direct\",\"напр.\"):tr(\"direct\",\"напрямую\")):(brief?String(m.hops)+tr(\" rpt\",\" ретр.\"):String(tr(\"via \",\"через \"))+m.hops+tr(\" rpt\",\" ретр.\"));",
-   "src/MeshRadio.cpp:478: String hops=m.hops==255?String():!m.hops?String(brief?tr(\"direct\",\"напр.\"):tr(\"direct\",\"напрямую\")):(brief?String(m.hops)+tr(\" rpt\",\" ретр.\"):String(tr(\"via \",\"через \"))+m.hops+tr(\" rpt\",\" ретр.\"));"
+   "src/MeshRadio.cpp:481: String hops=m.hops==255?String():!m.hops?String(brief?tr(\"direct\",\"напр.\"):tr(\"direct\",\"напрямую\")):(brief?String(m.hops)+tr(\" rpt\",\" ретр.\"):String(tr(\"via \",\"через \"))+m.hops+tr(\" rpt\",\" ретр.\"));",
+   "src/MeshRadio.cpp:481: String hops=m.hops==255?String():!m.hops?String(brief?tr(\"direct\",\"напр.\"):tr(\"direct\",\"напрямую\")):(brief?String(m.hops)+tr(\" rpt\",\" ретр.\"):String(tr(\"via \",\"через \"))+m.hops+tr(\" rpt\",\" ретр.\"));"
   ]
  },
  "7cbcaad7": {
@@ -12228,7 +12219,7 @@
    "shared"
   ],
   "where": [
-   "src/MeshRadio.cpp:482: if(m.outgoing&&m.tries>1)s+=m.status==ChatMessage::Delivered?(brief?\" #\"+String(m.tries):String(tr(\" · try \",\" · попытка \"))+m.tries):\" \"+String(m.tries)+\"/3\";"
+   "src/MeshRadio.cpp:485: if(m.outgoing&&m.tries>1)s+=m.status==ChatMessage::Delivered?(brief?\" #\"+String(m.tries):String(tr(\" · try \",\" · попытка \"))+m.tries):\" \"+String(m.tries)+\"/3\";"
   ]
  },
  "b367cee2": {
@@ -13694,7 +13685,7 @@
    "compact"
   ],
   "where": [
-   "src/UiHeltec.cpp:698: case ActShareAuto:notice(applyOne(\"share_position\",!config.sharePosition).startsWith(\"OK\")?config.sharePosition?t(\"Every 10 min nearby\",\"Рядом каждые 10 мин\"):t(\"Auto share is off\",\"Автопередача выкл.\"):t(\"Radio busy, re"
+   "src/UiHeltec.cpp:698: case ActShareAuto:notice(applyOne(\"share_position\",!config.sharePosition).startsWith(\"OK\")?config.sharePosition?t(\"Auto share is on\",\"Автопередача вкл.\"):t(\"Auto share is off\",\"Автопередача выкл.\"):t(\"Radio busy, retry\","
   ]
  },
  "c7f0da14": {
@@ -14427,7 +14418,7 @@
    "shared"
   ],
   "where": [
-   "src/MeshRadio.cpp:478: String hops=m.hops==255?String():!m.hops?String(brief?tr(\"direct\",\"напр.\"):tr(\"direct\",\"напрямую\")):(brief?String(m.hops)+tr(\" rpt\",\" ретр.\"):String(tr(\"via \",\"через \"))+m.hops+tr(\" rpt\",\" ретр.\"));"
+   "src/MeshRadio.cpp:481: String hops=m.hops==255?String():!m.hops?String(brief?tr(\"direct\",\"напр.\"):tr(\"direct\",\"напрямую\")):(brief?String(m.hops)+tr(\" rpt\",\" ретр.\"):String(tr(\"via \",\"через \"))+m.hops+tr(\" rpt\",\" ретр.\"));"
   ]
  },
  "d2b3452b": {
@@ -14965,6 +14956,15 @@
   ],
   "where": [
    "src/UiServer.inc:58: case RowReadOnly:return t(\"Any password gives read-only access\",\"С любым паролем - только чтение\");case RowPost:return t(\"A post from the room itself; OK: write\",\"Пост от имени комнаты; OK: написать\");"
+  ]
+ },
+ "da13bd07": {
+  "cells": 17,
+  "families": [
+   "compact"
+  ],
+  "where": [
+   "src/UiHeltec.cpp:698: case ActShareAuto:notice(applyOne(\"share_position\",!config.sharePosition).startsWith(\"OK\")?config.sharePosition?t(\"Auto share is on\",\"Автопередача вкл.\"):t(\"Auto share is off\",\"Автопередача выкл.\"):t(\"Radio busy, retry\","
   ]
  },
  "da15f669": {

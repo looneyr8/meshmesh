@@ -966,7 +966,7 @@
  "Приёмник GPS": "GPS-Empfänger",
  "Питание приёмника": "Empfänger-Strom",
  "Передавать позицию соседям": "Position in der Nähe teilen",
- "Каждые 10 минут и только в зоне прямой связи: ретрансляторы её не передают, но прочитать может любой, кто рядом": "Alle 10 Minuten und nur in direkter Reichweite: Repeater leiten sie nicht weiter, aber jeder in der Nähe kann sie lesen",
+ "Каждые 10 минут, а на ходу через 50 м, но не чаще раза в минуту. Только в зоне прямой связи: ретрансляторы её не передают, но прочитать может любой, кто рядом": "Alle 10 Minuten und unterwegs nach 50 m, höchstens einmal pro Minute. Nur in direkter Reichweite: Repeater leiten sie nicht weiter, aber jeder in der Nähe kann sie lesen",
  "Смещение UTC": "UTC-Versatz",
  "Местное время, шаг 15 минут": "Ortszeit, 15-Minuten-Schritte",
  "Батарея в строке": "Akku-Anzeige",
