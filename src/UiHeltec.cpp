@@ -42,8 +42,9 @@
 // app) enters it, then clicks go through its apps and after the last one back to the folder screen; Back (or a
 // double click) returns to it. Folders are made on the web page and in the app.
 namespace {
-enum Page {Home,Messages,Nodes,Chess,PetPage,DicePage,Signals,Gps,Wifi,Ble,Settings,Modules,NotifyPage,QuickPage,PeoplePage,WardrivePage,CheckersPage,SeaPage,FolderPage,PageCount};
-const char* pageNames[]={"home","messages","nodes","chess","pet","dice","radar","gps","wifi","ble","settings","modules","notifications","quick","people","wardrive","checkers","sea","folder"};
+enum Page {Home,Messages,Nodes,Chess,PetPage,DicePage,Signals,Gps,Wifi,Ble,Settings,Modules,NotifyPage,QuickPage,PeoplePage,WardrivePage,CheckersPage,SeaPage,NearbyPage,FolderPage,PageCount};
+const char* pageNames[]={"home","messages","nodes","chess","pet","dice","radar","gps","wifi","ble","settings","modules","notifications","quick","people","wardrive","checkers","sea","nearby","folder"};
+static_assert(sizeof pageNames/sizeof *pageNames==PageCount,"a name for every page");
 unsigned quickIndex=0,quickTargetIndex=0;bool quickTargets=false,quickReply=false;uint64_t quickReplyTo=0;
 int page=Home,menuIndex=0,messageOffset=0,nodeIndex=0;bool menuOpen=false,dirty=true,screenOff=false;
 // One button: pages whose click counts, rolls or picks are entered with a hold, so clicking through the pages passes them.
@@ -58,6 +59,9 @@ bool appPage(){
 bool appClosed(){return appPage()&&!appOpen;}
 uint32_t drawAt=0,lastInput=0,menuAt=0,actionAt=0,popupAt=0,ledAt=0,pingAt=0,pingedSamples=0;String action;
 inline __attribute__((always_inline)) void led(bool on){if(pins::led>=0)digitalWrite(pins::led,on?pins::ledOn:!pins::ledOn);}
+#if !defined(MM_NRF52)
+uint32_t pairAt=0;int pairFrom=Home; // a phone waits for the pairing PIN since; the page to go back to
+#endif
 uint32_t chessPopupAt=0,chessSeen=0,tourSeen=0,duelSeen=0;String chessPopupText; // chess, tournament and game news
 uint8_t newsKind=0; // the news shown: 0 chess or a tournament, 1+Duel::Kind checkers or sea battle
 ChatMessage incomingPopup{};uint8_t ledPattern=0;
@@ -180,6 +184,22 @@ bool distanceTo(const Peer& p,float& metres,float& bearing){
  if(!p.position||!hardware.gpsFix())return false;double la1=hardware.gps.location.lat()*M_PI/180,la2=p.latitude*M_PI/180,dl=(p.longitude-hardware.gps.location.lng())*M_PI/180;
  double a=sin((la2-la1)/2)*sin((la2-la1)/2)+cos(la1)*cos(la2)*sin(dl/2)*sin(dl/2);metres=12742000*atan2(sqrt(a),sqrt(1-a));bearing=fmod(atan2(sin(dl)*cos(la2),cos(la1)*sin(la2)-sin(la1)*cos(la2)*cos(dl))*180/M_PI+360,360);return true;
 }
+String distanceText(float metres,float bearing){
+ const char* dirs[]={tr("N","С"),tr("NE","СВ"),tr("E","В"),tr("SE","ЮВ"),tr("S","Ю"),tr("SW","ЮЗ"),tr("W","З"),tr("NW","СЗ")};
+ return (metres<1000?String(int(metres))+t(" m "," м "):String(metres/1000,1)+t(" km "," км "))+dirs[int((bearing+22.5f)/45)%8];}
+#if defined(MM_FULL_HOME)
+// The Nearby page: nodes with a known position, the nearest first. The selected one changes by itself, or stays.
+struct NearbyNode {const Peer* peer;float metres,bearing;};
+uint64_t nearbyId=0;uint32_t nearbyAt=0;bool nearbyStay=false;
+unsigned nearbyNodes(NearbyNode* out){unsigned n=0;
+ for(unsigned i=0;i<meshRadio.peerCount;i++){NearbyNode e={&meshRadio.peers[i],0,0};if(!distanceTo(*e.peer,e.metres,e.bearing))continue;
+  unsigned j=n++;for(;j&&out[j-1].metres>e.metres;j--)out[j]=out[j-1];out[j]=e;}
+ return n;}
+int nearbyShown(const NearbyNode* list,unsigned n){
+ if(!n)return -1;int at=-1;for(unsigned i=0;i<n;i++)if(list[i].peer->id==nearbyId)at=i;
+ if(at<0){at=0;nearbyAt=millis();}else if(menuOpen)nearbyAt=millis();else if(!nearbyStay&&millis()-nearbyAt>=5000){at=(at+1)%n;nearbyAt=millis();}
+ nearbyId=list[at].peer->id;return at;}
+#endif
 // Nodes, most recently heard first.
 unsigned sortedNodes(unsigned* order){unsigned n=meshRadio.peerCount;uint32_t now=millis();for(unsigned i=0;i<n;i++)order[i]=i;
  auto before=[&](const Peer& a,const Peer& b){if(a.heard!=b.heard)return a.heard;return a.heard&&now-a.seen<now-b.seen;};
@@ -218,7 +238,11 @@ bool pageShown(int p){
 #define MM_WIFI_APP(x) x,
 #endif
 // The default as on the M9: messages, places, tools, games, then the device itself.
-const char* const uiApps[]={"chats","quick","nodes","gps","radar",
+const char* const uiApps[]={"chats","quick","nodes",
+#if defined(MM_FULL_HOME)
+ "nearby",
+#endif
+ "gps","radar",
 #if MM_WARDRIVE
  "wardrive",
 #endif
@@ -241,7 +265,11 @@ const char* const uiApps[]={"chats","quick","nodes","gps","radar",
  MM_WIFI_APP("wifi")"ble","health","settings"};
 const uint8_t uiAppCount=sizeof uiApps/sizeof *uiApps;
 namespace {
-const uint8_t appPages[]={Messages,QuickPage,Nodes,Gps,Signals,
+const uint8_t appPages[]={Messages,QuickPage,Nodes,
+#if defined(MM_FULL_HOME)
+ NearbyPage,
+#endif
+ Gps,Signals,
 #if MM_WARDRIVE
  WardrivePage,
 #endif
@@ -289,10 +317,17 @@ int previousPage(){return stepPage(-1);}
 int folderBack(){int f=pageFolder();return f>=0?folderCode(f):-1;} // the folder screen an app of a folder returns to
 void showPage(int next){
  page=next&0xff;appOpen=false;if(page==FolderPage){folderAt=next>>8;folderSel=0;}
- if(page==Signals){signalManual=false;radar.open();}else if(!webRadarActive()&&!wardrive::holdsRadar())radar.close();if(page==QuickPage){quickTargets=false;quickIndex=0;}if(page==Messages){messageOffset=0;unreadCount=0;}}
+ if(page==Signals){signalManual=false;radar.open();}else if(!webRadarActive()&&!wardrive::holdsRadar())radar.close();
+#if defined(MM_FULL_HOME)
+ if(page==NearbyPage){nearbyId=0;nearbyStay=false;}
+#endif
+ if(page==QuickPage){quickTargets=false;quickIndex=0;}if(page==Messages){messageOffset=0;unreadCount=0;}}
 // An app's name in a folder's list.
 String appName(int p){
  switch(p){case Messages:return t("Messages","Сообщения");case QuickPage:return t("Quick send","Быстрая отправка");case Nodes:return t("Nodes","Узлы");case Gps:return "GPS";
+#if defined(MM_FULL_HOME)
+ case NearbyPage:return t("Nearby","Рядом");
+#endif
  case Signals:return t("Radar","Радар");case WardrivePage:return t("Wardrive","Вардрайв");case PeoplePage:return t("Quick counter","Быстрый счётчик");case Chess:return t("Chess","Шахматы");
  case CheckersPage:return t("Checkers","Шашки");case SeaPage:return t("Sea battle","Морской бой");case PetPage:return t("Pet","Питомец");case DicePage:return t("Dice","Кости");
  case Wifi:return "Wi-Fi";case Ble:return "Bluetooth";case Settings:return t("Settings","Настройки");case NotifyPage:return t("Notifications","Уведомления");case FolderPage:return appsFolderName(folderAt);}
@@ -430,7 +465,7 @@ unsigned wdOrder(unsigned* order,const wardrive::Repeater*& list){unsigned n=war
 // Actions: a screen with one action runs it on hold; several open a menu.
 enum Act {ActFormat,ActJoin,ActJoinHeard,ActWrite,ActChess,ActChessOpen,ActChessNext,ActCheckers,ActSea,ActDuelOpen,ActDuelNext,ActSound,ActRole,ActForward,ActAdvert,ActReplyOk,ActReplyAck,ActOlder,ActNewer,ActNextNode,ActNodeOk,ActResetPath,ActGps,ActPosition,ActWifi,ActBle,ActLanguage,ActBattery,ActScreen,ActContrast,ActSelfTest,ActHoming,ActNextSignal,ActStopHoming,ActResetPeak,ActCsiBeacon,ActCsiSensor,ActCalibrate,ActPetCuddle,ActPetFeed,ActPetHeal,ActPetEgg,ActPetDeath,ActPetAdopt,ActPetRelease,
   ActPeopleMinus,ActPeopleNext,ActPeopleAdd,ActPeopleDelete,ActPeopleReset,ActPeopleBle,ActPeopleWifi,ActPeopleWindow,ActPeopleRssi,ActPeoplePersonal,ActPeopleClear,ActPeopleExit,ActQuick,ActNotify,ActNotifyLed,ActNotifyWake,ActNotifyPopup,ActNotifyFailed,ActPowerOff,ActRadio,ActDiceRoll,ActDiceSaved,ActDiceNextSaved,ActDiceCount,ActDiceType,ActDiceMod,ActDiceHero,ActDiceMode,ActDiceGridMore,ActDiceGridFive,ActDiceGridRow,ActDiceGridType,ActDiceThreshold,
-  ActDicePlus1,ActDiceMinus1,ActDicePlus5,ActDiceMinus5,ActDiceNextCounter,ActDiceAddCounter,ActDiceTap,ActDiceAct,ActDicePrevBlock,ActDiceAccept,ActDiceDecline,ActDiceExit,ActRemoteLogin,ActRemoteStatus,ActTrace,ActWardriveRun,ActWardrivePing,ActWardriveView,ActWardriveNets,ActDoubleBack,ActClose};
+  ActDicePlus1,ActDiceMinus1,ActDicePlus5,ActDiceMinus5,ActDiceNextCounter,ActDiceAddCounter,ActDiceTap,ActDiceAct,ActDicePrevBlock,ActDiceAccept,ActDiceDecline,ActDiceExit,ActRemoteLogin,ActRemoteStatus,ActTrace,ActWardriveRun,ActWardrivePing,ActWardriveView,ActWardriveNets,ActDoubleBack,ActShareAuto,ActNearbyStay,ActClose};
 constexpr unsigned MenuMax=14;
 #if MM_DICE
 #include "UiDiceCompact.inc"
@@ -496,7 +531,10 @@ unsigned actions(Act* out){
 #if MM_DICE
  case DicePage:n=diceActions(out);break;
 #endif
- case Gps:out[n++]=ActGps;out[n++]=ActPosition;break;
+#if defined(MM_FULL_HOME)
+ case NearbyPage:if(config.gps){out[n++]=ActPosition;out[n++]=ActShareAuto;if(nearbyId&&hardware.gpsFix())out[n++]=ActNearbyStay;}else out[n++]=ActGps;break;
+#endif
+ case Gps:out[n++]=ActGps;out[n++]=ActPosition;out[n++]=ActShareAuto;break;
  case Wifi:out[n++]=ActWifi;break;case Ble:out[n++]=ActBle;break;
  case Settings:
 #if defined(MM_JOYSTICK)
@@ -564,6 +602,11 @@ String actName(Act a){
  case ActOlder:return t("Older message","Предыдущее");case ActNewer:return t("Newer message","Следующее");case ActNextNode:return t("Next node","Следующий узел");case ActNodeOk:return t("Send: OK","Написать: OK");case ActResetPath:return t("Reset path","Сбросить путь");
  case ActRemoteLogin:{Peer* p=shownNode();return p&&remote::saved(p->id)?t("Log in","Войти"):t("Log in as guest","Войти гостем");}case ActRemoteStatus:return t("Server status","Статус сервера");case ActTrace:return t("Trace route","Трассировка");
  case ActGps:return config.gps?t("Turn GPS off","Выключить GPS"):t("Turn GPS on","Включить GPS");case ActPosition:return t("Share position","Передать позицию");
+ case ActShareAuto:return t("Auto share: ","Автопередача: ")+(config.sharePosition?t("on","вкл"):t("off","выкл"));
+#if defined(MM_FULL_HOME)
+ case ActNearbyStay:return nearbyStay?t("Show in turn","По очереди"):t("Stay on this node","Держать этот узел");
+#endif
+
  case ActWifi:return portalActive()?t("Turn Wi-Fi off","Выключить Wi-Fi"):t("Turn Wi-Fi on","Включить Wi-Fi");case ActBle:return bleActive()?t("Turn BLE off","Выключить BLE"):t("Turn BLE on","Включить BLE");
  case ActLanguage:return t("Language: ","Язык: ")+langNames[config.lang<LangCount?config.lang:0];case ActBattery:return config.batteryVolts?t("Battery: volts","Батарея: вольты"):t("Battery: percent","Батарея: проценты");
  case ActDoubleBack:return config.doubleBack?t("Double click: back","Двойной клик: назад"):t("Double click: off","Двойной клик: выкл.");
@@ -649,6 +692,10 @@ void run(Act a){
  case ActResetPath:{Peer* p=shownNode();notice(p&&!meshRadio.busy()&&meshRadio.resetPath(p->id)?t("Path reset","Путь сброшен"):t("Path reset failed","Путь не сброшен"));break;}
  case ActRemoteLogin:case ActRemoteStatus:case ActTrace:{Peer* p=shownNode();bool sent=p&&(a==ActRemoteLogin?remote::login(p->id,""):a==ActRemoteStatus?remote::status(p->id):remote::traceTo(p->id));notice(sent?t("Sent, waiting","Отправлено, ждём"):t("Not sent","Не отправлено"));break;}
  case ActGps:notice(applyOne("gps",!config.gps).startsWith("OK")?"GPS: "+String(config.gps?t("on","вкл"):t("off","выкл")):t("Radio busy, retry","Радио занято, повторите"));break;
+#if defined(MM_FULL_HOME)
+ case ActNearbyStay:nearbyStay=!nearbyStay;break;
+#endif
+ case ActShareAuto:notice(applyOne("share_position",!config.sharePosition).startsWith("OK")?config.sharePosition?t("Auto share is on","Автопередача вкл."):t("Auto share is off","Автопередача выкл."):t("Radio busy, retry","Радио занято, повторите"));break;
  case ActPosition:notice(meshRadio.sendPosition()?t("Position shared","Позиция передана"):t("Needs a GPS fix","Нужна позиция GPS"));break;
  case ActWifi:portalToggle();break;case ActBle:bleToggle();break;
  case ActSound:applyOne("sound",!config.sound);hardware.beep();break;
@@ -864,6 +911,7 @@ void drawFolderMono(){
 #if defined(MM_FULL_HOME)
 #include "UiFull.inc"
 bool logoShown=false;uint32_t logoAt=0;
+bool fullPin(){return page==Ble&&pairAt&&!menuOpen;}
 bool fullHome(){return page==Home&&config.role==RoleNormal;} // a server's home stays the 128x64 one with its passwords
 #endif
 void draw(){
@@ -875,6 +923,9 @@ void draw(){
  if(composing){drawCompose();return;}
 #endif
  c.fillScreen(0);const ChatMessage* last=&incomingPopup;
+#if !defined(MM_NRF52)
+ if(pairAt)popupAt=chessPopupAt=0; // nothing covers the PIN
+#endif
 #if defined(MM_FULL_HOME)
  if(fullHome())popupAt=0; // this page shows the new message itself
 #endif
@@ -883,7 +934,9 @@ void draw(){
  if(chessPopupAt&&millis()-chessPopupAt<8000){drawChessPopup();hardware.flush();return;}
  chessPopupAt=0;String title;
 #if defined(MM_FULL_HOME)
+ if(fullPin()){full::drawPin();return;}
  if(fullHome()){full::drawHome();return;}
+ if(page==NearbyPage){full::drawNearby();return;}
 #endif
  switch(page){
  case PeoplePage:title=t("Quick counter","Быстрый счётчик");drawTallyMono();break;
@@ -909,7 +962,7 @@ void draw(){
    String login=remoteLogin(*p),result=remoteResult(*p);
    if(login.length()||result.length()){say(0,42,login.length()?login:String(int(p->rssi))+" dBm SNR "+String(p->snr,1),small);say(0,51,result,small);break;}
    say(0,42,p->heard?String(int(p->rssi))+" dBm SNR "+String(p->snr,1)+", "+ago(millis()-p->seen):t("saved, not heard","сохранён, не слышен"),small);
-   float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr("N","С"),tr("NE","СВ"),tr("E","В"),tr("SE","ЮВ"),tr("S","Ю"),tr("SW","ЮЗ"),tr("W","З"),tr("NW","СЗ")};int k=int((bearing+22.5f)/45)%8;say(0,51,(metres<1000?String(int(metres))+t(" m "," м "):String(metres/1000,1)+t(" km "," км "))+dirs[k],small);}
+   float metres,bearing;if(distanceTo(*p,metres,bearing))say(0,51,distanceText(metres,bearing),small);
    else if(p->position)say(0,51,t("has GPS position","есть GPS-позиция"),small);}
   else{say(0,30,t("No nodes heard","Узлы пока не найдены"));say(0,44,t("hold: announce","держите: объявить"),small);}break;}
  case Signals:{
@@ -1084,6 +1137,9 @@ static void uiKeyNow(int key){
 #endif
  if(powerOffPending())return; // the screen says it is turning off
  lastInput=millis();dirty=true;
+#if !defined(MM_NRF52)
+ if(pairAt){pairAt=0;page=pairFrom;return;} // a press closes the PIN
+#endif
  if(screenOff){screenOff=false;hardware.brightness(config.brightness); // the first press only wakes the panel
 #if !defined(MM_JOYSTICK)
   if(!appOpen||(page!=DicePage&&page!=PeoplePage)) // an open dice/count page also acts on the waking press
@@ -1153,6 +1209,9 @@ d["chess_popup"]=chessPopupAt!=0;d["unread"]=unreadCount;{int f=pageFolder();if(
 #if defined(MM_JOYSTICK)
  if(composing){d["compose"]=true;d["draft"]=draft;d["keyboard"]=layoutNames[kbLayout];d["key_row"]=kbRow;d["key_col"]=kbCol;}
 #endif
+#if defined(MM_FULL_HOME)
+ if(page==NearbyPage){static NearbyNode list[MAX_CONTACTS];unsigned n=nearbyNodes(list);d["nearby"]=n;for(unsigned i=0;i<n;i++)if(list[i].peer->id==nearbyId){d["nearby_at"]=i;d["nearby_m"]=int(list[i].metres);}}
+#endif
 if(page==Signals){d["radar_selected"]=shownSignal();d["csi_role"]=radar.csi;}
 #if MM_DICE
  if(page==DicePage){d["sheet_block"]=diceBlockSel;d["dice_saved"]=diceSavedSel;d["dice_tapping"]=diceTapOn();}
@@ -1181,9 +1240,16 @@ void uiTick(){
   }else if(config.notifyFailed&&(e.kind==notifications::TxError||e.kind==notifications::Unconfirmed)){ledAt=now;ledPattern=3;notice(e.kind==notifications::TxError?t("Radio TX error","Ошибка передачи"):channels::isChannel(e.message.destination)?t("No repeat heard","Повтор не услышан"):t("Delivery not confirmed","Доставка не подтверждена"));}
   if(wake){if(screenOff){screenOff=false;hardware.brightness(config.brightness);}lastInput=now;}
  }
-#if defined(MM_NRF52)
- // A phone asks for the pairing PIN: the Bluetooth page shows it, also on a board without a button.
- if(blePairing()){page=Ble;menuOpen=rolePick=rolePickBoot=false;if(screenOff){screenOff=false;hardware.brightness(config.brightness);}lastInput=now;dirty=true;}
+ // A phone asks for the pairing PIN: the Bluetooth page shows it over anything else, also on a board without a button.
+ if(blePairing()){
+#if !defined(MM_NRF52)
+  blePaired(); // an earlier one
+  if(!pairAt)pairFrom=page;pairAt=now?now:1;
+#endif
+  page=Ble;menuOpen=rolePick=rolePickBoot=radioEdit=false;popupAt=chessPopupAt=0;if(screenOff){screenOff=false;hardware.brightness(config.brightness);}lastInput=now;dirty=true;}
+#if !defined(MM_NRF52)
+ // The PIN stays lit until the phone is paired, for a minute at most; then the page shown before comes back.
+ if(pairAt){lastInput=now;if(page!=Ble)pairAt=0;else if(blePaired()||now-pairAt>=60000){pairAt=0;page=pairFrom;dirty=true;}}
 #endif
  // A network found by the automatic search (NetFind.h): told once, the screen wakes.
  {static uint16_t netSeen=0;auto& s=netfind::state;if(s.found!=netSeen){netSeen=s.found;if(s.best!=255){auto& r=s.results[s.best];

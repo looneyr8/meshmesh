@@ -1415,7 +1415,7 @@ function renderSettings(){
 // Apps of the device's screen menu (firmware "apps" setting, src/Apps.cpp): IDs separated by spaces, "-" before one
 // hides it; "{NAME id id}" is a folder ("_" for the spaces of its name, "games" the games folder in the interface
 // language), "-{NAME ...}" hides the folder with its apps. Settings stay at the top level and shown.
-const APP_NAMES={chats:['chat',L('Чаты')],map:['pin',L('Карта')],nodes:['mesh',L('Узлы')],nav:['compass',L('Навигация')],connect:['wifi',L('Связь')],radar:['radar',L('Радар')],health:['pulse',L('Модули')],settings:['gear',L('Настройки')],solitaire:['cards',L('Косынка')],chess:['chess',L('Шахматы')],checkers:['checkers',L('Шашки')],sea:['ship',L('Морской бой')],pet:['paw',L('Питомец')],dice:['dice',L('Кости')],quick:['send',L('Быстрая отправка')],people:['tally',L('Быстрый счётчик')],wardrive:['tower',L('Вардрайв')],gps:['compass','GPS'],wifi:['wifi','Wi-Fi'],ble:['ble','Bluetooth']};
+const APP_NAMES={chats:['chat',L('Чаты')],map:['pin',L('Карта')],nodes:['mesh',L('Узлы')],nearby:['radar',L('Рядом')],nav:['compass',L('Навигация')],connect:['wifi',L('Связь')],radar:['radar',L('Радар')],health:['pulse',L('Модули')],settings:['gear',L('Настройки')],solitaire:['cards',L('Косынка')],chess:['chess',L('Шахматы')],checkers:['checkers',L('Шашки')],sea:['ship',L('Морской бой')],pet:['paw',L('Питомец')],dice:['dice',L('Кости')],quick:['send',L('Быстрая отправка')],people:['tally',L('Быстрый счётчик')],wardrive:['tower',L('Вардрайв')],gps:['compass','GPS'],wifi:['wifi','Wi-Fi'],ble:['ble','Bluetooth']};
 let appsDraft=[],appsEdit=-1,appsArmed=-1;
 const isFolder=x=>x.folder!==undefined,APPS_BYTES=240; // the firmware keeps 255 bytes; "set {JSON}" over Bluetooth takes 255 in all
 function appsParse(t){const out=[];let open=null;
@@ -1607,6 +1607,7 @@ function fields(page){const h=heltec();return page==='radio'?[
  ...config.double_back===undefined?[]:[{k:'double_back',n:L('Двойной клик — назад'),h:L('Как в штатной MeshCore; одиночный клик срабатывает на 0,4 с позже'),t:'sw'}],
  ...h||config.lock_details===undefined?[]:[{k:'lock_details',n:L('Экран блокировки'),h:L('Соперник и ход в шахматах, отправитель сообщения'),t:'sel',o:[[true,L('Подробно')],[false,L('Скрыто')]]}],
  ...absent(5)?[]:[{k:'gps',n:extGps()?L('Внешний GPS'):L('Приёмник GPS'),h:L('Питание приёмника'),t:'sw'}],
+ ...absent(5)||config.share_position===undefined?[]:[{k:'share_position',n:L('Передавать позицию соседям'),h:L('Каждые 10 минут, а на ходу через 50 м, но не чаще раза в минуту. Только в зоне прямой связи: ретрансляторы её не передают, но прочитать может любой, кто рядом'),t:'sw'}],
  {k:'utc_offset',n:L('Смещение UTC'),h:L('Местное время, шаг 15 минут'),t:'sel',o:utcOptions()},
  {k:'battery_volts',n:L('Батарея в строке'),h:L('Заряд батареи узла: на экране платы и в строке этой страницы'),t:'sel',o:[[false,L('Проценты')],[true,L('Вольты')]]}]}
 document.addEventListener('change',async e=>{const k=e.target.dataset.chpolicy;if(!k)return;try{await chanDo({action:'policy',channel:e.target.dataset.channel,[k]:Number(e.target.value)});await loadChans();render()}catch(error){notify(error.message,'bad')}});

@@ -7,6 +7,7 @@
 #include "BoardPins.h"
 #include "Channels.h"
 #include "Config.h"
+#include "ShareRule.h"
 #if defined(MM_RADIO_SX1262)
 using DeviceRadio=SX1262;
 #elif defined(MM_RADIO_SX1276)
@@ -53,6 +54,7 @@ struct Peer {
   float rssi=0,snr=0,latitude=0,longitude=0;
   uint8_t hops=0;bool position=false,heard=false;
   uint8_t publicKey[32]={},type=0,pathLength=255;
+  uint32_t positionAt=0; // when an advert brought the position, 0: it is from an earlier run
 };
 class MeshRadio {
  public:
@@ -126,7 +128,7 @@ class MeshRadio {
   bool probe=false; // a wardrive ping
   // Its region, fixed when queued (an app may choose another right after): scoped - with scopeKey.
   bool scoped=false;uint8_t scopeKey[16]={};} pending[4];
-  uint32_t sequence=0,autoHelloDue=0;
+  uint32_t sequence=0,autoHelloDue=0,shareCheck=0;ShareRule share;
   bool transmitting=false;
   uint8_t lastFrame[255]={};size_t lastFrameSize=0;
   uint32_t queue(const String& text,uint64_t destination,bool game,bool probe=false);

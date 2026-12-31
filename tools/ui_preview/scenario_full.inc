@@ -18,4 +18,35 @@ static void scenario(){
  key(0x86);for(int i=0;i<2;i++)tick();shot("xc4392-read");expect("read",on("\"unread\":0")&&top());
  meshRadio.ready=false;meshRadio.radioError=-2;meshRadio.dirty=true;shot("xc4392-fault");meshRadio.ready=true;
  config.role=RoleRepeater;meshRadio.dirty=true;shot("xc4392-repeater");expect("a repeater's home is centred",!top());config.role=RoleNormal;
+ meshRadio.dirty=true;tick();
+ // Pairing: the PIN by itself, over a message that has just come and with the screen off; the page before it afterwards.
+ config.dimAfter=30;for(int i=0;i<40;i++)tick();expect("the screen is off",uiScreenOff());
+ while(!on("\"page\":\"nodes\""))key(13);for(int i=0;i<40;i++)tick();expect("off on Nodes",uiScreenOff());
+ incoming("Alex","Hello",meshRadio.nodeId);pinAsked=true;shot("xc4392-pin");expect("the PIN on the lit screen",on("\"page\":\"ble\"")&&!uiScreenOff()&&top());
+ incoming("Alex","Over it?",meshRadio.nodeId);for(int i=0;i<3;i++)tick();shot("xc4392-pin-2");expect("nothing covers it",top());
+ for(int i=0;i<40;i++)tick();expect("it stays lit",on("\"page\":\"ble\"")&&!uiScreenOff());
+ pairDone=true;tick();expect("paired: back",on("\"page\":\"nodes\""));
+ pinAsked=true;tick();for(int i=0;i<62;i++)tick();expect("not paired within a minute: back",on("\"page\":\"nodes\""));
+ pinAsked=true;tick();key(13);expect("a press closes it",on("\"page\":\"nodes\""));
+ // Nearby: nodes by direction and distance, only with a GPS lock; the selected one advances by itself or stays.
+ auto look=[](const char* name){meshRadio.dirty=true;shot(name);};
+ config.dimAfter=0;auto& sky=hardware.gps;sky.location.valid=false;sky.sentences=0;config.gps=true;
+ for(unsigned i=0;i<meshRadio.peerCount;i++){auto& p=meshRadio.peers[i];p.position=false;p.positionAt=0;}
+ for(int i=0;i<10;i++)tick();
+ while(!on("\"page\":\"nearby\""))key(13);
+ look("xc4392-nearby-nogps");expect("nothing without a lock",on("\"nearby\":0")&&top());
+ sky.sentences=120;sky.satellites.v=5;look("xc4392-nearby-wait");
+ sky.location.valid=true;sky.location.la=-33.87;sky.location.lo=151.21;look("xc4392-nearby-empty");
+ auto place=[](int i,const char* name,int type,float metres,float deg,uint32_t age){auto& p=meshRadio.peers[i];strcpy(p.name,name);p.type=type;p.position=true;p.positionAt=age?fakeMillis-age:0;
+  p.latitude=-33.87f+metres*cosf(deg*M_PI/180)/111195;p.longitude=151.21f+metres*sinf(deg*M_PI/180)/(111195*cosf(33.87f*M_PI/180));};
+ place(0,"Manymesh-Node-3",1,420,48,120000);look("xc4392-nearby-one");expect("one node",on("\"nearby\":1")&&on("\"nearby_at\":0"));place(1,"Alex",1,480,205,60000);look("xc4392-nearby");
+ place(2,"Hill Repeater",2,12400,292,360000);place(3,"Repeater B",2,16500,20,400000);place(4,"Repeater D",2,18000,115,0);
+ uiKey(13);tick();while(!on("\"page\":\"nearby\""))key(13);expect("the nearest first",on("\"nearby_at\":0"));
+ for(int i=0;i<30&&!on("\"nearby_at\":2");i++)tick();expect("the next by itself",on("\"nearby_at\":2"));look("xc4392-nearby-far");
+ place(5,"Right here",1,4,10,1000);look("xc4392-nearby-close");uiKey(13);tick();while(!on("\"page\":\"nearby\""))key(13);look("xc4392-nearby-close");
+ key(0xa3);expect("a menu",on("\"menu\":true"));look("xc4392-nearby-menu");
+ key(13);key(0xa3);expect("sharing on",config.sharePosition);look("xc4392-nearby-shared");
+ key(0xa3);key(13);key(13);key(0xa3);for(int i=0;i<20;i++)tick();expect("stays on the node",on("\"nearby_at\":0"));
+ key(0xa3);key(13);key(0xa3);expect("sharing off",!config.sharePosition);for(int i=0;i<20;i++)tick();
+ while(!on("\"page\":\"gps\""))key(13);look("xc4392-gps");expect("GPS is centred",!top());
 }
