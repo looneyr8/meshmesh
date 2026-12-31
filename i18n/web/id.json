@@ -811,6 +811,7 @@
  "Комната MeshCore": "Room MeshCore",
  "Обычный: чаты, карты, радар": "Biasa: chat, peta, radar",
  "Сохранить настройки в файл или вернуть их": "Simpan pengaturan ke file atau pulihkan",
+ "Рядом": "Terdekat",
  "Введите название папки": "Masukkan nama folder",
  "В названии нельзя { } , и минус в начале": "Nama tidak boleh berisi { } , atau diawali tanda minus",
  "Название — не больше 23 байт": "Nama maksimal 23 byte",
@@ -950,6 +951,8 @@
  "Подробно": "Detail",
  "Приёмник GPS": "Penerima GPS",
  "Питание приёмника": "Daya penerima",
+ "Передавать позицию соседям": "Bagikan posisi ke sekitar",
+ "Каждые 10 минут и только в зоне прямой связи: ретрансляторы её не передают, но прочитать может любой, кто рядом": "Tiap 10 menit dan hanya dalam jangkauan langsung: repeater tidak meneruskannya, tetapi siapa pun di dekat dapat membacanya",
  "Смещение UTC": "Selisih UTC",
  "Местное время, шаг 15 минут": "Waktu lokal, langkah 15 menit",
  "Батарея в строке": "Baterai di bilah",
@@ -1013,7 +1016,6 @@
  "Прежние: {0}": "Sebelumnya: {0}",
  "Вернуть прежние": "Kembalikan yang sebelumnya",
  "Город или регион": "Kota atau wilayah",
- "Рядом": "Terdekat",
  "Справочник от {0}: {1}. ": "Katalog {0}: {1}. ",
  "территория|территории|территорий": {
   "other": "{n} wilayah"

@@ -6754,15 +6754,145 @@
   "ru": "Сбой",
   "text": "خطأ"
  },
- "3db01f89": {
-  "en": "Nearby",
-  "ru": "Рядом",
-  "text": "قريب"
- },
  "6484652e": {
   "en": "Unread",
   "ru": "Новых",
   "text": "جديد"
+ },
+ "efa65e0b": {
+  "en": "GPS OK",
+  "ru": "GPS есть",
+  "text": "GPS جاهز"
+ },
+ "f0a96091": {
+  "en": "No GPS lock",
+  "ru": "Нет GPS",
+  "text": "لا GPS"
+ },
+ "c077f004": {
+  "en": "old",
+  "ru": "давно",
+  "text": "قديم"
+ },
+ "6a51d789": {
+  "en": "No positions yet",
+  "ru": "Позиций ещё нет",
+  "text": "لا مواقع بعد"
+ },
+ "65e4edac": {
+  "en": "Waiting for GPS",
+  "ru": "Ожидание GPS",
+  "text": "انتظار GPS"
+ },
+ "e1097893": {
+  "en": "hold: share yours",
+  "ru": "держ: передать свою",
+  "text": "مطولاً: أرسل موقعك"
+ },
+ "34b27b92": {
+  "en": "Position fix",
+  "ru": "Позиция есть",
+  "text": "الموقع محدد"
+ },
+ "2f68d3a9": {
+  "en": "Old GPS date",
+  "ru": "Старая дата GPS",
+  "text": "تاريخ GPS قديم"
+ },
+ "7e2016f5": {
+  "en": "Searching sky",
+  "ru": "Поиск спутников",
+  "text": "بحث عن الأقمار"
+ },
+ "9ef6ab1a": {
+  "en": "No data from GPS",
+  "ru": "Нет данных GPS",
+  "text": "لا بيانات من GPS"
+ },
+ "8e5d78e6": {
+  "en": "Satellites ",
+  "ru": "Спутники ",
+  "text": "الأقمار "
+ },
+ "313721f1": {
+  "en": "Clock ",
+  "ru": "Часы ",
+  "text": "الساعة "
+ },
+ "60b9cc42": {
+  "en": "Access point off",
+  "ru": "Точка доступа выкл.",
+  "text": "نقطة الوصول مطفأة"
+ },
+ "90ea4994": {
+  "en": "Web chat and settings",
+  "ru": "Веб-чат и настройки",
+  "text": "دردشة ويب وإعدادات"
+ },
+ "8570bed8": {
+  "en": "Bluetooth off",
+  "ru": "Bluetooth выкл.",
+  "text": "Bluetooth مطفأ"
+ },
+ "3af56354": {
+  "en": "Secure pairing",
+  "ru": "Защищённое сопряжение",
+  "text": "اقتران آمن"
+ },
+ "e8ddba89": {
+  "en": "Battery: ",
+  "ru": "Батарея: ",
+  "text": "البطارية: "
+ },
+ "dbd2bbf3": {
+  "en": "volts",
+  "ru": "вольты",
+  "text": "فولت"
+ },
+ "8c5e57f9": {
+  "en": "percent",
+  "ru": "проценты",
+  "text": "نسبة"
+ },
+ "f3aac08e": {
+  "en": "Screen off: ",
+  "ru": "Гасить экран: ",
+  "text": "إطفاء الشاشة: "
+ },
+ "15bd3514": {
+  "en": "relayed ",
+  "ru": "переслано ",
+  "text": "معاد "
+ },
+ "85f563da": {
+  "en": "  rejected ",
+  "ru": "  откл. ",
+  "text": "  مرفوض "
+ },
+ "1e3e470a": {
+  "en": "up ",
+  "ru": "работа ",
+  "text": "تشغيل "
+ },
+ "df641ccb": {
+  "en": "  boot ",
+  "ru": "  загр. ",
+  "text": "  إقلاع "
+ },
+ "dbc2db80": {
+  "en": "OK: open  < >",
+  "ru": "OK: открыть  < >",
+  "text": "OK: فتح  < >"
+ },
+ "bde1b411": {
+  "en": "hold: open",
+  "ru": "держ: открыть",
+  "text": "مطولا: فتح"
+ },
+ "d4fa9ef2": {
+  "en": "click +1 hold-menu",
+  "ru": "клик +1 держ-меню",
+  "text": "نقرة +1 ضغط للقائمة"
  },
  "2a4aaf5e": {
   "en": "click-next hold-menu",
@@ -6909,6 +7039,16 @@
   "ru": "ч прм ",
   "text": "س استقبال "
  },
+ "17c4a94b": {
+  "en": " m ",
+  "ru": " м ",
+  "text": " م "
+ },
+ "45bbb2e4": {
+  "en": " km ",
+  "ru": " км ",
+  "text": " كم "
+ },
  "c1f1d7de": {
   "en": "phone",
   "ru": "телефон",
@@ -6963,6 +7103,11 @@
   "en": "Messages",
   "ru": "Сообщения",
   "text": "الرسائل"
+ },
+ "3db01f89": {
+  "en": "Nearby",
+  "ru": "Рядом",
+  "text": "قريب"
  },
  "6f228773": {
   "en": "Notifications",
@@ -7373,6 +7518,21 @@
   "ru": "Включить GPS",
   "text": "تشغيل GPS"
  },
+ "a945e03d": {
+  "en": "Auto share: ",
+  "ru": "Автопередача: ",
+  "text": "إرسال تلقائي: "
+ },
+ "811e37bb": {
+  "en": "Show in turn",
+  "ru": "По очереди",
+  "text": "عرض بالتناوب"
+ },
+ "d36636bb": {
+  "en": "Stay on this node",
+  "ru": "Держать этот узел",
+  "text": "ثبّت هذه العقدة"
+ },
  "ec253eb8": {
   "en": "Turn Wi-Fi off",
   "ru": "Выключить Wi-Fi",
@@ -7597,6 +7757,16 @@
   "en": "Not sent",
   "ru": "Не отправлено",
   "text": "لم يُرسل"
+ },
+ "1923463a": {
+  "en": "Every 10 min nearby",
+  "ru": "Рядом каждые 10 мин",
+  "text": "كل 10 د للقريبين"
+ },
+ "c7db4039": {
+  "en": "Auto share is off",
+  "ru": "Автопередача выкл.",
+  "text": "الإرسال التلقائي متوقف"
  },
  "5b16daae": {
   "en": "Needs a GPS fix",
@@ -7833,16 +8003,6 @@
   "ru": "сохранён, не слышен",
   "text": "محفوظ، لم يسمع"
  },
- "17c4a94b": {
-  "en": " m ",
-  "ru": " м ",
-  "text": " م "
- },
- "45bbb2e4": {
-  "en": " km ",
-  "ru": " км ",
-  "text": " كم "
- },
  "ffc12966": {
   "en": "has GPS position",
   "ru": "есть GPS-позиция",
@@ -7952,111 +8112,6 @@
   "en": "Wi-Fi and LoRa",
   "ru": "Wi-Fi и LoRa",
   "text": "Wi-Fi وLoRa"
- },
- "34b27b92": {
-  "en": "Position fix",
-  "ru": "Позиция есть",
-  "text": "الموقع محدد"
- },
- "2f68d3a9": {
-  "en": "Old GPS date",
-  "ru": "Старая дата GPS",
-  "text": "تاريخ GPS قديم"
- },
- "7e2016f5": {
-  "en": "Searching sky",
-  "ru": "Поиск спутников",
-  "text": "بحث عن الأقمار"
- },
- "9ef6ab1a": {
-  "en": "No data from GPS",
-  "ru": "Нет данных GPS",
-  "text": "لا بيانات من GPS"
- },
- "8e5d78e6": {
-  "en": "Satellites ",
-  "ru": "Спутники ",
-  "text": "الأقمار "
- },
- "313721f1": {
-  "en": "Clock ",
-  "ru": "Часы ",
-  "text": "الساعة "
- },
- "60b9cc42": {
-  "en": "Access point off",
-  "ru": "Точка доступа выкл.",
-  "text": "نقطة الوصول مطفأة"
- },
- "90ea4994": {
-  "en": "Web chat and settings",
-  "ru": "Веб-чат и настройки",
-  "text": "دردشة ويب وإعدادات"
- },
- "8570bed8": {
-  "en": "Bluetooth off",
-  "ru": "Bluetooth выкл.",
-  "text": "Bluetooth مطفأ"
- },
- "3af56354": {
-  "en": "Secure pairing",
-  "ru": "Защищённое сопряжение",
-  "text": "اقتران آمن"
- },
- "e8ddba89": {
-  "en": "Battery: ",
-  "ru": "Батарея: ",
-  "text": "البطارية: "
- },
- "dbd2bbf3": {
-  "en": "volts",
-  "ru": "вольты",
-  "text": "فولت"
- },
- "8c5e57f9": {
-  "en": "percent",
-  "ru": "проценты",
-  "text": "نسبة"
- },
- "f3aac08e": {
-  "en": "Screen off: ",
-  "ru": "Гасить экран: ",
-  "text": "إطفاء الشاشة: "
- },
- "15bd3514": {
-  "en": "relayed ",
-  "ru": "переслано ",
-  "text": "معاد "
- },
- "85f563da": {
-  "en": "  rejected ",
-  "ru": "  откл. ",
-  "text": "  مرفوض "
- },
- "1e3e470a": {
-  "en": "up ",
-  "ru": "работа ",
-  "text": "تشغيل "
- },
- "df641ccb": {
-  "en": "  boot ",
-  "ru": "  загр. ",
-  "text": "  إقلاع "
- },
- "dbc2db80": {
-  "en": "OK: open  < >",
-  "ru": "OK: открыть  < >",
-  "text": "OK: فتح  < >"
- },
- "bde1b411": {
-  "en": "hold: open",
-  "ru": "держ: открыть",
-  "text": "مطولا: فتح"
- },
- "d4fa9ef2": {
-  "en": "click +1 hold-menu",
-  "ru": "клик +1 держ-меню",
-  "text": "نقرة +1 ضغط للقائمة"
  },
  "a6f65ca6": {
   "en": "No storage: menu",
