@@ -208,6 +208,7 @@ String applySettings(JsonObjectConst v) {
       if(name=="russian"&&!v.containsKey("lang")&&(n||next.lang==LangRu))next.lang=n?LangRu:LangEn; // pages from before "lang": false leaves other languages alone
     } else return "ERR unknown setting: "+name;
   }
+  if(!bandFits(next.frequency,next.bandwidth)&&next.bandwidth>=62.5f&&next.bandwidth<=500)return "ERR the whole signal must fit the band: "+bandText(next.bandwidth);
   if(!next.valid())return "ERR invalid settings; frequency " MM_BAND_TEXT " MHz";
   if(!next.sameRadio(config.radio())){
     if(radioWrite==WriteTry){if(!config.trial.set())next.trial=config.radio();if(next.sameRadio(next.trial))next.trial=RadioProfile();}

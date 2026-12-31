@@ -58,7 +58,7 @@ about 9 KB (repeater) or 14 KB (room server) of internal memory. On these boards
 are verified only by building.
 
 The default radio parameters are shared (868.731 MHz, 62.5 kHz, SF8, CR4/6, 10 dBm), except
-`esp32s3_xc4392`, `xiao_s3_wio`, `rak4631` and `xiao_nrf52_wio`: 915.075 MHz, 125 kHz, SF9, CR4/5. Boards take 863–870 and 915–928 MHz (`include/Band.h`),
+`esp32s3_xc4392`, `xiao_s3_wio`, `rak4631` and `xiao_nrf52_wio`: 915.075 MHz, 125 kHz, SF9, CR4/5. Boards take 863–870 and 915–928 MHz with the whole signal inside: half the bandwidth and 10 kHz are kept free at each end (at 125 kHz, 915.073–927.927 MHz; `include/Band.h`),
 `esp32s3_xc4392` only 915–928. The firmware cannot tell which band a board's antenna and radio module are made for.
 Power limit: Station G2 — 19 dBm (amplifier output about 27 dBm; more at its input
 damages it), T-LoRa and XC4392 (SX1276) — 20 dBm, the rest — 22 dBm.

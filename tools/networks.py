@@ -58,9 +58,10 @@ def problems(c):
 
 
 def fits(r):
-    """A profile the boards can use (Config::valid): 863-870 or 915-928 MHz (include/Band.h), BW 62.5/125/250/500 kHz,
-    SF 7-12, CR 5-8."""
-    return (any(low <= r['frequency_hz'] <= high for low, high in ((863_000_000, 870_000_000), (915_000_000, 928_000_000))) and r['bandwidth_hz'] in (62_500, 125_000, 250_000, 500_000)
+    """A profile the boards can use (Config::valid): the whole signal and 10 kHz inside 863-870 or 915-928 MHz (include/Band.h),
+    BW 62.5/125/250/500 kHz, SF 7-12, CR 5-8."""
+    side = r['bandwidth_hz'] / 2 + 10_000
+    return (any(low + side <= r['frequency_hz'] <= high - side for low, high in ((863_000_000, 870_000_000), (915_000_000, 928_000_000))) and r['bandwidth_hz'] in (62_500, 125_000, 250_000, 500_000)
             and 7 <= r['sf'] <= 12 and 5 <= r['cr'] <= 8)
 
 
