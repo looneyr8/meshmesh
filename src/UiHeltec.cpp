@@ -362,8 +362,8 @@ void radioStep(int dir){
  auto& d=radioDraft;
  switch(radioRow){
  case RowFreq:{long k=lroundf(d.frequency*1000);
-  if(radioDigit==0)k=bandStep(k,dir*1000L,true);
-  else{long unit=radioDigit==1?100:radioDigit==2?10:1;int digit=k/unit%10;long next=k+((digit+dir+10)%10-digit)*unit;k=bandOf(next/1000.f)>=0?next:k/1000*1000;} // past the end: the band's last frequency
+  if(radioDigit==0)k=bandStep(k,dir*1000L,true,d.bandwidth);
+  else{long unit=radioDigit==1?100:radioDigit==2?10:1;int digit=k/unit%10;long next=k+((digit+dir+10)%10-digit)*unit;k=bandNearest(next,d.bandwidth);} // past the end: the last frequency that fits
   d.frequency=k/1000.f;break;}
  case RowBw:{const float bw[]={62.5f,125,250,500};int i=0;while(i<3&&d.bandwidth!=bw[i])i++;d.bandwidth=bw[(i+dir+4)%4];break;}
  case RowSf:d.sf=7+(d.sf-7+dir+6)%6;break;

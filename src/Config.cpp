@@ -12,8 +12,7 @@
 #include "App.h"
 Config config;
 bool Config::valid() const {
-  return bandOf(frequency)>=0 &&
-    (bandwidth==62.5f || bandwidth==125.0f || bandwidth==250.0f || bandwidth==500.0f) &&
+  return (bandwidth==62.5f || bandwidth==125.0f || bandwidth==250.0f || bandwidth==500.0f) && bandFits(frequency,bandwidth) &&
     sf>=7 && sf<=12 && cr>=5 && cr<=8 && power>=0 && power<=MM_MAX_POWER && hops<=7 && pathHash>=1 && pathHash<=3 && brightness>=10 &&
     (autoLock==0 || (autoLock>=30&&autoLock<=600)) && (dimAfter==0||(dimAfter>=10&&dimAfter<=600)) && utcOffset>=-720&&utcOffset<=840&&utcOffset%15==0 &&
     notifyLed<=2 && notifyWake<=2 && notifyPopup<=2 && strnlen(notifyWords,sizeof notifyWords)<sizeof notifyWords && meshmesh::validUtf8((const uint8_t*)notifyWords,strlen(notifyWords)) &&
@@ -68,6 +67,10 @@ void Config::load() {
   netAuto=p.getBool("net_auto",true);doubleBack=p.getBool("dbl_back",false);
   p.end();
   {Config c=*this;c.setRadio(previous);if(!previous.set()||!c.valid()||sameRadio(previous))previous=RadioProfile();}
+  // Up to 0.35.0 a frequency could sit on the edge of a band, with half the signal outside: such a board moves to the
+  // nearest frequency that fits and keeps its other settings.
+  if(!valid()){Config c=*this;c.frequency=bandNearest(lroundf(frequency*1000),bandwidth)/1000.f;
+    if(fabsf(c.frequency-frequency)<.3f&&c.valid()){Serial.printf("Frequency %.3f MHz is too close to the band edge; now %.3f MHz\n",frequency,c.frequency);frequency=c.frequency;}}
   if(!valid()) {frequency=MM_RADIO_FREQ;bandwidth=MM_RADIO_BW;sf=MM_RADIO_SF;cr=MM_RADIO_CR;power=10;hops=3;pathHash=2;strcpy(name,"Manymesh");region[0]=0;memset(regionKey,0,16);}
 }
 bool Config::save() {
