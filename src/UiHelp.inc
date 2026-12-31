@@ -63,14 +63,15 @@ bool key(int k){
   else if(k==13||k==0x82){if(helpStop)helpStop=0;else helpReading=help::reply()&&!helpReading;}
   return true;}
  if(helpAsk){
-  if(k==0xa5){helpAsk=0;helpStop=0;helpReading=false;if(!help::start(helpPractice))notice(meshRadio.ready?"No free channel":"Radio not ready");}
+  if(k==0xa3)helpArmed=true; // a new press: the one that opened this page never sends
+  else if(k==0xa5){if(!helpArmed)return true;helpAsk=0;helpStop=0;helpReading=false;if(!help::start(helpPractice))notice(meshRadio.ready?"No free channel":"Radio not ready");}
   else if(k==13||k==0x82||k==0x86)helpAsk=0;
   return true;}
  if(k==0xa4&&config.role==RoleNormal
 #if MM_DICE
   &&!diceTapOn()
 #endif
- ){menuOpen=rolePick=radioEdit=radioEditing=false;popupAt=chessPopupAt=0;helpShown=nullptr;helpPractice=false;helpAsk=millis()|1;return true;}
+ ){menuOpen=rolePick=radioEdit=radioEditing=false;popupAt=chessPopupAt=0;helpShown=nullptr;helpPractice=helpArmed=false;helpAsk=millis()|1;return true;}
  if(helpShown&&!menuOpen){
   if(k==13||k==0x82||k==0x86||(k==0xa3&&(helpShown->over||helpShown->practice)))helpShown=nullptr;
   else if(k==0xa3){menuOpen=true;menuIndex=0;menuAt=millis();}

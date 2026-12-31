@@ -65,7 +65,7 @@ uint32_t pairAt=0;int pairFrom=Home; // a phone waits for the pairing PIN since;
 #endif
 #if MM_HELP
 // The call for help (UiHelp.inc): asked since, "are you safe?" since, an answer read, another node's call on the screen.
-uint32_t helpAsk=0,helpStop=0;bool helpPractice=false,helpReading=false;help::Alert* helpShown=nullptr;
+uint32_t helpAsk=0,helpStop=0;bool helpPractice=false,helpArmed=false,helpReading=false;help::Alert* helpShown=nullptr;
 #endif
 uint32_t chessPopupAt=0,chessSeen=0,tourSeen=0,duelSeen=0;String chessPopupText; // chess, tournament and game news
 uint8_t newsKind=0; // the news shown: 0 chess or a tournament, 1+Duel::Kind checkers or sea battle
@@ -725,7 +725,7 @@ void run(Act a){
  case ActNearbyStay:nearbyStay=!nearbyStay;break;
 #endif
 #if MM_HELP
- case ActHelpAsk:case ActHelpTry:helpPractice=a==ActHelpTry;helpAsk=millis()|1;break;
+ case ActHelpAsk:case ActHelpTry:helpPractice=a==ActHelpTry;helpArmed=false;helpAsk=millis()|1;break;
  case ActHelpPublic:notice(help::setPublicMinutes(help::publicMinutes()?0:60)?help::publicMinutes()?"Public: hourly":"Public: every call":"Not saved");break;
  case ActHelpShow:helpShown=help::newest();break;
  case ActHelpAnswer:if(helpShown)notice(help::answer(*helpShown)?"Answer sent":"Busy, try again");break;

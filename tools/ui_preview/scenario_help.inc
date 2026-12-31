@@ -14,7 +14,7 @@
  step(25);expect("not answered: gone",!previewHelpAsk()&&!active()&&helpSent.empty());
  key(0xa4);key(13);expect("a click goes back",!previewHelpAsk()&&helpSent.empty());
  key(0xa4);key(0xa3);expect("a short hold does nothing",previewHelpAsk()&&!active());
- key(0xa5);expect("sent on both channels",active()&&helpSent.size()==2&&helpSent[0].to==emergency&&helpSent[1].to==meshmesh::Broadcast&&helpSent[0].plain&&!helpSent[0].local&&starts(helpSent[0],"NEED HELP! My position: -37.81234,144.96234 (GPS now)"));
+ key(0xa3);key(0xa5);expect("sent on both channels",active()&&helpSent.size()==2&&helpSent[0].to==emergency&&helpSent[1].to==meshmesh::Broadcast&&helpSent[0].plain&&!helpSent[0].local&&starts(helpSent[0],"NEED HELP! My position: -37.81234,144.96234 (GPS now)"));
  expect("the signed position too",hellos==1);key(0xa4);expect("the same press held on does nothing",active()&&!previewHelpStop());
  shot("xc4392-help-first");while(!uiScreenOff())step(1);expect("dark to save power",active());key(13);expect("a press wakes it",!uiScreenOff()&&active());
  step(300);expect("not reached: every 2 minutes, with the region in turn",helpSent.size()>=4&&!helpSent[2].plain&&helpSent[3].plain&&helpSent[2].to==emergency);
@@ -34,7 +34,7 @@
  key(0xa5);before=helpSent.size();key(0xa5);expect("all clear on both",!active()&&helpSent.size()==before+2&&starts(helpSent[before],"ALL CLEAR."));step(1000);expect("three times, then quiet",helpSent.size()==before+6);
  // Practice: its own channel, no repeaters, over by itself.
  sky.location.valid=true;before=helpSent.size();unsigned hello=hellos;uiKey(0x86);key(0xa3);shot("xc4392-help-menu");key(13);key(13);key(0xa3);shot("xc4392-help-practice-ask");expect("practice asks",previewHelpAsk()&&previewHelpPractice());
- key(0xa5);shot("xc4392-help-practice");step(400);bool own=helpSent.size()>before;for(size_t i=before;i<helpSent.size();i++)if(helpSent[i].to!=practice||!helpSent[i].local||helpSent[i].text.find("NEED HELP")!=std::string::npos)own=false;
+ key(0xa5);expect("the press that chose it does not send",previewHelpAsk()&&!active()&&helpSent.size()==before);key(0xa3);key(0xa5);shot("xc4392-help-practice");step(400);bool own=helpSent.size()>before;for(size_t i=before;i<helpSent.size();i++)if(helpSent[i].to!=practice||!helpSent[i].local||helpSent[i].text.find("NEED HELP")!=std::string::npos)own=false;
  expect("practice stays on its own channel, in direct range, and ends",own&&!active()&&helpSent.size()==before+6&&hellos==hello&&starts(helpSent.back(),"TEST over."));
  {auto was=helpSent.size();meshRadio.removeChannel(practice);while(meshRadio.channelCount<channels::Max)meshRadio.createChannel(("x"+std::to_string(meshRadio.channelCount)).c_str()),meshRadio.channelList[meshRadio.channelCount-1].id+=meshRadio.channelCount;
   expect("no room: practice refuses rather than use another channel",!start(true)&&helpSent.size()==was);meshRadio.removeChannel(emergency);while(meshRadio.channelCount<channels::Max){meshRadio.channelList[meshRadio.channelCount]=meshRadio.channelList[1];meshRadio.channelList[meshRadio.channelCount].id+=99;meshRadio.channelCount++;}
