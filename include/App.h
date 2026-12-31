@@ -55,6 +55,7 @@ bool webRadarActive();bool uiRadarPage();
 String webRadarCommand(const String& line); // "radar web" and "radar do {JSON}"
 
 uint32_t blePin();
-#if defined(MM_NRF52)
 bool blePairing(); // a phone has just asked for the PIN (told once): the screen shows it
+#if !defined(MM_NRF52)
+bool blePaired();  // the pairing it asked for has succeeded (told once)
 #endif

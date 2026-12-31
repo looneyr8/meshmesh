@@ -6639,6 +6639,21 @@
   "ru": "Новых",
   "text": "未读"
  },
+ "2a4aaf5e": {
+  "en": "click-next hold-menu",
+  "ru": "клик-далее держ-меню",
+  "text": "单击-下一项 长按-菜单"
+ },
+ "a8a8a9c7": {
+  "en": "click-roll hold-menu",
+  "ru": "клик-бросок держ-меню",
+  "text": "点击掷骰 长按菜单"
+ },
+ "c48efc8e": {
+  "en": "click-next hold-send",
+  "ru": "клик-выбор держ-слать",
+  "text": "点击选择 长按发送"
+ },
  "dde5c0b7": {
   "en": "Radio TX error",
   "ru": "Ошибка передачи",
@@ -7912,21 +7927,6 @@
   "en": "click +1 hold-menu",
   "ru": "клик +1 держ-меню",
   "text": "点击+1 长按菜单"
- },
- "2a4aaf5e": {
-  "en": "click-next hold-menu",
-  "ru": "клик-далее держ-меню",
-  "text": "单击-下一项 长按-菜单"
- },
- "a8a8a9c7": {
-  "en": "click-roll hold-menu",
-  "ru": "клик-бросок держ-меню",
-  "text": "点击掷骰 长按菜单"
- },
- "c48efc8e": {
-  "en": "click-next hold-send",
-  "ru": "клик-выбор держ-слать",
-  "text": "点击选择 长按发送"
  },
  "a6f65ca6": {
   "en": "No storage: menu",

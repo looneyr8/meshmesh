@@ -83,6 +83,13 @@ class AppCallbacks:public NimBLECharacteristicCallbacks {
  }
 };
 AppCallbacks appCallbacks;
+// Called on the Bluetooth task; uiTick() shows the PIN. A bonded phone is let in without the first call.
+volatile bool pinAsked=false,pairDone=false;
+class PairingCallbacks:public NimBLEServerCallbacks {
+ uint32_t onPassKeyRequest() override {pinAsked=true;return pinCode;}
+ void onAuthenticationComplete(ble_gap_conn_desc* desc) override {if(desc->sec_state.encrypted&&desc->sec_state.authenticated)pairDone=true;}
+};
+PairingCallbacks pairingCallbacks;
 // The advert of stock MeshCore (its service, "MeshCore-<name>" in the scan response): MeshCore apps find the board
 // by the name. The MeshMesh app finds it by the "MM" mark in the manufacturer data (company ID 0xFFFF: no company);
 // our own service still answers.
@@ -110,6 +117,8 @@ String webRadarCommand(const String& line){
 bool portalActive() {return wifiOn;}String portalPassword() {return password;}
 bool bleActive() {return bluetoothOn;}
 uint32_t blePin() {return pinCode;}
+bool blePairing() {if(!pinAsked)return false;pinAsked=false;return true;}
+bool blePaired() {if(!pairDone)return false;pairDone=false;return true;}
 String connectionCredentials() {
   StaticJsonDocument<512> d;d["wifi"]=wifiOn;d["ssid"]="MM-"+meshRadio.idText(meshRadio.nodeId).substring(6);
   d["password"]=password;d["ip"]="192.168.4.1";if(internet.online())d["lan_ip"]=internet.address();d["ble"]=bluetoothOn;
@@ -194,9 +203,11 @@ void bleToggle() {
     commands=xQueueCreate(4,sizeof(BleCommand));appFrames=xQueueCreate(4,sizeof(AppFrame));
     if(!commands||!appFrames){if(commands)vQueueDelete(commands);if(appFrames)vQueueDelete(appFrames);commands=nullptr;appFrames=nullptr;meshRadio.event="BLE: insufficient RAM";return;}
     String name="Manymesh "+meshRadio.idText(meshRadio.nodeId).substring(6);NimBLEDevice::init(name.c_str());NimBLEDevice::setDeviceName(name.c_str()); // the radar may have started the stack unnamed
-    NimBLEDevice::setSecurityAuth(true,true,true);NimBLEDevice::setSecurityIOCap(BLE_HS_IO_DISPLAY_ONLY);NimBLEDevice::setSecurityPasskey(pinCode);
+    NimBLEDevice::setSecurityAuth(true,true,true);NimBLEDevice::setSecurityIOCap(BLE_HS_IO_DISPLAY_ONLY);
+    // The library's own passkey stays at its default, 123456: only then does it ask PairingCallbacks for the PIN, and
+    // that call is the one sign that a phone waits for it.
     if(!b){
-      b=NimBLEDevice::createServer();NimBLEService* s=b->createService("7a9e0001-98bd-4d56-89a8-c4eab4179010");
+      b=NimBLEDevice::createServer();b->setCallbacks(&pairingCallbacks,false);NimBLEService* s=b->createService("7a9e0001-98bd-4d56-89a8-c4eab4179010");
       bleTx=s->createCharacteristic("7a9e0003-98bd-4d56-89a8-c4eab4179010",NIMBLE_PROPERTY::READ|NIMBLE_PROPERTY::READ_AUTHEN|NIMBLE_PROPERTY::NOTIFY);
       auto rx=s->createCharacteristic("7a9e0002-98bd-4d56-89a8-c4eab4179010",NIMBLE_PROPERTY::WRITE|NIMBLE_PROPERTY::WRITE_AUTHEN);
       rx->setCallbacks(&bleCallbacks);s->start();

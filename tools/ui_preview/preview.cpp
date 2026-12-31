@@ -32,6 +32,7 @@ String Config::keyHex() const{return String("00");}bool Config::setKey(const Str
 static bool wifiOn=false,bleOn=false;
 bool portalActive(){return wifiOn;}String portalPassword(){return "preview-pass";}void portalToggle(){wifiOn=!wifiOn;}
 bool bleActive(){return bleOn;}void bleToggle(){bleOn=!bleOn;}uint32_t blePin(){return 123456;}
+static bool pinAsked=false,pairDone=false;bool blePairing(){bool v=pinAsked;pinAsked=false;return v;}bool blePaired(){bool v=pairDone;pairDone=false;return v;}
 // Repeater and room sessions (src/Remote.inc): fake answers, set up with the nodes below.
 namespace remote{Session sessions[MaxSessions];Trace trace;
 Session* find(uint64_t id){for(auto& x:sessions)if(x.id&&x.id==id)return &x;return nullptr;}

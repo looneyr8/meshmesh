@@ -58,6 +58,9 @@ bool appPage(){
 bool appClosed(){return appPage()&&!appOpen;}
 uint32_t drawAt=0,lastInput=0,menuAt=0,actionAt=0,popupAt=0,ledAt=0,pingAt=0,pingedSamples=0;String action;
 inline __attribute__((always_inline)) void led(bool on){if(pins::led>=0)digitalWrite(pins::led,on?pins::ledOn:!pins::ledOn);}
+#if !defined(MM_NRF52)
+uint32_t pairAt=0;int pairFrom=Home; // a phone waits for the pairing PIN since; the page to go back to
+#endif
 uint32_t chessPopupAt=0,chessSeen=0,tourSeen=0,duelSeen=0;String chessPopupText; // chess, tournament and game news
 uint8_t newsKind=0; // the news shown: 0 chess or a tournament, 1+Duel::Kind checkers or sea battle
 ChatMessage incomingPopup{};uint8_t ledPattern=0;
@@ -864,6 +867,7 @@ void drawFolderMono(){
 #if defined(MM_FULL_HOME)
 #include "UiFull.inc"
 bool logoShown=false;uint32_t logoAt=0;
+bool fullPin(){return page==Ble&&pairAt&&!menuOpen;}
 bool fullHome(){return page==Home&&config.role==RoleNormal;} // a server's home stays the 128x64 one with its passwords
 #endif
 void draw(){
@@ -875,6 +879,9 @@ void draw(){
  if(composing){drawCompose();return;}
 #endif
  c.fillScreen(0);const ChatMessage* last=&incomingPopup;
+#if !defined(MM_NRF52)
+ if(pairAt)popupAt=chessPopupAt=0; // nothing covers the PIN
+#endif
 #if defined(MM_FULL_HOME)
  if(fullHome())popupAt=0; // this page shows the new message itself
 #endif
@@ -883,6 +890,7 @@ void draw(){
  if(chessPopupAt&&millis()-chessPopupAt<8000){drawChessPopup();hardware.flush();return;}
  chessPopupAt=0;String title;
 #if defined(MM_FULL_HOME)
+ if(fullPin()){full::drawPin();return;}
  if(fullHome()){full::drawHome();return;}
 #endif
  switch(page){
@@ -1084,6 +1092,9 @@ static void uiKeyNow(int key){
 #endif
  if(powerOffPending())return; // the screen says it is turning off
  lastInput=millis();dirty=true;
+#if !defined(MM_NRF52)
+ if(pairAt){pairAt=0;page=pairFrom;return;} // a press closes the PIN
+#endif
  if(screenOff){screenOff=false;hardware.brightness(config.brightness); // the first press only wakes the panel
 #if !defined(MM_JOYSTICK)
   if(!appOpen||(page!=DicePage&&page!=PeoplePage)) // an open dice/count page also acts on the waking press
@@ -1181,9 +1192,16 @@ void uiTick(){
   }else if(config.notifyFailed&&(e.kind==notifications::TxError||e.kind==notifications::Unconfirmed)){ledAt=now;ledPattern=3;notice(e.kind==notifications::TxError?t("Radio TX error","Ошибка передачи"):channels::isChannel(e.message.destination)?t("No repeat heard","Повтор не услышан"):t("Delivery not confirmed","Доставка не подтверждена"));}
   if(wake){if(screenOff){screenOff=false;hardware.brightness(config.brightness);}lastInput=now;}
  }
-#if defined(MM_NRF52)
- // A phone asks for the pairing PIN: the Bluetooth page shows it, also on a board without a button.
- if(blePairing()){page=Ble;menuOpen=rolePick=rolePickBoot=false;if(screenOff){screenOff=false;hardware.brightness(config.brightness);}lastInput=now;dirty=true;}
+ // A phone asks for the pairing PIN: the Bluetooth page shows it over anything else, also on a board without a button.
+ if(blePairing()){
+#if !defined(MM_NRF52)
+  blePaired(); // an earlier one
+  if(!pairAt)pairFrom=page;pairAt=now?now:1;
+#endif
+  page=Ble;menuOpen=rolePick=rolePickBoot=radioEdit=false;popupAt=chessPopupAt=0;if(screenOff){screenOff=false;hardware.brightness(config.brightness);}lastInput=now;dirty=true;}
+#if !defined(MM_NRF52)
+ // The PIN stays lit until the phone is paired, for a minute at most; then the page shown before comes back.
+ if(pairAt){lastInput=now;if(page!=Ble)pairAt=0;else if(blePaired()||now-pairAt>=60000){pairAt=0;page=pairFrom;dirty=true;}}
 #endif
  // A network found by the automatic search (NetFind.h): told once, the screen wakes.
  {static uint16_t netSeen=0;auto& s=netfind::state;if(s.found!=netSeen){netSeen=s.found;if(s.best!=255){auto& r=s.results[s.best];

@@ -18,4 +18,14 @@ static void scenario(){
  key(0x86);for(int i=0;i<2;i++)tick();shot("xc4392-read");expect("read",on("\"unread\":0")&&top());
  meshRadio.ready=false;meshRadio.radioError=-2;meshRadio.dirty=true;shot("xc4392-fault");meshRadio.ready=true;
  config.role=RoleRepeater;meshRadio.dirty=true;shot("xc4392-repeater");expect("a repeater's home is centred",!top());config.role=RoleNormal;
+ meshRadio.dirty=true;tick();
+ // Pairing: the PIN by itself, over a message that has just come and with the screen off; the page before it afterwards.
+ config.dimAfter=30;for(int i=0;i<40;i++)tick();expect("the screen is off",uiScreenOff());
+ while(!on("\"page\":\"nodes\""))key(13);for(int i=0;i<40;i++)tick();expect("off on Nodes",uiScreenOff());
+ incoming("Alex","Hello",meshRadio.nodeId);pinAsked=true;shot("xc4392-pin");expect("the PIN on the lit screen",on("\"page\":\"ble\"")&&!uiScreenOff()&&top());
+ incoming("Alex","Over it?",meshRadio.nodeId);for(int i=0;i<3;i++)tick();shot("xc4392-pin-2");expect("nothing covers it",top());
+ for(int i=0;i<40;i++)tick();expect("it stays lit",on("\"page\":\"ble\"")&&!uiScreenOff());
+ pairDone=true;tick();expect("paired: back",on("\"page\":\"nodes\""));
+ pinAsked=true;tick();for(int i=0;i<62;i++)tick();expect("not paired within a minute: back",on("\"page\":\"nodes\""));
+ pinAsked=true;tick();key(13);expect("a press closes it",on("\"page\":\"nodes\""));
 }

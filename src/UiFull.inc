@@ -36,6 +36,16 @@ void tile(int x,const String& label,unsigned value,uint16_t back,uint16_t ink,ui
  int w=width(n,bold);say(x+4,57,fitted(label,62-10-w,tiny),tiny,ink);sayRight(x+59,58,n,bold,number);
 }
 const ChatMessage* lastReceived(){for(int i=int(meshRadio.historyCount)-1;i>=0;i--)if(!meshRadio.history[i].outgoing)return &meshRadio.history[i];return nullptr;}
+// A phone waits for the PIN.
+void drawPin(){
+ Target target;auto& c=*hardware.canvas;c.fillScreen(ColBar);
+ auto centre=[](int y,const String& value,const uint8_t* f,uint16_t color){String s=fitted(value,124,f);say((128-width(s,f))/2,y,s,f,color);};
+ centre(16,"Bluetooth",bold,ColInfo);centre(33,bleName(),tiny,ColDim);
+ c.fillRoundRect(0,44,128,46,4,ColCard);String pin(blePin());useFont(digits);hardware.font.setForegroundColor(ColInk);
+ hardware.font.setCursor((128-hardware.font.getUTF8Width(pin.c_str()))/2,79);hardware.font.print(pin);
+ centre(110,"PIN",bold,ColAccent);
+ hardware.flushFull();
+}
 void drawHome(){
  {Target target;auto& c=*hardware.canvas;c.fillScreen(ColBar);
   say(2,9,fitted(config.name,124,tiny),tiny,ColAccent);
