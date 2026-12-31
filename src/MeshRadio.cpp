@@ -3,6 +3,7 @@
 #endif
 #include "MeshRadio.h"
 #include "Notifications.h"
+#include "Help.h"
 #include "ChannelPolicy.h"
 #include "Config.h"
 #include "Hardware.h"
@@ -160,7 +161,11 @@ class MeshCoreBackend:public BaseChatMesh {
  ChatMessage m;m.source=source;m.destination=dest;m.timestamp=uint32_t(time(nullptr));m.session=stamp;m.route=packet->isRouteFlood()?ChatMessage::RouteFlood:ChatMessage::RouteDirect;m.hops=hops;
   // A flood packet carries the repeaters it passed; a direct one arrives with its path consumed.
   if(packet->isRouteFlood())keepPath(m,packet->path_len,packet->path);m.signal=true;m.snr=int8_t(constrain(lroundf(owner.lastSnr*4),-128,127));m.rssi=int16_t(lroundf(owner.lastRssi));m.heard=1;{uint8_t h[MAX_HASH_SIZE];packet->calculatePacketHash(h);memcpy(&m.packet,h,4);}
- mesh::Utils::sha256((uint8_t*)&m.id,4,(const uint8_t*)text,n);copyUtf8(m.name,name,sizeof(m.name));copyUtf8(m.text,text,sizeof(m.text));owner.addMessage(m);notifications::incoming(m);owner.event="New message from "+String(m.name);return true;}
+ mesh::Utils::sha256((uint8_t*)&m.id,4,(const uint8_t*)text,n);copyUtf8(m.name,name,sizeof(m.name));copyUtf8(m.text,text,sizeof(m.text));owner.addMessage(m);notifications::incoming(m);
+#if MM_HELP
+ help::incoming(m);
+#endif
+ owner.event="New message from "+String(m.name);return true;}
  void updateContact(const ContactInfo& c,bool heard,uint8_t hops=255){ // hops 255: not known, kept
   if(!meshmesh::validUtf8((const uint8_t*)c.name,strnlen(c.name,sizeof(c.name)))){owner.rejected++;return;}
   uint64_t id=aliasOf(c.id.pub_key);Peer* p=owner.contact(id);if(!p){if(owner.peerCount>=MAX_CONTACTS)return;p=&owner.peers[owner.peerCount++];*p={};p->id=id;}
@@ -351,7 +356,7 @@ class MeshCoreBackend:public BaseChatMesh {
     if(viaPath){sendDirect(packet,c->out_path,c->out_path_len);wait.due=millis()+calcDirectTimeoutMillisFor(airtime,c->out_path_len);}else{floodKey(packet,0,wait.scoped,wait.scopeKey);wait.due=millis()+calcFloodTimeoutMillisFor(airtime);}}
   }
   if(!packet)return false;
-  if(::channels::isChannel(wait.message.destination)){uint8_t hash[8];packet->calculatePacketHash(hash);memcpy(&wait.hash,hash,4);wait.route[0]=ChatMessage::RouteFlood;wait.hops[0]=255;floodKey(packet,0,wait.scoped,wait.scopeKey);wait.due=millis()+45000;}
+  if(::channels::isChannel(wait.message.destination)){uint8_t hash[8];packet->calculatePacketHash(hash);memcpy(&wait.hash,hash,4);wait.route[0]=ChatMessage::RouteFlood;wait.hops[0]=255;if(wait.local)sendZeroHop(packet);else floodKey(packet,0,wait.scoped,wait.scopeKey);wait.due=millis()+45000;}
   {Peer* p=::channels::isChannel(wait.message.destination)?nullptr:owner.contact(wait.message.destination);ContactInfo* c=p&&wait.route[attempt]==ChatMessage::RouteDirect?lookupContactByPubKey(p->publicKey,32):nullptr;
    owner.track(wait,attempt,false,c?c->out_path_len:255,c?c->out_path:nullptr);}wait.started=true;wait.attempts++;return true;
  }
@@ -457,6 +462,12 @@ bool MeshRadio::sendPosition(){if(!config.gps||!hardware.gpsFix()){event="GPS: w
 bool MeshRadio::sendMessage(const String& text,uint64_t destination){return queue(text,destination,false);}
 uint32_t MeshRadio::sendGame(const String& text,uint64_t destination){return channels::isChannel(destination)?0:queue(text,destination,true);}
 uint32_t MeshRadio::sendProbe(const String& text,uint64_t channel){return channels::isChannel(channel)?queue(text,channel,true,true):0;}
+uint32_t MeshRadio::sendHelp(const String& text,uint64_t channel,bool local,bool plain){
+ uint32_t id=channels::isChannel(channel)?queue(text,channel,false):0;if(!id)return 0;
+ // Every other one carries the node's own region, also on a channel without one.
+ for(auto& p:pending)if(p.active&&p.message.id==id){p.local=local;if(plain)p.scoped=false;else if(!p.scoped&&config.region[0]){p.scoped=true;memcpy(p.scopeKey,config.regionKey,16);}}
+ return id;
+}
 uint32_t MeshRadio::queue(const String& text,uint64_t destination,bool game,bool probe){
  size_t n=text.length();if(!ready||!core||!config.bootCounter||!n||n>messageLimit(destination)||!meshmesh::validUtf8((const uint8_t*)text.c_str(),n)||!destination||destination==nodeId){event="Message: invalid or radio offline";dirty=true;return false;}
  if(channels::isChannel(destination)){if(channelIndex(destination)<0){event="Not a joined channel";dirty=true;return false;}}

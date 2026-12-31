@@ -20,6 +20,7 @@
 #include "People.h"
 #include "Wardrive.h"
 #include "Duel.h"
+#include "Help.h"
 #include "Emoji.h"
 #include <algorithm>
 #include <math.h>
@@ -61,6 +62,10 @@ uint32_t drawAt=0,lastInput=0,menuAt=0,actionAt=0,popupAt=0,ledAt=0,pingAt=0,pin
 inline __attribute__((always_inline)) void led(bool on){if(pins::led>=0)digitalWrite(pins::led,on?pins::ledOn:!pins::ledOn);}
 #if !defined(MM_NRF52)
 uint32_t pairAt=0;int pairFrom=Home; // a phone waits for the pairing PIN since; the page to go back to
+#endif
+#if MM_HELP
+// The call for help (UiHelp.inc): asked since, "are you safe?" since, an answer read, another node's call on the screen.
+uint32_t helpAsk=0,helpStop=0;bool helpPractice=false,helpReading=false;help::Alert* helpShown=nullptr;
 #endif
 uint32_t chessPopupAt=0,chessSeen=0,tourSeen=0,duelSeen=0;String chessPopupText; // chess, tournament and game news
 uint8_t newsKind=0; // the news shown: 0 chess or a tournament, 1+Duel::Kind checkers or sea battle
@@ -191,9 +196,19 @@ String distanceText(float metres,float bearing){
 // The Nearby page: nodes with a known position, the nearest first. The selected one changes by itself, or stays.
 struct NearbyNode {const Peer* peer;float metres,bearing;};
 uint64_t nearbyId=0;uint32_t nearbyAt=0;bool nearbyStay=false;
+#if MM_HELP
+const help::Alert* helpAt(const char* name){for(unsigned i=0;i<help::MaxAlerts;i++){auto& a=help::alerts()[i];if(a.name[0]&&!a.over&&a.position.known&&!strcmp(a.name,name))return &a;}return nullptr;}
+#endif
 unsigned nearbyNodes(NearbyNode* out){unsigned n=0;
  for(unsigned i=0;i<meshRadio.peerCount;i++){NearbyNode e={&meshRadio.peers[i],0,0};if(!distanceTo(*e.peer,e.metres,e.bearing))continue;
+#if MM_HELP
+  if(helpAt(e.peer->name))continue; // shown where the call says it is
+#endif
   unsigned j=n++;for(;j&&out[j-1].metres>e.metres;j--)out[j]=out[j-1];out[j]=e;}
+#if MM_HELP
+ for(unsigned i=0;i<help::MaxAlerts;i++){auto& a=help::alerts()[i];NearbyNode e={&a.peer,0,0};if(!a.name[0]||a.over||n>=MAX_CONTACTS||!distanceTo(a.peer,e.metres,e.bearing))continue;
+  unsigned j=n++;for(;j&&out[j-1].metres>e.metres;j--)out[j]=out[j-1];out[j]=e;}
+#endif
  return n;}
 int nearbyShown(const NearbyNode* list,unsigned n){
  if(!n)return -1;int at=-1;for(unsigned i=0;i<n;i++)if(list[i].peer->id==nearbyId)at=i;
@@ -465,7 +480,7 @@ unsigned wdOrder(unsigned* order,const wardrive::Repeater*& list){unsigned n=war
 // Actions: a screen with one action runs it on hold; several open a menu.
 enum Act {ActFormat,ActJoin,ActJoinHeard,ActWrite,ActChess,ActChessOpen,ActChessNext,ActCheckers,ActSea,ActDuelOpen,ActDuelNext,ActSound,ActRole,ActForward,ActAdvert,ActReplyOk,ActReplyAck,ActOlder,ActNewer,ActNextNode,ActNodeOk,ActResetPath,ActGps,ActPosition,ActWifi,ActBle,ActLanguage,ActBattery,ActScreen,ActContrast,ActSelfTest,ActHoming,ActNextSignal,ActStopHoming,ActResetPeak,ActCsiBeacon,ActCsiSensor,ActCalibrate,ActPetCuddle,ActPetFeed,ActPetHeal,ActPetEgg,ActPetDeath,ActPetAdopt,ActPetRelease,
   ActPeopleMinus,ActPeopleNext,ActPeopleAdd,ActPeopleDelete,ActPeopleReset,ActPeopleBle,ActPeopleWifi,ActPeopleWindow,ActPeopleRssi,ActPeoplePersonal,ActPeopleClear,ActPeopleExit,ActQuick,ActNotify,ActNotifyLed,ActNotifyWake,ActNotifyPopup,ActNotifyFailed,ActPowerOff,ActRadio,ActDiceRoll,ActDiceSaved,ActDiceNextSaved,ActDiceCount,ActDiceType,ActDiceMod,ActDiceHero,ActDiceMode,ActDiceGridMore,ActDiceGridFive,ActDiceGridRow,ActDiceGridType,ActDiceThreshold,
-  ActDicePlus1,ActDiceMinus1,ActDicePlus5,ActDiceMinus5,ActDiceNextCounter,ActDiceAddCounter,ActDiceTap,ActDiceAct,ActDicePrevBlock,ActDiceAccept,ActDiceDecline,ActDiceExit,ActRemoteLogin,ActRemoteStatus,ActTrace,ActWardriveRun,ActWardrivePing,ActWardriveView,ActWardriveNets,ActDoubleBack,ActShareAuto,ActNearbyStay,ActClose};
+  ActDicePlus1,ActDiceMinus1,ActDicePlus5,ActDiceMinus5,ActDiceNextCounter,ActDiceAddCounter,ActDiceTap,ActDiceAct,ActDicePrevBlock,ActDiceAccept,ActDiceDecline,ActDiceExit,ActRemoteLogin,ActRemoteStatus,ActTrace,ActWardriveRun,ActWardrivePing,ActWardriveView,ActWardriveNets,ActDoubleBack,ActShareAuto,ActNearbyStay,ActHelpAsk,ActHelpTry,ActHelpPublic,ActHelpShow,ActHelpAnswer,ActHelpMap,ActClose};
 constexpr unsigned MenuMax=14;
 #if MM_DICE
 #include "UiDiceCompact.inc"
@@ -476,15 +491,25 @@ String channelTag(uint64_t id){const channels::Channel* c=meshRadio.channel(id);
 String messageText(const ChatMessage& m){String name;uint8_t key[16];return channels::parseLink(m.text,name,key)?t("Invitation to channel ","Приглашение в канал ")+name:String(m.text);}
 void joinedNotice(MeshRadio::ChannelResult r,const String& name){notice(r==MeshRadio::ChannelAdded?t("Joined ","Вступили: ")+name:r==MeshRadio::ChannelExists?t("Already in ","Уже в канале ")+name:r==MeshRadio::ChannelFull?t("8 channels at most","Не больше 8 каналов"):t("Not joined","Не удалось вступить"));}
 unsigned actions(Act* out){
+#if MM_HELP
+ if(helpShown){out[0]=ActHelpAnswer;if(helpShown->position.known){out[1]=ActHelpMap;out[2]=ActClose;return 3;}out[1]=ActClose;return 2;}
+#endif
  unsigned n=0;switch(page){
  case Home:
+#if MM_HELP
+  if(help::newest())out[n++]=ActHelpShow;
+#endif
   // Storage left by another firmware: on the nRF52 the settings live there (nothing is saved or sent
   // without it); on the ESP32 the key, settings and contacts are in NVS, the history and games are not kept.
   if(!hardware.fsOk)out[n++]=ActFormat;
 #if defined(MM_JOYSTICK)
   if(config.role==RoleNormal)out[n++]=ActWrite;
 #endif
-  out[n++]=ActAdvert;if(config.role!=RoleNormal){out[n++]=ActForward;out[n++]=ActRole;}break;
+  out[n++]=ActAdvert;if(config.role!=RoleNormal){out[n++]=ActForward;out[n++]=ActRole;}
+#if MM_HELP
+  else{out[n++]=ActHelpAsk;out[n++]=ActHelpTry;out[n++]=ActHelpPublic;}
+#endif
+  break;
  case Messages:
   {String name;uint8_t key[16];const ChatMessage* m=shownMessage();if(m&&channels::parseLink(m->text,name,key)&&!meshRadio.channel(channels::idOf(key)))out[n++]=ActJoin;}
   if(heardTag())out[n++]=ActJoinHeard;
@@ -602,6 +627,10 @@ String actName(Act a){
  case ActOlder:return t("Older message","Предыдущее");case ActNewer:return t("Newer message","Следующее");case ActNextNode:return t("Next node","Следующий узел");case ActNodeOk:return t("Send: OK","Написать: OK");case ActResetPath:return t("Reset path","Сбросить путь");
  case ActRemoteLogin:{Peer* p=shownNode();return p&&remote::saved(p->id)?t("Log in","Войти"):t("Log in as guest","Войти гостем");}case ActRemoteStatus:return t("Server status","Статус сервера");case ActTrace:return t("Trace route","Трассировка");
  case ActGps:return config.gps?t("Turn GPS off","Выключить GPS"):t("Turn GPS on","Включить GPS");case ActPosition:return t("Share position","Передать позицию");
+#if MM_HELP
+ case ActHelpAsk:return "Need help...";case ActHelpTry:return "Practice help call";case ActHelpPublic:return help::publicMinutes()?"Public: once an hour":"Public: every call";
+ case ActHelpShow:return "Show the help call";case ActHelpAnswer:return "I can help";case ActHelpMap:return "Show on Nearby";
+#endif
  case ActShareAuto:return t("Auto share: ","Автопередача: ")+(config.sharePosition?t("on","вкл"):t("off","выкл"));
 #if defined(MM_FULL_HOME)
  case ActNearbyStay:return nearbyStay?t("Show in turn","По очереди"):t("Stay on this node","Держать этот узел");
@@ -694,6 +723,13 @@ void run(Act a){
  case ActGps:notice(applyOne("gps",!config.gps).startsWith("OK")?"GPS: "+String(config.gps?t("on","вкл"):t("off","выкл")):t("Radio busy, retry","Радио занято, повторите"));break;
 #if defined(MM_FULL_HOME)
  case ActNearbyStay:nearbyStay=!nearbyStay;break;
+#endif
+#if MM_HELP
+ case ActHelpAsk:case ActHelpTry:helpPractice=a==ActHelpTry;helpAsk=millis()|1;break;
+ case ActHelpPublic:notice(help::setPublicMinutes(help::publicMinutes()?0:60)?help::publicMinutes()?"Public: hourly":"Public: every call":"Not saved");break;
+ case ActHelpShow:helpShown=help::newest();break;
+ case ActHelpAnswer:if(helpShown)notice(help::answer(*helpShown)?"Answer sent":"Busy, try again");break;
+ case ActHelpMap:if(helpShown){nearbyId=helpShown->peer.id;nearbyAt=millis();nearbyStay=true;helpShown=nullptr;showPage(NearbyPage);}break;
 #endif
  case ActShareAuto:notice(applyOne("share_position",!config.sharePosition).startsWith("OK")?config.sharePosition?t("Auto share is on","Автопередача вкл."):t("Auto share is off","Автопередача выкл."):t("Radio busy, retry","Радио занято, повторите"));break;
  case ActPosition:notice(meshRadio.sendPosition()?t("Position shared","Позиция передана"):t("Needs a GPS fix","Нужна позиция GPS"));break;
@@ -910,6 +946,9 @@ void drawFolderMono(){
 #endif
 #if defined(MM_FULL_HOME)
 #include "UiFull.inc"
+#if MM_HELP
+#include "UiHelp.inc"
+#endif
 bool logoShown=false;uint32_t logoAt=0;
 bool fullPin(){return page==Ble&&pairAt&&!menuOpen;}
 bool fullHome(){return page==Home&&config.role==RoleNormal;} // a server's home stays the 128x64 one with its passwords
@@ -918,7 +957,11 @@ void draw(){
 #if defined(MM_HIRES)
  hi::draw();return; // T114: its own drawing at 240x135
 #endif
- auto& c=*hardware.canvas;if(powerOffPending()){drawOff();return;}if(rolePick){drawRolePick();return;}if(radioEdit){drawRadioEdit();return;}
+ auto& c=*hardware.canvas;if(powerOffPending()){drawOff();return;}
+#if MM_HELP
+ if(helpUi::draw())return;
+#endif
+ if(rolePick){drawRolePick();return;}if(radioEdit){drawRadioEdit();return;}
 #if defined(MM_JOYSTICK)
  if(composing){drawCompose();return;}
 #endif
@@ -1099,6 +1142,9 @@ void joystickKey(int key){
 // for a second one, so with the option on a single click acts that much later. Counting keeps clicks immediate.
 static constexpr uint32_t DoubleMs=400;static uint32_t clickAt=0;
 static bool fastClicks(){
+#if MM_HELP
+ if(help::active()||helpAsk||helpShown)return true;
+#endif
 #if MM_DICE
  if(diceTapOn())return true;
 #endif
@@ -1148,6 +1194,9 @@ static void uiKeyNow(int key){
 #if defined(MM_JOYSTICK)
  if(radioEdit){radioJoystick(key==0xb5,key==0xb6,key==0xb4,key==0xb7,key==13||key==0xa3,key==0x86||key==0x82);return;}
  joystickKey(key);return;
+#endif
+#if MM_HELP
+ if(helpUi::key(key))return;
 #endif
  if(radioEdit){radioButton(key==13||key==0x82,key==0xa3);return;}
  if(rolePick){if(key==0x86){rolePick=false;return;}if(key==13||key==0x82){roleSel=(roleSel+1)%RoleCount;rolePickBoot=false;return;}
@@ -1218,6 +1267,9 @@ if(page==Signals){d["radar_selected"]=shownSignal();d["csi_role"]=radar.csi;}
 #endif
  String s;serializeJson(d,s);return s;}
 bool uiScreenOff(){return screenOff;}
+#if defined(MM_UI_PREVIEW)&&MM_HELP
+bool previewHelpAsk(){return helpAsk;}bool previewHelpStop(){return helpStop;}bool previewHelpPractice(){return helpPractice;}const help::Alert* previewHelpShown(){return helpShown;}
+#endif
 void uiFarewell(){farewell=true;screenOff=false;hardware.brightness(config.brightness);draw();}
 void uiTick(){
  uint32_t now=millis();
@@ -1235,11 +1287,17 @@ void uiTick(){
 #if MM_DICE
    counting=counting||page==DicePage;
 #endif
+#if MM_HELP
+   counting=counting||help::active()||helpAsk||helpShown; // nor over a call for help
+#endif
    if(!counting&&notifications::enabled(notifications::mode(e.message,config.notifyPopup,2),e.mention)){popupAt=now;menuOpen=false;}
    hardware.beep();dirty=true;
   }else if(config.notifyFailed&&(e.kind==notifications::TxError||e.kind==notifications::Unconfirmed)){ledAt=now;ledPattern=3;notice(e.kind==notifications::TxError?t("Radio TX error","Ошибка передачи"):channels::isChannel(e.message.destination)?t("No repeat heard","Повтор не услышан"):t("Delivery not confirmed","Доставка не подтверждена"));}
   if(wake){if(screenOff){screenOff=false;hardware.brightness(config.brightness);}lastInput=now;}
  }
+#if MM_HELP
+ helpUi::tick(now);
+#endif
  // A phone asks for the pairing PIN: the Bluetooth page shows it over anything else, also on a board without a button.
  if(blePairing()){
 #if !defined(MM_NRF52)

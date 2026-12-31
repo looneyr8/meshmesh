@@ -102,6 +102,8 @@ class MeshRadio {
   uint32_t sendGame(const String& text,uint64_t destination); // message ID for delivery, 0 when refused
   // A wardrive ping (Wardrive.h): a channel message kept out of the history; its packet hash goes to wardrive.
   uint32_t sendProbe(const String& text,uint64_t channel);
+  // A call for help (Help.h): a channel message; local: not passed on by repeaters; plain: without a region. Its ID, 0 when refused.
+  uint32_t sendHelp(const String& text,uint64_t channel,bool local,bool plain);
   bool sendHello();bool sendPosition();bool selfTest();
   String diagnosticFrame() const;bool diagnosticIngest(const uint8_t* data,size_t size);
   uint32_t diagnosticRx=0;bool busy() const;void cancelPending();void restoreHistory();void trimHistory();
@@ -126,6 +128,7 @@ class MeshRadio {
   // app: sent for a companion app, which retries itself: one attempt with its timestamp and attempt byte.
   bool app=false;uint8_t appAttempt=0;
   bool probe=false; // a wardrive ping
+  bool local=false; // zero hop: repeaters do not pass it on
   // Its region, fixed when queued (an app may choose another right after): scoped - with scopeKey.
   bool scoped=false;uint8_t scopeKey[16]={};} pending[4];
   uint32_t sequence=0,autoHelloDue=0,shareCheck=0;ShareRule share;

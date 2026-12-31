@@ -2,6 +2,10 @@
 // the home page drawn over the whole screen. The other pages stay the 128x64 interface centred on it (Hardware::flush).
 #include "Logo.h"
 #include "Version.h"
+#if MM_HELP
+namespace helpUi {bool homeLine();}
+static bool helpLine(){return helpUi::homeLine();}
+#endif
 namespace full {
 constexpr uint32_t LogoMs=2000;                      // the logo stays at least this long, also when the board starts faster
 const uint8_t* const tiny=u8g2_font_6x12_t_cyrillic;
@@ -22,14 +26,14 @@ void drawLogo(){
  hardware.flushFull();
 }
 // Up to three rows of 20 columns; a longer text turns a page every four seconds.
-void message(const String& value,uint16_t color){
+void message(const String& value,uint16_t color,int top=93){
  constexpr unsigned Cols=20,Rows=3;String rows[24];unsigned at=0,count=0;
  while(at<value.length()&&count<24){unsigned n=0,end=at,space=0;
   while(end<value.length()&&value[end]!='\n'){unsigned next=end;uint32_t cp=utf8Next(value,next);if(n+glyphCells(cp)>Cols)break;n+=glyphCells(cp);end=next;if(cp==' ')space=end;}
   if(end<value.length()&&value[end]!='\n'&&value[end]!=' '&&space>at)end=space;
   rows[count++]=value.substring(at,end);at=end;if(at<value.length()&&(value[at]=='\n'||value[at]==' '))at++;}
  unsigned pages=(count+Rows-1)/Rows,first=pages>1?(millis()/4000)%pages*Rows:0;
- for(unsigned i=first;i<count&&i<first+Rows;i++)say(6,93+(i-first)*14,rows[i],body,color);
+ for(unsigned i=first;i<count&&i<first+Rows;i++)say(6,top+(i-first)*14,rows[i],body,color);
 }
 void tile(int x,const String& label,unsigned value,uint16_t back,uint16_t ink,uint16_t number){
  String n=value>99?String("99+"):String(value);hardware.canvas->fillRoundRect(x,45,62,17,3,back);
@@ -56,6 +60,9 @@ void overlay(){
 }
 void drawHome(){
  {Target target;auto& c=*hardware.canvas;c.fillScreen(ColBar);
+#if MM_HELP
+  if(!helpLine())
+#endif
   say(2,9,fitted(config.name,124,tiny),tiny,ColAccent);
   useFont(digits);hardware.font.setForegroundColor(ColInk);hardware.font.setCursor(2,39);hardware.font.print(clockText(time(nullptr)));
   uint16_t state=meshRadio.ready?ColGood:ColBad;c.fillCircle(84,20,3,state);
@@ -87,12 +94,13 @@ void drawNearby(){
   auto dot=[&](unsigned i){const NearbyNode& e=list[i];const Peer& p=*e.peer;bool in=e.metres<=range,chosen=int(i)==sel;float a=e.bearing*float(M_PI)/180,q=in?R*e.metres/range:R;
    int x=X+lroundf(q*sinf(a)),y=Y-lroundf(q*cosf(a));uint16_t k=!p.positionAt||millis()-p.positionAt>1800000?ColFaint:p.type==1?ColGood:ColViolet;
    if(!in){c.fillRect(x-1,y-1,3,3,k);return;}
-   if(chosen){c.drawLine(X,Y,x,y,ColWarn);c.fillCircle(x,y,5,ColBar);c.drawCircle(x,y,5,ColWarn);}
-   if(p.type==1)c.fillCircle(x,y,3,k);else c.fillRect(x-2,y-2,5,5,k);};
+   bool call=p.id>>56==0xFE;if(call)k=ColBad; // a call for help (Help.h)
+   if(chosen){uint16_t mark=call?ColBad:ColWarn;c.drawLine(X,Y,x,y,mark);c.fillCircle(x,y,call?7:5,ColBar);c.drawCircle(x,y,call?7:5,mark);}
+   if(p.type==1)c.fillCircle(x,y,call?4:3,k);else c.fillRect(x-2,y-2,5,5,k);};
   for(unsigned i=0;i<n;i++)if(int(i)!=sel)dot(i);
   c.fillTriangle(X,Y-5,X-4,Y+4,X+4,Y+4,ColInk);if(sel>=0)dot(sel); // the selected one over the rest, also right beside this node
   c.fillRoundRect(0,102,128,26,3,ColCard);
-  if(sel>=0){const NearbyNode& e=list[sel];c.fillRect(0,105,2,20,ColWarn);say(6,113,fitted(e.peer->name,120,tiny),tiny,ColInk);
+  if(sel>=0){const NearbyNode& e=list[sel];bool call=e.peer->id>>56==0xFE;c.fillRect(0,105,2,20,call?ColBad:ColWarn);say(6,113,fitted((call?"HELP ":"")+String(e.peer->name),120,tiny),tiny,call?ColBad:ColInk);
    say(6,125,e.metres<10?"< 10"+t(" m"," м"):distanceText(e.metres,e.bearing),bold,ColWarn); // GPS cannot tell a direction so close
    sayRight(125,125,e.peer->positionAt?ago(millis()-e.peer->positionAt):t("old","давно"),tiny,ColDim);}
   else{String a=fix?t("No positions yet","Позиций ещё нет"):!config.gps?t("GPS off","GPS выключен"):hardware.gps.passedChecksum()?t("Waiting for GPS","Ожидание GPS"):t("No data from GPS","Нет данных GPS"),

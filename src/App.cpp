@@ -12,6 +12,7 @@
 #include "MeshRadio.h"
 #include "Hardware.h"
 #include "Maps.h"
+#include "Help.h"
 #include "Navigation.h"
 #include "Radar.h"
 #include "Internet.h"
@@ -295,6 +296,9 @@ String executeCommand(const String& input) {
   if(line.startsWith("wardrive log "))return wardrive::log(line.substring(13));
   if(line=="people")return people::json();
   if(line.startsWith("people do ")){StaticJsonDocument<256>d;if(deserializeJson(d,line.substring(10))||!d.is<JsonObject>())return "ERR people JSON";return people::command(d.as<JsonObjectConst>());}
+#if MM_HELP
+  if(line=="needhelp"||line.startsWith("needhelp "))return help::command(line);
+#endif
   if(line=="quick")return quickSend::json();
   if(line.startsWith("quick do ")){StaticJsonDocument<512>d;if(deserializeJson(d,line.substring(9))||!d.is<JsonObject>())return "ERR quick do {JSON}";return quickSend::command(d.as<JsonObjectConst>());}
   if(line=="messages")return messagesJson();

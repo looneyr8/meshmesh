@@ -6674,6 +6674,26 @@
   "ru": "Флот расставлен заново",
   "text": "Flota rozstawiona od nowa"
  },
+ "c077f004": {
+  "en": "old",
+  "ru": "давно",
+  "text": "dawno"
+ },
+ "6a51d789": {
+  "en": "No positions yet",
+  "ru": "Позиций ещё нет",
+  "text": "Brak pozycji"
+ },
+ "65e4edac": {
+  "en": "Waiting for GPS",
+  "ru": "Ожидание GPS",
+  "text": "Czekam na GPS"
+ },
+ "e1097893": {
+  "en": "hold: share yours",
+  "ru": "держ: передать свою",
+  "text": "trzymaj: wyślij"
+ },
  "0dd82ebd": {
   "en": "Fault",
   "ru": "Сбой",
@@ -6694,25 +6714,145 @@
   "ru": "Нет GPS",
   "text": "Brak GPS"
  },
- "c077f004": {
-  "en": "old",
-  "ru": "давно",
-  "text": "dawno"
+ "64af19bb": {
+  "en": "queued",
+  "ru": "очередь",
+  "text": "kolejka"
  },
- "6a51d789": {
-  "en": "No positions yet",
-  "ru": "Позиций ещё нет",
-  "text": "Brak pozycji"
+ "3e507c74": {
+  "en": "sent",
+  "ru": "отправл.",
+  "text": "wysłano"
  },
- "65e4edac": {
-  "en": "Waiting for GPS",
-  "ru": "Ожидание GPS",
-  "text": "Czekam na GPS"
+ "1a03858e": {
+  "en": "delivered",
+  "ru": "доставл.",
+  "text": "doręczono"
  },
- "e1097893": {
-  "en": "hold: share yours",
-  "ru": "держ: передать свою",
-  "text": "trzymaj: wyślij"
+ "470fbe82": {
+  "en": "no ACK",
+  "ru": "нет ACK",
+  "text": "bez ACK"
+ },
+ "ae85b1ad": {
+  "en": "They appear here",
+  "ru": "Здесь появятся входящие",
+  "text": "Pojawią się tutaj"
+ },
+ "7bde9e87": {
+  "en": "saved, not heard",
+  "ru": "сохранён, не слышен",
+  "text": "zapisany, niesłyszany"
+ },
+ "ffc12966": {
+  "en": "has GPS position",
+  "ru": "есть GPS-позиция",
+  "text": "ma pozycję GPS"
+ },
+ "43fdd0de": {
+  "en": "No nodes heard",
+  "ru": "Узлы пока не найдены",
+  "text": "Nie słychać węzłów"
+ },
+ "c5158996": {
+  "en": "hold: announce",
+  "ru": "держите: объявить",
+  "text": "trzym: ogłoś"
+ },
+ "c24c5141": {
+  "en": "Motion CSI",
+  "ru": "Движение CSI",
+  "text": "Ruch CSI"
+ },
+ "9251c97f": {
+  "en": "no Wi-Fi: AP on?",
+  "ru": "нет Wi-Fi: точка?",
+  "text": "brak Wi-Fi: AP wł.?"
+ },
+ "fe400256": {
+  "en": "no beacon",
+  "ru": "нет маяка",
+  "text": "bez nadajn."
+ },
+ "a173713a": {
+  "en": "CSI frozen",
+  "ru": "CSI стоит",
+  "text": "CSI stoi"
+ },
+ "79585709": {
+  "en": "calibrating",
+  "ru": "калибровка",
+  "text": "kalibracja"
+ },
+ "5257b1c1": {
+  "en": "still",
+  "ru": "тихо",
+  "text": "spokój"
+ },
+ "e2d6f9c5": {
+  "en": " / thr ",
+  "ru": " / порог ",
+  "text": " / próg "
+ },
+ "d63281b7": {
+  "en": "/s",
+  "ru": "/с",
+  "text": "/s"
+ },
+ "f7ade58d": {
+  "en": "lost",
+  "ru": "потерян",
+  "text": "utracony"
+ },
+ "5712c851": {
+  "en": "no signal",
+  "ru": "нет сигнала",
+  "text": "brak sygnału"
+ },
+ "a8dee5ea": {
+  "en": "stronger",
+  "ru": "теплее",
+  "text": "cieplej"
+ },
+ "cf670717": {
+  "en": "weaker",
+  "ru": "холоднее",
+  "text": "zimniej"
+ },
+ "1f607748": {
+  "en": "steady",
+  "ru": "ровно",
+  "text": "równo"
+ },
+ "dbf59bc7": {
+  "en": " pkts",
+  "ru": " пак.",
+  "text": " pak."
+ },
+ "dbdadd08": {
+  "en": "CSI beacon ",
+  "ru": "Маяк CSI ",
+  "text": "Nadajnik CSI "
+ },
+ "d3312a44": {
+  "en": "Beacon on",
+  "ru": "Маяк включён",
+  "text": "Nadajnik wł."
+ },
+ "11ec7a8e": {
+  "en": "hold: switch off",
+  "ru": "держите: выключить",
+  "text": "trzym: wyłącz"
+ },
+ "fcc3ce37": {
+  "en": "BLE and LoRa",
+  "ru": "BLE и LoRa",
+  "text": "BLE i LoRa"
+ },
+ "ccdf2191": {
+  "en": "Wi-Fi and LoRa",
+  "ru": "Wi-Fi и LoRa",
+  "text": "Wi-Fi i LoRa"
  },
  "34b27b92": {
   "en": "Position fix",
@@ -7894,146 +8034,6 @@
   "en": "  relay on",
   "ru": "  ретрансляция",
   "text": "  przekazywanie"
- },
- "64af19bb": {
-  "en": "queued",
-  "ru": "очередь",
-  "text": "kolejka"
- },
- "3e507c74": {
-  "en": "sent",
-  "ru": "отправл.",
-  "text": "wysłano"
- },
- "1a03858e": {
-  "en": "delivered",
-  "ru": "доставл.",
-  "text": "doręczono"
- },
- "470fbe82": {
-  "en": "no ACK",
-  "ru": "нет ACK",
-  "text": "bez ACK"
- },
- "ae85b1ad": {
-  "en": "They appear here",
-  "ru": "Здесь появятся входящие",
-  "text": "Pojawią się tutaj"
- },
- "7bde9e87": {
-  "en": "saved, not heard",
-  "ru": "сохранён, не слышен",
-  "text": "zapisany, niesłyszany"
- },
- "ffc12966": {
-  "en": "has GPS position",
-  "ru": "есть GPS-позиция",
-  "text": "ma pozycję GPS"
- },
- "43fdd0de": {
-  "en": "No nodes heard",
-  "ru": "Узлы пока не найдены",
-  "text": "Nie słychać węzłów"
- },
- "c5158996": {
-  "en": "hold: announce",
-  "ru": "держите: объявить",
-  "text": "trzym: ogłoś"
- },
- "c24c5141": {
-  "en": "Motion CSI",
-  "ru": "Движение CSI",
-  "text": "Ruch CSI"
- },
- "9251c97f": {
-  "en": "no Wi-Fi: AP on?",
-  "ru": "нет Wi-Fi: точка?",
-  "text": "brak Wi-Fi: AP wł.?"
- },
- "fe400256": {
-  "en": "no beacon",
-  "ru": "нет маяка",
-  "text": "bez nadajn."
- },
- "a173713a": {
-  "en": "CSI frozen",
-  "ru": "CSI стоит",
-  "text": "CSI stoi"
- },
- "79585709": {
-  "en": "calibrating",
-  "ru": "калибровка",
-  "text": "kalibracja"
- },
- "5257b1c1": {
-  "en": "still",
-  "ru": "тихо",
-  "text": "spokój"
- },
- "e2d6f9c5": {
-  "en": " / thr ",
-  "ru": " / порог ",
-  "text": " / próg "
- },
- "d63281b7": {
-  "en": "/s",
-  "ru": "/с",
-  "text": "/s"
- },
- "f7ade58d": {
-  "en": "lost",
-  "ru": "потерян",
-  "text": "utracony"
- },
- "5712c851": {
-  "en": "no signal",
-  "ru": "нет сигнала",
-  "text": "brak sygnału"
- },
- "a8dee5ea": {
-  "en": "stronger",
-  "ru": "теплее",
-  "text": "cieplej"
- },
- "cf670717": {
-  "en": "weaker",
-  "ru": "холоднее",
-  "text": "zimniej"
- },
- "1f607748": {
-  "en": "steady",
-  "ru": "ровно",
-  "text": "równo"
- },
- "dbf59bc7": {
-  "en": " pkts",
-  "ru": " пак.",
-  "text": " pak."
- },
- "dbdadd08": {
-  "en": "CSI beacon ",
-  "ru": "Маяк CSI ",
-  "text": "Nadajnik CSI "
- },
- "d3312a44": {
-  "en": "Beacon on",
-  "ru": "Маяк включён",
-  "text": "Nadajnik wł."
- },
- "11ec7a8e": {
-  "en": "hold: switch off",
-  "ru": "держите: выключить",
-  "text": "trzym: wyłącz"
- },
- "fcc3ce37": {
-  "en": "BLE and LoRa",
-  "ru": "BLE и LoRa",
-  "text": "BLE i LoRa"
- },
- "ccdf2191": {
-  "en": "Wi-Fi and LoRa",
-  "ru": "Wi-Fi и LoRa",
-  "text": "Wi-Fi i LoRa"
  },
  "a6f65ca6": {
   "en": "No storage: menu",

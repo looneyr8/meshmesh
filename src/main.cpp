@@ -1,6 +1,7 @@
 #if defined(MM_NRF52)
 #pragma GCC optimize("Os") // 1 MB flash: the start-up and the USB commands are not speed-critical (the rest of our nRF52 code is -O2)
 #endif
+#include "Help.h"
 #include "Version.h"
 #include <Arduino.h>
 #include "App.h"
@@ -183,7 +184,11 @@ void appSetup() {
 #if !defined(MM_NO_WIFI)
   internet.begin(); // a server keeps Wi-Fi for the device page only
 #endif
-  quickSend::begin();people::begin();wardrive::begin();BOOT("navigation");navigation.begin();BOOT("portal");portalBegin();BOOT("ui");uiBegin();
+  quickSend::begin();
+#if MM_HELP
+  help::begin();
+#endif
+  people::begin();wardrive::begin();BOOT("navigation");navigation.begin();BOOT("portal");portalBegin();BOOT("ui");uiBegin();
   // Bluetooth left on comes back after a restart (power, RESET, auto-reset of a USB-UART bridge), unless the restart was a crash.
 #if !defined(MM_EMULATOR) // QEMU has no radio
   {esp_reset_reason_t r=esp_reset_reason();if(config.bleOn&&r!=ESP_RST_PANIC&&r!=ESP_RST_INT_WDT&&r!=ESP_RST_TASK_WDT&&r!=ESP_RST_WDT){BOOT("ble");bleToggle();}}
@@ -197,7 +202,11 @@ void appLoop() {
 #if !defined(MM_NO_WIFI)
   internet.tick();
 #endif
-  maps.tick();navigation.tick();radar.tick();people::tick();wardrive::tick();notifications::tick();creature.tick();dicer.tick();
+  maps.tick();navigation.tick();radar.tick();people::tick();wardrive::tick();notifications::tick();
+#if MM_HELP
+  help::tick();
+#endif
+  creature.tick();dicer.tick();
   int key=hardware.readKey();if(key){powerWake();uiKey(key);}
 #if defined(MM_BOARD_TDECK)
   {int x=0,y=0;char touch=hardware.readTouch(x,y);if(touch){powerWake();uiTouch(touch,x,y);}}
