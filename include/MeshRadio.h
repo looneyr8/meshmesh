@@ -8,6 +8,7 @@
 #include "Channels.h"
 #include "Config.h"
 #include "ShareRule.h"
+#include "TxTest.h"
 #if defined(MM_RADIO_SX1262)
 using DeviceRadio=SX1262;
 #elif defined(MM_RADIO_SX1276)
@@ -104,6 +105,10 @@ class MeshRadio {
   uint32_t sendProbe(const String& text,uint64_t channel);
   // A call for help (Help.h): a channel message; local: not passed on by repeaters; plain: without a region. Its ID, 0 when refused.
   uint32_t sendHelp(const String& text,uint64_t channel,bool local,bool plain);
+  // For testing only (TxTest.h): an unmodulated carrier on the set frequency at the set power. "" when it started, else
+  // why not. It ends by itself; nothing is received or sent meanwhile, queued messages go after it.
+  String startTxTest(unsigned seconds=0);void stopTxTest();TxTest txTest;
+  bool txTestHot() const; // the set power is one the transceiver may only use 1 % of the time
   bool sendHello();bool sendPosition();bool selfTest();
   String diagnosticFrame() const;bool diagnosticIngest(const uint8_t* data,size_t size);
   uint32_t diagnosticRx=0;bool busy() const;void cancelPending();void restoreHistory();void trimHistory();

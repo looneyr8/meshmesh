@@ -15,7 +15,7 @@ if [ "$BOARD" = gat562 ];then DEF="$DEF -DMM_HELTEC_V4=1 -DMM_COMPACT=1 -DMM_JOY
 # T114: the one-button 128x64 interface drawn at 240x135 on the colour TFT (HiresCanvas), without Wi-Fi.
 if [ "$BOARD" = t114 ];then DEF="$DEF -DMM_HELTEC_V4=1 -DMM_COMPACT=1 -DMM_HIRES=1 -DMM_NO_WIFI=1";SRC=$ROOT/src/UiHeltec.cpp;fi
 # The PCB nodes with the XC3726: the 128x64 interface centred on 128x128, the logo and the home page over the whole screen.
-if [ "$BOARD" = xc4392 ];then DEF="$DEF -DMM_HELTEC_V4=1 -DMM_COMPACT=1 -DMM_PANEL_SSD1351=1 -DMM_FULL_HOME=1";SRC=$ROOT/src/UiHeltec.cpp;fi
+if [ "$BOARD" = xc4392 ];then DEF="$DEF -DMM_HELTEC_V4=1 -DMM_COMPACT=1 -DMM_PANEL_SSD1351=1 -DMM_FULL_HOME=1 -DMM_TX_TEST=1";SRC=$ROOT/src/UiHeltec.cpp;fi
 INC="-I$ROOT/tools/ui_preview/shim -I$ROOT/include -I$ROOT/lib/MeshProtocol -I$LIB/ArduinoJson/src -I$LIB/Adafruit\ GFX\ Library -I$LIB/U8g2_for_Adafruit_GFX/src"
 B=$(mktemp -d)
 cc -c -O1 -w "$LIB/U8g2_for_Adafruit_GFX/src/u8g2_fonts.c" -o "$B/fonts.o"

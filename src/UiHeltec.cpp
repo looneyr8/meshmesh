@@ -67,6 +67,10 @@ uint32_t pairAt=0;int pairFrom=Home; // a phone waits for the pairing PIN since;
 // The call for help (UiHelp.inc): asked since, "are you safe?" since, an answer read, another node's call on the screen.
 uint32_t helpAsk=0,helpStop=0;bool helpPractice=false,helpArmed=false,helpReading=false;help::Alert* helpShown=nullptr;
 #endif
+#if MM_TX_TEST && defined(MM_FULL_HOME)
+#define MM_TX_TEST_PAGE 1
+uint32_t txTestAsk=0;bool txTestArmed=false; // the test transmission (UiTxTest.inc): asked since
+#endif
 uint32_t chessPopupAt=0,chessSeen=0,tourSeen=0,duelSeen=0;String chessPopupText; // chess, tournament and game news
 uint8_t newsKind=0; // the news shown: 0 chess or a tournament, 1+Duel::Kind checkers or sea battle
 ChatMessage incomingPopup{};uint8_t ledPattern=0;
@@ -418,7 +422,7 @@ void radioStep(int dir){
  case RowBw:{const float bw[]={62.5f,125,250,500};int i=0;while(i<3&&d.bandwidth!=bw[i])i++;d.bandwidth=bw[(i+dir+4)%4];break;}
  case RowSf:d.sf=7+(d.sf-7+dir+6)%6;break;
  case RowCr:d.cr=5+(d.cr-5+dir+4)%4;break;
- case RowPower:d.power=(d.power+dir+MM_MAX_POWER+1)%(MM_MAX_POWER+1);break;
+ case RowPower:d.power=txPower::step(d.power,dir,MM_MAX_POWER,radioSx1276);break;
  case RowHops:d.hops=(d.hops+dir+8)%8;break;
  case RowRelay:d.relay=!d.relay;break;
  case RowHash:d.pathHash=1+(d.pathHash-1+dir+3)%3;break;
@@ -480,7 +484,7 @@ unsigned wdOrder(unsigned* order,const wardrive::Repeater*& list){unsigned n=war
 // Actions: a screen with one action runs it on hold; several open a menu.
 enum Act {ActFormat,ActJoin,ActJoinHeard,ActWrite,ActChess,ActChessOpen,ActChessNext,ActCheckers,ActSea,ActDuelOpen,ActDuelNext,ActSound,ActRole,ActForward,ActAdvert,ActReplyOk,ActReplyAck,ActOlder,ActNewer,ActNextNode,ActNodeOk,ActResetPath,ActGps,ActPosition,ActWifi,ActBle,ActLanguage,ActBattery,ActScreen,ActContrast,ActSelfTest,ActHoming,ActNextSignal,ActStopHoming,ActResetPeak,ActCsiBeacon,ActCsiSensor,ActCalibrate,ActPetCuddle,ActPetFeed,ActPetHeal,ActPetEgg,ActPetDeath,ActPetAdopt,ActPetRelease,
   ActPeopleMinus,ActPeopleNext,ActPeopleAdd,ActPeopleDelete,ActPeopleReset,ActPeopleBle,ActPeopleWifi,ActPeopleWindow,ActPeopleRssi,ActPeoplePersonal,ActPeopleClear,ActPeopleExit,ActQuick,ActNotify,ActNotifyLed,ActNotifyWake,ActNotifyPopup,ActNotifyFailed,ActPowerOff,ActRadio,ActDiceRoll,ActDiceSaved,ActDiceNextSaved,ActDiceCount,ActDiceType,ActDiceMod,ActDiceHero,ActDiceMode,ActDiceGridMore,ActDiceGridFive,ActDiceGridRow,ActDiceGridType,ActDiceThreshold,
-  ActDicePlus1,ActDiceMinus1,ActDicePlus5,ActDiceMinus5,ActDiceNextCounter,ActDiceAddCounter,ActDiceTap,ActDiceAct,ActDicePrevBlock,ActDiceAccept,ActDiceDecline,ActDiceExit,ActRemoteLogin,ActRemoteStatus,ActTrace,ActWardriveRun,ActWardrivePing,ActWardriveView,ActWardriveNets,ActDoubleBack,ActShareAuto,ActNearbyStay,ActHelpAsk,ActHelpTry,ActHelpPublic,ActHelpShow,ActHelpAnswer,ActHelpMap,ActClose};
+  ActDicePlus1,ActDiceMinus1,ActDicePlus5,ActDiceMinus5,ActDiceNextCounter,ActDiceAddCounter,ActDiceTap,ActDiceAct,ActDicePrevBlock,ActDiceAccept,ActDiceDecline,ActDiceExit,ActRemoteLogin,ActRemoteStatus,ActTrace,ActWardriveRun,ActWardrivePing,ActWardriveView,ActWardriveNets,ActDoubleBack,ActShareAuto,ActNearbyStay,ActHelpAsk,ActHelpTry,ActHelpPublic,ActHelpShow,ActHelpAnswer,ActHelpMap,ActTxTest,ActClose};
 constexpr unsigned MenuMax=14;
 #if MM_DICE
 #include "UiDiceCompact.inc"
@@ -583,7 +587,11 @@ unsigned actions(Act* out){
   break;
 #endif
  case NotifyPage:if(pins::led>=0)out[n++]=ActNotifyLed;out[n++]=ActNotifyWake;out[n++]=ActNotifyPopup;out[n++]=ActNotifyFailed;break;
- case Modules:if(!hardware.fsOk)out[n++]=ActFormat;out[n++]=ActSelfTest;break; // FS ERR is shown here
+ case Modules:if(!hardware.fsOk)out[n++]=ActFormat;out[n++]=ActSelfTest;
+#if MM_TX_TEST_PAGE
+  out[n++]=ActTxTest;
+#endif
+  break; // FS ERR is shown here
  }if(n>1)out[n++]=ActClose;return n;
 }
 bool keepsMenu(Act a){
@@ -628,6 +636,9 @@ String actName(Act a){
  case ActRemoteLogin:{Peer* p=shownNode();return p&&remote::saved(p->id)?t("Log in","Войти"):t("Log in as guest","Войти гостем");}case ActRemoteStatus:return t("Server status","Статус сервера");case ActTrace:return t("Trace route","Трассировка");
  case ActGps:return config.gps?t("Turn GPS off","Выключить GPS"):t("Turn GPS on","Включить GPS");case ActPosition:return t("Share position","Передать позицию");
 #if MM_HELP
+#if MM_TX_TEST_PAGE
+ case ActTxTest:return "Test transmit...";
+#endif
  case ActHelpAsk:return "Need help...";case ActHelpTry:return "Practice help call";case ActHelpPublic:return help::publicMinutes()?"Public: once an hour":"Public: every call";
  case ActHelpShow:return "Show the help call";case ActHelpAnswer:return "I can help";case ActHelpMap:return "Show on Nearby";
 #endif
@@ -725,6 +736,9 @@ void run(Act a){
  case ActNearbyStay:nearbyStay=!nearbyStay;break;
 #endif
 #if MM_HELP
+#if MM_TX_TEST_PAGE
+ case ActTxTest:txTestArmed=false;txTestAsk=millis()|1;break;
+#endif
  case ActHelpAsk:case ActHelpTry:helpPractice=a==ActHelpTry;helpArmed=false;helpAsk=millis()|1;break;
  case ActHelpPublic:notice(help::setPublicMinutes(help::publicMinutes()?0:60)?help::publicMinutes()?"Public: hourly":"Public: every call":"Not saved");break;
  case ActHelpShow:helpShown=help::newest();break;
@@ -948,6 +962,9 @@ void drawFolderMono(){
 #include "UiFull.inc"
 #if MM_HELP
 #include "UiHelp.inc"
+#if MM_TX_TEST_PAGE
+#include "UiTxTest.inc"
+#endif
 #endif
 bool logoShown=false;uint32_t logoAt=0;
 bool fullPin(){return page==Ble&&pairAt&&!menuOpen;}
@@ -959,6 +976,9 @@ void draw(){
 #endif
  auto& c=*hardware.canvas;if(powerOffPending()){drawOff();return;}
 #if MM_HELP
+#if MM_TX_TEST_PAGE
+ if(txTestUi::draw())return;
+#endif
  if(helpUi::draw())return;
 #endif
  if(rolePick){drawRolePick();return;}if(radioEdit){drawRadioEdit();return;}
@@ -1144,6 +1164,9 @@ static constexpr uint32_t DoubleMs=400;static uint32_t clickAt=0;
 static bool fastClicks(){
 #if MM_HELP
  if(help::active()||helpAsk||helpShown)return true;
+#if MM_TX_TEST_PAGE
+ if(txTestAsk||meshRadio.txTest.on())return true;
+#endif
 #endif
 #if MM_DICE
  if(diceTapOn())return true;
@@ -1196,6 +1219,9 @@ static void uiKeyNow(int key){
  joystickKey(key);return;
 #endif
 #if MM_HELP
+#if MM_TX_TEST_PAGE
+ if(txTestUi::key(key))return;
+#endif
  if(helpUi::key(key))return;
 #endif
  if(radioEdit){radioButton(key==13||key==0x82,key==0xa3);return;}
@@ -1268,7 +1294,7 @@ if(page==Signals){d["radar_selected"]=shownSignal();d["csi_role"]=radar.csi;}
  String s;serializeJson(d,s);return s;}
 bool uiScreenOff(){return screenOff;}
 #if defined(MM_UI_PREVIEW)&&MM_HELP
-bool previewHelpAsk(){return helpAsk;}bool previewHelpStop(){return helpStop;}bool previewHelpPractice(){return helpPractice;}const help::Alert* previewHelpShown(){return helpShown;}
+bool previewTxAsk(){return txTestAsk;}bool previewHelpAsk(){return helpAsk;}bool previewHelpStop(){return helpStop;}bool previewHelpPractice(){return helpPractice;}const help::Alert* previewHelpShown(){return helpShown;}
 #endif
 void uiFarewell(){farewell=true;screenOff=false;hardware.brightness(config.brightness);draw();}
 void uiTick(){
@@ -1297,6 +1323,9 @@ void uiTick(){
  }
 #if MM_HELP
  helpUi::tick(now);
+#if MM_TX_TEST_PAGE
+ txTestUi::tick(now);
+#endif
 #endif
  // A phone asks for the pairing PIN: the Bluetooth page shows it over anything else, also on a board without a button.
  if(blePairing()){

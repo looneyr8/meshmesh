@@ -187,6 +187,16 @@
 #else
 #define MM_RADIO_LR1110 1
 #endif
+// The powers it can be set to (TxPower.h), and how messages call them.
+#include "TxPower.h"
+#if defined(MM_RADIO_SX1276)
+constexpr bool radioSx1276=true;
+#define MM_POWER_TEXT "0..17 or 20"
+static_assert(MM_MAX_POWER==20,"MM_POWER_TEXT");
+#else
+constexpr bool radioSx1276=false;
+#define MM_POWER_TEXT "0.."+String(MM_MAX_POWER)
+#endif
 // Five-way joystick and a back button instead of the single button of the compact boards.
 #if defined(MM_BOARD_GAT562)
 #define MM_JOYSTICK 1
@@ -194,6 +204,11 @@
 // One button (click, hold): the compact boards without the joystick.
 #if defined(MM_COMPACT) && !defined(MM_JOYSTICK)
 #define MM_ONE_BUTTON 1
+#endif
+// A steady carrier to measure the transmitter (TxTest.h), for testing only: the boards of this fork. Not on boards with
+// a power amplifier, which may not take it.
+#if defined(MM_AUSTRALIA)
+#define MM_TX_TEST 1
 #endif
 // The call for help (Help.h): the PCB nodes, whose screen shows it.
 #if defined(MM_FULL_HOME)

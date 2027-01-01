@@ -40,6 +40,7 @@ String statusJson() {
   StaticJsonDocument<3072> d;
   d["version"]=MESHMM_VERSION;d["revision"]=MESHMM_REVISION;
   d["board"]=MM_BOARD_ID;d["board_name"]=MM_BOARD_NAME;d["max_power"]=MM_MAX_POWER;
+  if(radioSx1276){JsonArray a=d.createNestedArray("power_skip");a.add(18);a.add(19);} // dBm the radio does not have
   {JsonArray a=d.createNestedArray("bands");for(auto& b:bands){JsonArray r=a.createNestedArray();r.add(b.low);r.add(b.high);}} // MHz (Band.h)
 #if defined(MM_COMPACT)
   d["family"]="compact";d["button"]=MM_BUTTON;
@@ -70,6 +71,9 @@ String statusJson() {
   d["clock_trusted"]=hardware.clockTrusted;d["busy"]=meshRadio.busy();if(meshRadio.lastRxAt)d["rx_age"]=(millis()-meshRadio.lastRxAt)/1000;
 #if !defined(MM_NRF52)
   {nvs_stats_t nvs;if(nvs_get_stats(nullptr,&nvs)==ESP_OK){d["nvs_used"]=nvs.used_entries;d["nvs_free"]=nvs.free_entries;}} // 32-byte entries; the contacts no longer live there
+#endif
+#if MM_TX_TEST
+  d["tx_test"]=meshRadio.txTest.left(millis()); // seconds left of the test transmission, 0: off
 #endif
   d["quick_send"]=true;d["people_counter"]=true;d["wardrive"]=bool(MM_WARDRIVE);d["notification_dropped"]=notifications::dropped();
 #if defined(MM_COMPACT)
@@ -177,7 +181,7 @@ String applySettings(JsonObjectConst v) {
       if(!value.is<int>())return "ERR integer value required";int n=value.as<int>();
       if(name=="sf") {if(n<7||n>12)return "ERR SF 7..12";next.sf=n;}
       if(name=="cr") {if(n<5||n>8)return "ERR CR 5..8";next.cr=n;}
-      if(name=="power") {if(n<0||n>MM_MAX_POWER)return "ERR power 0.." + String(MM_MAX_POWER) + " dBm";next.power=n;}
+      if(name=="power") {if(!txPower::fits(n,MM_MAX_POWER,radioSx1276))return String("ERR power ")+MM_POWER_TEXT+" dBm";next.power=n;}
       if(name=="hops") {if(n<0||n>7)return "ERR hops 0..7";next.hops=n;}
       if(name=="path_hash") {if(n<1||n>3)return "ERR path_hash 1..3 bytes";next.pathHash=n;}
       if(name=="brightness") {if(n<10||n>255)return "ERR brightness 10..255";next.brightness=n;}
@@ -331,6 +335,17 @@ String executeCommand(const String& input) {
 #if defined(MM_COMPACT) && !defined(MM_NRF52)
   if(line=="gps test")return hardware.gpsTest();
 #endif
+#if MM_TX_TEST
+  // For testing only: a steady carrier for a spectrum analyser behind an attenuator, never with an antenna (docs/en/transmit-test.md).
+  if(line=="txtest"){StaticJsonDocument<256>d;d["on"]=meshRadio.txTest.on();d["left"]=meshRadio.txTest.left(millis());d["rest"]=meshRadio.txTestHot()?meshRadio.txTest.rest(millis()):0;
+    d["seconds"]=TxTest::length(0,meshRadio.txTestHot());d["frequency"]=config.frequency;d["power"]=config.power;String s;serializeJson(d,s);return s;}
+  if(line=="txtest stop"){meshRadio.stopTxTest();return "OK test transmit off";}
+  if(line=="txtest start"||line.startsWith("txtest start ")){
+    String a=line.substring(12);a.trim();for(unsigned i=0;i<a.length();i++)if(!isdigit((unsigned char)a[i]))return "ERR txtest start [SECONDS]";
+    if(a.length()>3||(a.length()&&!a.toInt()))return "ERR txtest start [1..60]";
+    String why=meshRadio.startTxTest(a.toInt());if(why.length())return "ERR test transmit: "+why;
+    return "OK test transmit: "+String(config.frequency,3)+" MHz, "+String(config.power)+" dBm, "+String(meshRadio.txTest.left(millis()))+" s. TESTING ONLY: attenuator, never an antenna";}
+#endif
   if(line=="recalibrate")return meshRadio.recalibrate()?"OK radio set up again":"ERR radio busy with a packet";
   if(line=="selftest")return meshRadio.selfTest()?"OK crypto/UTF-8/tamper selftest":"ERR selftest";
   if(line=="wifi") {portalToggle();return portalActive()?"OK Wi-Fi portal on; credentials on device":"OK Wi-Fi off";}
@@ -376,5 +391,5 @@ String executeCommand(const String& input) {
     DynamicJsonDocument d(2048);if(deserializeJson(d,line.substring(4)) || !d.is<JsonObject>())return "ERR set {JSON object}";
     return applySettings(d.as<JsonObjectConst>());
   }
-  return "Commands: status, role, role normal|repeater|room, server, server secrets, server cli TEXT, server post TEXT, config, key, identity, identity set HEX, contact add {JSON}, set autoadd MASK, connections, messages, quick, quick do {JSON}, people, people do {JSON}, wardrive, wardrive do {JSON}, wardrive log mesh|nets FROM, radar, radar web, radar do {JSON}, set {JSON}, radio try {JSON}|keep|revert|previous, send ALL|NODE_ID|CHANNEL_ID text, sendjson {JSON}, channels, channel do {JSON}, regions, regions find, netfind, netfind start [all|LAT LON]|stop|use N, chess, duel, duel invite NODE_ID checkers|sea, pet, pet adopt|release|cuddle|feed|heal|mortal on|off|name NAME|skip SECONDS, hello, position, resetpath NODE_ID, forget NODE_ID, selftest, wifi, internet, ble, remote, remote login|status|cli|trace NODE_ID [text], recalibrate, fsformat, restart, poweroff";
+  return "Commands: status, role, role normal|repeater|room, server, server secrets, server cli TEXT, server post TEXT, config, key, identity, identity set HEX, contact add {JSON}, set autoadd MASK, connections, messages, quick, quick do {JSON}, people, people do {JSON}, wardrive, wardrive do {JSON}, wardrive log mesh|nets FROM, radar, radar web, radar do {JSON}, set {JSON}, radio try {JSON}|keep|revert|previous, send ALL|NODE_ID|CHANNEL_ID text, sendjson {JSON}, channels, channel do {JSON}, regions, regions find, netfind, netfind start [all|LAT LON]|stop|use N, chess, duel, duel invite NODE_ID checkers|sea, pet, pet adopt|release|cuddle|feed|heal|mortal on|off|name NAME|skip SECONDS, hello, position, resetpath NODE_ID, forget NODE_ID, selftest, wifi, internet, ble, remote, remote login|status|cli|trace NODE_ID [text], txtest, txtest start [SECONDS]|stop (testing only, attenuator instead of the antenna), recalibrate, fsformat, restart, poweroff";
 }

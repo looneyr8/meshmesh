@@ -317,7 +317,7 @@ body[data-route=chat] .wrap{padding-bottom:0}#p-chat{display:flex;flex-direction
 <div class="btns" style="margin-top:12px"><button class="btn" data-csi="sensor">Приёмник</button><button class="btn" data-csi="beacon">Маяк</button><button class="btn" data-csi="off">Выключить</button></div><button class="btn primary save" id="csiCalibrate">Калибровка (10 с без движения)</button>
 <p class="small faint" style="margin:12px 4px">Две платы в 2–5 м: одна — маяк, другая — приёмник. Приёмник видит движение между платами, но не положение людей. Неподвижный человек почти не заметен.</p></section>
 
-<section class="page" id="p-modules" hidden><div class="mods" id="modList"></div><div class="card" style="margin-top:8px"><div class="cells" id="cells"></div></div><p class="small faint" style="margin:10px 4px" id="bootLine"></p><button class="btn primary save" data-cmd="selftest">Тест шифрования</button><h3>Прошивка</h3><div class="card" style="padding:4px 12px" id="firmware"></div></section>
+<section class="page" id="p-modules" hidden><div class="mods" id="modList"></div><div class="card" style="margin-top:8px"><div class="cells" id="cells"></div></div><p class="small faint" style="margin:10px 4px" id="bootLine"></p><button class="btn primary save" data-cmd="selftest">Тест шифрования</button><h3>Прошивка</h3><div class="card" style="padding:4px 12px" id="firmware"></div><div id="txTest" hidden><h3>Test transmit</h3><div class="card" style="padding:12px"><p class="small" style="margin:0 0 8px"><b class="warn">For testing only.</b> Sends a steady signal on your set frequency and power, to measure with a spectrum analyser. Use an attenuator, never an antenna.</p><p class="small muted" style="margin:0 0 8px" id="txTestState"></p><button class="btn save" id="txTestBtn">Start test transmit</button></div></div></section>
 
 <section class="page" id="p-settings" hidden><div class="list" id="settingsList"></div><label class="field" style="margin-top:12px">Язык страницы<select data-pagelang aria-label="Language"></select></label><button class="btn" id="powerOff" style="margin-top:12px;width:100%" hidden>Выключить устройство</button><p class="small faint" id="powerOffHint" style="margin:10px 4px" hidden></p></section>
 <section class="page" id="p-role" hidden><div class="list" style="gap:8px" id="roleList"></div><button class="btn save" id="roleApply" disabled>Режим не изменён</button><p class="small faint" style="margin:10px 4px">Смена режима перезапускает устройство. Сообщения, контакты, карты и настройки сохраняются, ключ узла остаётся прежним. После перезапуска точку доступа Wi-Fi нужно включить снова, у неё будет новый пароль. На экране M9 режим выбирается в первые 5 секунд после включения.</p></section>
@@ -1394,7 +1394,7 @@ function renderMotion(){const d=radarData;if(!d){$('motionView').innerHTML=`<p c
 
 // Module health, as on the diagnostics page.
 function keyName(k){return {0:'—',13:'OK',8:'DEL',32:L('пробел'),0x81:'MSG',0x82:'HOME',0x83:'@',0x84:'ADV',0x85:'MAP',0x86:'BACK',0x87:L('удерж. ADV'),0x88:'MIC',0x90:'CTRL',0xa3:L('удерж. OK'),0xb4:L('Влево'),0xb5:L('Вверх'),0xb6:L('Вниз'),0xb7:L('Вправо')}[k]||(k>32&&k<127?`'${String.fromCharCode(k)}'`:'0x'+Number(k||0).toString(16))}
-function renderModules(){const s=moduleStates(),names=['LoRa',L('Клавиатура'),'SD','LittleFS','RTC','GPS / NMEA',L('Компас'),'IMU'];
+function renderModules(){renderTxTest();const s=moduleStates(),names=['LoRa',L('Клавиатура'),'SD','LittleFS','RTC','GPS / NMEA',L('Компас'),'IMU'];
  $('modList').innerHTML=names.map((n,i)=>{const na=absent(i)||(extGps()&&i===5&&!s[i]);const c=s[i]?'ok':na?'faint':'bad';return `<div class="mod"><i style="background:var(--${c==='faint'?'faint':c})"></i><span>${n}</span><small class="${c}">${s[i]?'OK':na?(i===5?L('внешний'):L('не в плате')):L('нет')}</small></div>`}).join('');
  const up=status.uptime||0,cells=[['RX',status.rx],['TX',status.tx],[L('Переслано'),status.relayed],[L('Отклонено'),status.rejected],['RSSI',Math.round(status.rssi||0)+' dBm'],['SNR',Number(status.snr||0).toFixed(1)+' dB'],['RAM',Math.round((status.heap||0)/1024)+' K'],[L('Работа'),`${up/3600|0}:${two((up/60|0)%60)}:${two(up%60)}`]];
  $('cells').innerHTML=cells.map(([a,b])=>`<div><small>${a}</small><b>${b??'—'}</b></div>`).join('');
@@ -1473,6 +1473,13 @@ function powerOnText(){const b=status.power_button;return status.power_on==='but
 // Two presses, as the device screens confirm erasing: the first arms the button for 5 s.
 async function powerOffDevice(){const b=$('powerOff');if(!powerOffDevice.armed){powerOffDevice.armed=true;b.textContent=L('Нажмите ещё раз — устройство выключится');b.className='btn primary';setTimeout(()=>{powerOffDevice.armed=false;b.textContent=L('Выключить устройство');b.className='btn'},5000);return}
  powerOffDevice.armed=false;b.disabled=true;try{await command('poweroff');notify(L`Устройство выключается. ${powerOnText()}`,'ok')}catch(e){notify(e.message,'bad')}finally{setTimeout(()=>{b.disabled=false;b.textContent=L('Выключить устройство');b.className='btn'},5000)}}
+// Test transmission (firmware 0.39.0+, docs/en/transmit-test.md): for testing only, so in English in every language.
+function renderTxTest(){const left=status.tx_test,b=$('txTestBtn');$('txTest').hidden=left===undefined;if(left===undefined)return;
+ $('txTestState').textContent=left?`Transmitting: ${left} s left. No messages are sent or received.`:`${Number(config.frequency).toFixed(3)} MHz · ${config.power} dBm. It stops by itself.`;
+ b.textContent=left?'Stop':toggleTxTest.armed?'Attenuator fitted, no antenna? Press again to start':'Start test transmit';b.className='btn save'+(left||toggleTxTest.armed?' primary':'')}
+async function toggleTxTest(){const b=$('txTestBtn');
+ if(!status.tx_test&&!toggleTxTest.armed){toggleTxTest.armed=true;renderTxTest();setTimeout(()=>{toggleTxTest.armed=false;renderTxTest()},8000);return}
+ toggleTxTest.armed=false;b.disabled=true;try{notify(String(await command(status.tx_test?'txtest stop':'txtest start')).replace(/^OK /,''),'ok');status=await request('/api/status')}catch(e){notify(e.message.replace(/^ERR /,''),'bad')}finally{b.disabled=false;renderTxTest()}}
 // Backup (docs/backup.md): one JSON file of the settings, the node key, channels, contacts, Quick Send, counters and
 // character sheets, read with the ordinary commands. Restore writes back only what is ticked, the node key last (a restart).
 let backupFile=null,backupBusy=false;
@@ -1588,7 +1595,7 @@ function fields(page){const h=heltec();return page==='radio'?[
  {k:'bandwidth',n:L('Полоса'),h:L('62.5 / 125 / 250 / 500 кГц'),t:'sel',o:[[62.5,L('62.5 кГц')],[125,L('125 кГц')],[250,L('250 кГц')],[500,L('500 кГц')]]},
  {k:'sf',n:L('Фактор SF'),h:L('Больше SF — дальше, но медленнее'),t:'sel',o:[7,8,9,10,11,12].map(v=>[v,'SF'+v])},
  {k:'cr',n:L('Кодирование CR'),h:L('Избыточность кода 4/5 … 4/8'),t:'sel',o:[5,6,7,8].map(v=>[v,'4/'+v])},
- {k:'power',n:L('Мощность, dBm'),h:L`Настройка чипа, 0–${status.max_power||22} dBm`,t:'num',min:0,max:status.max_power||22,step:1},
+ {k:'power',n:L('Мощность, dBm'),h:L`Настройка чипа, 0–${status.max_power||22} dBm`,...status.power_skip?{t:'sel',o:Array.from({length:status.max_power+1},(_,v)=>[v,v+' dBm']).filter(([v])=>!status.power_skip.includes(v))}:{t:'num',min:0,max:status.max_power||22,step:1}},
  {k:'relay',n:L('Ретрансляция'),h:L('Пересылать чужие пакеты MeshCore'),t:'sw'},
  {k:'hops',n:L('Предел ретрансляции'),h:L('При ретрансляции: пересылать чужой пакет, только если он прошёл меньше ретрансляторов. 0 — не пересылать. На свои сообщения не влияет'),t:'num',min:0,max:7,step:1},
  ...config.path_hash===undefined?[]:[{k:'path_hash',n:L('Размер хэша пути'),h:L('Байт на каждую пересылку в наших flood-пакетах; 2–3 реже путают узлы в большой сети, но старые прошивки MeshCore такие пакеты не пересылают'),t:'sel',o:[[1,L('1 байт')],[2,L('2 байта')],[3,L('3 байта')]]}],
@@ -2457,7 +2464,7 @@ if(typeof window!=='undefined'&&window.addEventListener){
  $('appsList').addEventListener('change',e=>{const t=e.target.closest('[data-appdir]');if(!t)return;const [i,j]=t.dataset.appdir.split(':').map(Number);appsArmed=-1;appsMoveTo(i,j,+t.value);renderApps()});
  $('appsList').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;if(e.target.id==='appsRename'){e.preventDefault();$('appsList').querySelector('[data-fsave]')?.click()}else if(e.target.id==='appsNewName'){e.preventDefault();$('appsList').querySelector('[data-fnew]')?.click()}});
  $('appsSave').onclick=()=>saveApps(appsText(appsDraft));$('appsDefault').onclick=()=>saveApps('');
- $('roleList').onclick=e=>{const t=e.target.closest('[data-role]');if(t){roleChoice=t.dataset.role;renderRole()}};$('roleApply').onclick=applyRole;$('powerOff').onclick=powerOffDevice;
+ $('roleList').onclick=e=>{const t=e.target.closest('[data-role]');if(t){roleChoice=t.dataset.role;renderRole()}};$('roleApply').onclick=applyRole;$('powerOff').onclick=powerOffDevice;$('txTestBtn').onclick=toggleTxTest;
  $('rptForm').addEventListener('click',e=>{if(e.target.id==='rptFwd')rptRun(rpt.forwarding?'set repeat off':'set repeat on',rpt.forwarding?L('Пересылка выключена'):L('Пересылка включена'));if(e.target.id==='rptRead')rptRun(rpt.read_only_login?'set allow.read.only off':'set allow.read.only on',L('Сохранено'));const b=e.target.closest('[data-pw]');if(b)rptPassword(b.dataset.pw)});
  $('rptForm').addEventListener('change',e=>{if(e.target.id==='rptAdv')rptRun('set advert.interval '+e.target.value,L('Интервал сохранён'));if(e.target.id==='rptFlood')rptRun('set flood.advert.interval '+e.target.value,L('Интервал сохранён'))});
  $('rptAdvert').onclick=()=>run('hello',L('Узел объявлен'));$('roomPost').onsubmit=e=>{e.preventDefault();roomPost()};$('roomText').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();roomPost()}};

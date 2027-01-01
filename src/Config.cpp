@@ -13,7 +13,7 @@
 Config config;
 bool Config::valid() const {
   return (bandwidth==62.5f || bandwidth==125.0f || bandwidth==250.0f || bandwidth==500.0f) && bandFits(frequency,bandwidth) &&
-    sf>=7 && sf<=12 && cr>=5 && cr<=8 && power>=0 && power<=MM_MAX_POWER && hops<=7 && pathHash>=1 && pathHash<=3 && brightness>=10 &&
+    sf>=7 && sf<=12 && cr>=5 && cr<=8 && txPower::fits(power,MM_MAX_POWER,radioSx1276) && hops<=7 && pathHash>=1 && pathHash<=3 && brightness>=10 &&
     (autoLock==0 || (autoLock>=30&&autoLock<=600)) && (dimAfter==0||(dimAfter>=10&&dimAfter<=600)) && utcOffset>=-720&&utcOffset<=840&&utcOffset%15==0 &&
     notifyLed<=2 && notifyWake<=2 && notifyPopup<=2 && strnlen(notifyWords,sizeof notifyWords)<sizeof notifyWords && meshmesh::validUtf8((const uint8_t*)notifyWords,strlen(notifyWords)) &&
     strnlen(name,sizeof(name))>0 && strnlen(name,sizeof(name))<sizeof(name) && strnlen(region,sizeof(region))<sizeof(region) &&
@@ -32,7 +32,7 @@ void Config::load() {
   p.getString("name",name,sizeof(name));
   if(!name[0]) strcpy(name,MM_NODE_NAME);
   frequency=p.getFloat("freq",MM_RADIO_FREQ); bandwidth=p.getFloat("bw",MM_RADIO_BW);
-  sf=p.getUChar("sf",MM_RADIO_SF); cr=p.getUChar("cr",MM_RADIO_CR); power=p.getChar("power",10);
+  sf=p.getUChar("sf",MM_RADIO_SF); cr=p.getUChar("cr",MM_RADIO_CR); power=txPower::fit(p.getChar("power",10),radioSx1276); // 18 and 19 dBm could be saved up to 0.39.0
   hops=p.getUChar("hops",3); pathHash=p.getUChar("path_hash",2); relay=p.getBool("relay",true); gps=p.getBool("gps",MM_GPS_DEFAULT);
   sound=p.getBool("sound",true); batteryVolts=p.getBool("bat_v",false); brightness=p.getUChar("light",180);
   autoLock=p.getUShort("lock",90);dimAfter=p.getUShort("dim",30);lockDetails=p.getBool("lock_txt",true);
