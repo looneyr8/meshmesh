@@ -14,7 +14,7 @@ transmitter.
 Node's antenna socket, then a 30 dB attenuator (2 W or more, good for 915 MHz), then the analyser. Add 30 to the reading,
 and the loss of the cable. At 10 dBm the analyser should show about -20 dBm.
 
-Set the frequency and the power in the settings first. They cannot be changed while the test runs.
+Set the frequency and the power in the settings first. The XC4392 nodes have 0 to 17 dBm and 20 dBm, but no 18 or 19. They cannot be changed while the test runs.
 
 ## Measure with a tinySA Ultra
 

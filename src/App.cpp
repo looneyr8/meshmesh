@@ -40,6 +40,7 @@ String statusJson() {
   StaticJsonDocument<3072> d;
   d["version"]=MESHMM_VERSION;d["revision"]=MESHMM_REVISION;
   d["board"]=MM_BOARD_ID;d["board_name"]=MM_BOARD_NAME;d["max_power"]=MM_MAX_POWER;
+  if(radioSx1276){JsonArray a=d.createNestedArray("power_skip");a.add(18);a.add(19);} // dBm the radio does not have
   {JsonArray a=d.createNestedArray("bands");for(auto& b:bands){JsonArray r=a.createNestedArray();r.add(b.low);r.add(b.high);}} // MHz (Band.h)
 #if defined(MM_COMPACT)
   d["family"]="compact";d["button"]=MM_BUTTON;
@@ -180,7 +181,7 @@ String applySettings(JsonObjectConst v) {
       if(!value.is<int>())return "ERR integer value required";int n=value.as<int>();
       if(name=="sf") {if(n<7||n>12)return "ERR SF 7..12";next.sf=n;}
       if(name=="cr") {if(n<5||n>8)return "ERR CR 5..8";next.cr=n;}
-      if(name=="power") {if(n<0||n>MM_MAX_POWER)return "ERR power 0.." + String(MM_MAX_POWER) + " dBm";next.power=n;}
+      if(name=="power") {if(!txPower::fits(n,MM_MAX_POWER,radioSx1276))return String("ERR power ")+MM_POWER_TEXT+" dBm";next.power=n;}
       if(name=="hops") {if(n<0||n>7)return "ERR hops 0..7";next.hops=n;}
       if(name=="path_hash") {if(n<1||n>3)return "ERR path_hash 1..3 bytes";next.pathHash=n;}
       if(name=="brightness") {if(n<10||n>255)return "ERR brightness 10..255";next.brightness=n;}

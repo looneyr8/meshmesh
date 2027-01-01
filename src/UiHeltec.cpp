@@ -422,7 +422,7 @@ void radioStep(int dir){
  case RowBw:{const float bw[]={62.5f,125,250,500};int i=0;while(i<3&&d.bandwidth!=bw[i])i++;d.bandwidth=bw[(i+dir+4)%4];break;}
  case RowSf:d.sf=7+(d.sf-7+dir+6)%6;break;
  case RowCr:d.cr=5+(d.cr-5+dir+4)%4;break;
- case RowPower:d.power=(d.power+dir+MM_MAX_POWER+1)%(MM_MAX_POWER+1);break;
+ case RowPower:d.power=txPower::step(d.power,dir,MM_MAX_POWER,radioSx1276);break;
  case RowHops:d.hops=(d.hops+dir+8)%8;break;
  case RowRelay:d.relay=!d.relay;break;
  case RowHash:d.pathHash=1+(d.pathHash-1+dir+3)%3;break;
