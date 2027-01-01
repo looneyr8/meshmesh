@@ -71,7 +71,7 @@ class Hardware {
 #endif
   void brightness(uint8_t level);
   void setGps(bool enabled);
-#if defined(MM_COMPACT) && !defined(MM_NRF52)
+#if defined(MM_COMPACT) && !defined(MM_NRF52) && !defined(MM_HELTEC_V4)
   String gpsTest(); // what the GPS pins receive, for finding a wiring fault; holds the main loop for about 3 s
 #endif
   void beep();
