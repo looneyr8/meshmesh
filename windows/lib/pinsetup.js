@@ -43,7 +43,7 @@ class PinSetup {
     }
     return { kind: 'silent', native: this.env.serial.isNative(await this.#port.appPort() || {}) };
   }
-  /** After a restart: native USB goes and comes back. */
+  /** After a restart: native USB goes and comes back. The first start with new pins is slow: it makes the node's key and files. */
   async #back(seconds) {
     this.#close(); await sleep(this.env.restartMs ?? 2000);
     for (const end = Date.now() + seconds * 1000; Date.now() < end; await sleep(500)) { const r = await this.#ask(1); if (r.kind === 'custom') return r; }
@@ -54,7 +54,7 @@ class PinSetup {
     this.#close();
     const { version, flash, psram } = await (this.env.install || firmware.installCustom)(this.#port, (text, percent) => this.env.progress(text, percent));
     this.env.progress('Waiting for the board…', 100);
-    return { ...await this.#back(25), installed: version, chip: { flash, psram } };
+    return { ...await this.#back(45), installed: version, chip: { flash, psram } };
   }
   async #send(command) {
     if (!/^pins( |$)/.test(command)) throw new Error('Unknown request');
@@ -62,7 +62,7 @@ class PinSetup {
     if (/^ERR|^Commands:/.test(line)) throw new Error(line.replace(/^ERR (pins: )?/, '')); return line;
   }
   /** A command that restarts the board; what it says after the restart. */
-  async #apply(command) { await this.#send(command); return this.#back(25); }
+  async #apply(command) { await this.#send(command); return this.#back(45); }
   async #end(connect) {
     const info = connect ? await this.#port?.appPort() : null; this.#close(); this.#port = null;
     if (this.held) { this.held = false; await this.env.service.release(info?.path); }
