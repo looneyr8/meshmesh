@@ -168,6 +168,13 @@ class MeshService {
     if (done) await done();
   }
 
+  /** The pin setup page (lib/pinsetup.js) has the USB port to itself: no link is made until release(). */
+  async hold() {
+    if (this.#flashing) throw new Error('The firmware of a board is being installed');
+    this.#flashing = true; await this.disconnect(null); this.#publish('idle', 'usb', 'Pin setup is open');
+  }
+  async release(path) { this.#flashing = false; if (path) await this.connectUsb(path); else this.#publish('idle', 'usb', null); }
+
   // This computer's position for the board's wardrive log (docs/wardrive.md): fixes of 50 m or better every 5 s.
   wardriveLocation(on) { this.prefs.set('wardrive_fix', !!on); this.#applyWardrive(); }
   wardriveState() {

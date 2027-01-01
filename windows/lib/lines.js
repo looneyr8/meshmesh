@@ -23,7 +23,7 @@ class LineAssembler {
 
 const JSON_COMMANDS = new Set(['status', 'config', 'key', 'messages', 'nodes', 'ui', 'navigation', 'connections', 'clock',
   'bleprobe', 'wifiprobe', 'map info', 'map areas', 'radar', 'radar web', 'internet', 'internet info',
-  'chess', 'chess web', 'chess rating', 'channels', 'pet', 'dice', 'quick', 'people', 'wardrive', 'tour', 'server']);
+  'chess', 'chess web', 'chess rating', 'channels', 'pet', 'dice', 'quick', 'people', 'wardrive', 'tour', 'server', 'pins', 'pins check', 'pins radio']);
 /** Commands that answer only JSON: a cut JSON line is a garbled answer, not a log line. */
 const expectsJson = c => JSON_COMMANDS.has(c) || c.startsWith('chess show ') || c.startsWith('wardrive log ');
 const isError = line => line.startsWith('ERR') || line.startsWith('Commands:');

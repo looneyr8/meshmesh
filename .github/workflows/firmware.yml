@@ -16,7 +16,7 @@ concurrency:
   group: firmware-${{ github.ref }}
 
 env:
-  BOARDS: esp32s3_xc4392 xiao_s3_wio rak4631 xiao_nrf52_wio
+  BOARDS: esp32s3_xc4392 esp32s3_custom xiao_s3_wio rak4631 xiao_nrf52_wio
 
 jobs:
   firmware:

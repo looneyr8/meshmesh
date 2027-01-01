@@ -53,6 +53,9 @@ The app looks for newer board firmware each time it connects and twice a day aft
 settings. Firmware for `esp32s3_xc4392` comes from this repository's branch `firmware` ([how it is
 published](esp32s3-xc4392.md#updates)), for other boards from the original project's site.
 
+**Set up a custom ESP32-S3 board**, on the connection page, chooses the parts and pins of a board you made yourself:
+[custom-board.md](custom-board.md). It is in English only.
+
 Settings, message history and maps are in `%APPDATA%\Manymesh`. The board's Wi-Fi password is stored there as plain text.
 
 ## Build

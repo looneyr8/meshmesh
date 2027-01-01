@@ -83,6 +83,22 @@ class EspLoader {
     }
     this.log(t('Загрузчик {0}', this.chip) + (this.#usbJtag ? ' (USB)' : ''));
   }
+  /** ESP32-S3, in the loader: the flash chip's size and the chip's own PSRAM in MB (0: none, or a separate chip). */
+  async details() {
+    await this.#check(SPI_ATTACH, Buffer.alloc(8));
+    // RDID (0x9F) through the flash controller's user command, as esptool's run_spiflash_command.
+    const SPI = 0x60002000, CMD = SPI, USR = SPI + 0x18, USR2 = SPI + 0x20, MISO_DLEN = SPI + 0x28, W0 = SPI + 0x58, RUN = 1 << 18;
+    const usr = await this.#readReg(USR), usr2 = await this.#readReg(USR2);
+    await this.#writeReg(MISO_DLEN, 23); await this.#writeReg(USR, 0x90000000); await this.#writeReg(USR2, 0x7000009f);
+    await this.#writeReg(W0, 0); await this.#writeReg(CMD, RUN);
+    for (let i = 0; i < 10 && await this.#readReg(CMD) & RUN; i++);
+    const id = await this.#readReg(W0);
+    await this.#writeReg(USR, usr); await this.#writeReg(USR2, usr2);
+    // Some makers count from 0x32 (256 KB) instead of 0x12; 0x20 and 0x21 are 64 and 128 MB.
+    let size = id >>> 16 & 0xff; if (size >= 0x32 && size <= 0x3a) size -= 0x20; if (size === 0x20 || size === 0x21) size -= 6;
+    const e4 = await this.#readReg(0x60007054), e5 = await this.#readReg(0x60007058), cap = (e5 >>> 19 & 1) << 2 | e4 >>> 3 & 3; // eFuse block 1, words 4 and 5
+    return { flash: size >= 0x12 && size <= 0x1b ? 2 ** (size - 20) : 0, psram: [0, 8, 2, 16, 4][cap] || 0 };
+  }
   /** The UART boards: a faster rate for the transfer (the ROM takes the new rate and 0). */
   async changeBaud(rate) {
     if (this.io.native) return;

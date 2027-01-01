@@ -1,6 +1,6 @@
 'use strict';
 // Firmware of the site over the USB link (android flash/FirmwareUpdate.kt): the files the browser installer writes.
-const crypto = require('crypto');
+const crypto = require('crypto'), fs = require('fs'), path = require('path');
 const { t } = require('./i18n');
 const { sleep } = require('./util');
 const serial = require('./serial');
@@ -69,12 +69,48 @@ async function target(env, lang) {
   const mb = /(\d+)MB/.exec(b.flash || ''); if (!mb) throw new Error(t('Неизвестный объём flash'));
   return { root, version: boards.version, chip: build.chipFamily, flashSize: mb[1] * 1048576, parts: build.parts };
 }
+async function download(goal, env, state) {
+  const parts = [];
+  for (const [i, p] of goal.parts.entries()) {
+    state(t('Загрузка {0} ({1}/{2})…', p.path, i + 1, goal.parts.length));
+    const data = await get(`${goal.root}firmware/${env}/${p.path}`);
+    if (p.sha256 && crypto.createHash('sha256').update(data).digest('hex') !== p.sha256) throw new Error(t('Файлы прошивки с сайта не сходятся: обновление отменено'));
+    parts.push({ name: p.path, offset: p.offset, data });
+  }
+  check(parts); return parts;
+}
 /** The files must be what the site's installer writes: DIO bootloader, partition table, application. */
 function check(parts) {
   const good = { 'bootloader.bin': d => d.length > 1024 && d[0] === 0xe9 && d[2] === 2, // DIO: QIO boot-looped these boards
     'partitions.bin': d => d.length <= 0x1000 && d[0] === 0xaa && d[1] === 0x50, 'boot_app0.bin': d => d.length === 8192,
     'firmware.bin': d => d.length > 100000 && d[0] === 0xe9 };
   for (const p of parts) if (!good[p.name]?.(p.data)) throw new Error(t('Файл {0} с сайта не похож на прошивку: обновление отменено', p.name));
+}
+const CUSTOM = 'esp32s3_custom', CUSTOM_FLASH_MB = 8;
+/** The custom board's firmware: the published one, or the files that came with this copy of the app (firmware/, a test build). */
+async function customFiles(state, dir = path.join(__dirname, '..', 'firmware', CUSTOM)) {
+  const own = () => {
+    const build = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8')), { parts } = build.builds[0];
+    return { version: build.version, flashSize: CUSTOM_FLASH_MB << 20, parts: parts.map(p => ({ name: p.path, offset: p.offset, data: fs.readFileSync(path.join(dir, path.basename(p.path))) })) };
+  };
+  if (fs.existsSync(path.join(dir, 'manifest.json'))) { const found = own(); check(found.parts); return found; }
+  const goal = await target(CUSTOM); return { version: goal.version, flashSize: goal.flashSize, parts: await download(goal, CUSTOM, state) };
+}
+/** Installs the custom board's firmware on any ESP32-S3, also an empty one. Returns {version, flash, psram} (MB). */
+async function installCustom(port, state, files = customFiles) {
+  const { version, flashSize, parts } = await files(state);
+  state('Starting the board\'s loader…');
+  const io = await port.open();
+  try {
+    const loader = new EspLoader(io); await loader.connect();
+    if (loader.chip !== 'ESP32-S3') { await loader.reset().catch(() => {}); throw new Error(`This board has an ${loader.chip}. Only the ESP32-S3 is supported.`); }
+    const found = await loader.details();
+    if (found.flash && found.flash < CUSTOM_FLASH_MB) { await loader.reset(); throw new Error(`This board has ${found.flash} MB of flash memory. ${CUSTOM_FLASH_MB} MB or more is needed. Nothing was changed.`); }
+    await loader.changeBaud(460800);
+    await loader.flash(parts, flashSize, (what, done, total) => state('Installing', Math.floor(done * 100 / total)));
+    state('Restarting the board…', 100); await loader.reset();
+    return { version, ...found };
+  } finally { await io.close(); }
 }
 /** Downloads, writes and restarts the board; throws with a message for the person. Returns the version. */
 async function update(port, env, lang, state) {
@@ -87,14 +123,7 @@ async function update(port, env, lang, state) {
     const io = await port.nrfBootloader(); try { await nrfdfu.flash(io, image, init, state); } finally { await io.close(); }
     state(t('Запуск новой прошивки…'), 100); return goal.version;
   }
-  const parts = [];
-  for (const [i, p] of goal.parts.entries()) {
-    state(t('Загрузка {0} ({1}/{2})…', p.path, i + 1, goal.parts.length));
-    const data = await get(`${goal.root}firmware/${env}/${p.path}`);
-    if (p.sha256 && crypto.createHash('sha256').update(data).digest('hex') !== p.sha256) throw new Error(t('Файлы прошивки с сайта не сходятся: обновление отменено'));
-    parts.push({ name: p.path, offset: p.offset, data });
-  }
-  check(parts);
+  const parts = await download(goal, env, state);
   state(t('Перевод платы в загрузчик…'));
   const io = await port.open();
   try {
@@ -106,4 +135,4 @@ async function update(port, env, lang, state) {
   } finally { await io.close(); }
   return goal.version;
 }
-module.exports = { UsbFlashPort, TcpFlashPort, envFor, langFor, target, update, check };
+module.exports = { UsbFlashPort, TcpFlashPort, envFor, langFor, target, update, check, installCustom, customFiles };

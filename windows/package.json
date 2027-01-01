@@ -1,7 +1,7 @@
 {
   "name": "manymesh-windows",
   "productName": "Manymesh",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Manymesh for Windows",
   "author": "Manymesh",
   "private": true,
@@ -19,7 +19,7 @@
     "appId": "org.manymesh.windows",
     "npmRebuild": false,
     "publish": null,
-    "files": ["main.js", "preload.js", "lib/**", "i18n/**", "web/**", "build/icon.png", "!node_modules/@serialport/bindings-cpp/{build,src,prebuilds/{android,darwin,linux}*}/**"],
+    "files": ["main.js", "preload.js", "lib/**", "i18n/**", "web/**", "firmware/**", "build/icon.png", "!node_modules/@serialport/bindings-cpp/{build,src,prebuilds/{android,darwin,linux}*}/**"],
     "electronLanguages": ["en-US"],
     "win": { "target": ["nsis", "portable"], "icon": "build/icon.png" },
     "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "perMachine": false, "artifactName": "Manymesh-Setup-${version}.${ext}" },

@@ -8,6 +8,7 @@ const { Prefs } = require('./lib/prefs');
 const { MapStore } = require('./lib/maps');
 const { MeshService, DEVICE_ADDRESS } = require('./lib/service');
 const { Bluetooth } = require('./lib/ble');
+const { PinSetup } = require('./lib/pinsetup');
 const brand = require('./lib/brand'), { bring } = require('./lib/move');
 const { TcpLink } = require('./lib/tcp');
 const serial = require('./lib/serial'), MAC = process.platform === 'darwin';
@@ -32,7 +33,7 @@ function log(...words) {
 }
 process.on('uncaughtExceptionMonitor', e => log('error', e.stack || e));
 
-let win = null, tray = null, service = null, bluetooth = null, prefs = null, maps = null, ready = false, quitting = false;
+let win = null, tray = null, service = null, pinSetup = null, bluetooth = null, prefs = null, maps = null, ready = false, quitting = false;
 let pendingLink = null, located = {}, stopLocate = null, awake = null;
 const shown = new Map();
 
@@ -62,11 +63,11 @@ async function serve(request) {
   if (name === 'index.html') {
     const add = (html, tag, text) => html.replace(tag, () => text + tag);
     let html = fs.readFileSync(path.join(WEB, name), 'utf8');
-    html = add(html, '</head>', '<link rel="stylesheet" href="/host.css"><link rel="stylesheet" href="/win.css">');
+    html = add(html, '</head>', '<link rel="stylesheet" href="/host.css"><link rel="stylesheet" href="/win.css"><link rel="stylesheet" href="/pins.css">');
     const at = html.lastIndexOf('</body>');
-    return answer(html.slice(0, at) + '<script src="/host.js"></script><script src="/jsqr.js"></script><script src="/win.js"></script>' + html.slice(at), TYPES.html);
+    return answer(html.slice(0, at) + '<script src="/host.js"></script><script src="/jsqr.js"></script><script src="/win.js"></script><script src="/pins-rules.js"></script><script src="/pins.js"></script>' + html.slice(at), TYPES.html);
   }
-  if (!['host.js', 'host.css', 'win.js', 'win.css', 'jsqr.js', 'networks.json'].includes(name)) return answer('', 'text/plain', 404);
+  if (!['host.js', 'host.css', 'win.js', 'win.css', 'pins-rules.js', 'pins.js', 'pins.css', 'jsqr.js', 'networks.json'].includes(name)) return answer('', 'text/plain', 404);
   return answer(fs.readFileSync(path.join(WEB, name)), TYPES[name.split('.').pop()]);
 }
 
@@ -144,6 +145,8 @@ const calls = {
   // Like an Android build that is not from the site: there is no published Windows build to update from.
   checkUpdate: () => js(`MeshHost.update(${q({ state: 'off', message: t('Эта сборка установлена не с сайта: обновлять её нужно вручную') })})`),
   installUpdate() {}, flashFirmware: retry => service.flashFirmware(!!retry),
+  // The pin setup page (page/pins.js); the answer comes back by its number.
+  async pins(id, action, arg) { const r = await pinSetup.run(String(action), arg).then(value => ({ value }), e => ({ error: e.message })); js(`MeshPins.done(${Number(id)},${q(r)})`); },
 };
 
 function createWindow() {
@@ -152,7 +155,8 @@ function createWindow() {
   const web = win.webContents, visible = () => { const on = win.isVisible() && !win.isMinimized() && win.isFocused(); service.visible = on; js(`(MeshHost.hidden=${!on})`); };
   for (const e of ['focus', 'blur', 'show', 'hide', 'minimize', 'restore']) win.on(e, visible);
   web.on('did-finish-load', () => {
-    ready = true; visible(); js(`MeshHost.state(${q(service.state)})`);
+    ready = true; if (pinSetup.held) pinSetup.run('end').catch(() => {}); // the page was loaded anew
+    visible(); js(`MeshHost.state(${q(service.state)})`);
     if (pendingLink) { const l = pendingLink; pendingLink = null; channelLink(l); }
     if (SMOKE) smoke();
   });
@@ -234,6 +238,7 @@ app.whenReady().then(() => {
   bluetooth.onError = text => toast(text, 'warn');
   service = new MeshService({ dir, prefs, serial, tcp: TcpLink, bluetooth, wifi, watchLocation: location.watch, notify,
     keepAwake: on => { if (on) awake = powerSaveBlocker.start('prevent-app-suspension'); else if (awake !== null) { powerSaveBlocker.stop(awake); awake = null; } } });
+  pinSetup = new PinSetup({ serial, service, progress: (text, percent) => js(`MeshPins.progress(${q(text)},${q(percent ?? null)})`) });
   let last = '';
   service.onState = s => { if (last !== (last = [s.state, s.kind, s.message || ''].join(' '))) log('state', last); js(`MeshHost.state(${q(s)})`); trayMenu(); };
 

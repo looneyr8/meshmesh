@@ -1,0 +1,28 @@
+/* The pin setup page (pins.js): a full-screen dialog in the page's own colours (web/index.html). */
+.pins{border:0;padding:0;margin:0;width:100vw;height:100vh;max-width:none;max-height:none;background:var(--bg);color:var(--ink);overflow:auto}
+.pins header{position:sticky;top:0;z-index:2;background:var(--bar);border-bottom:1px solid var(--line);padding:8px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pins h1{margin:0;font-size:17px}.pins h2{margin:0;font-size:20px}.pins h3{margin:0 0 4px;font-size:15px;text-transform:none;letter-spacing:0}
+.pins p{margin:0;color:#a3afbb}.pins .note{font-size:13px;color:#a3afbb}
+.pins main{max-width:1180px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:14px}
+.pins .btn{min-height:44px;background:var(--hi)}.pins .btn.primary{background:var(--accent)}.pins .btn.soft{background:var(--deep)}
+.pins :is(button,select,input):focus-visible{outline:3px solid #7fe0d4;outline-offset:1px;box-shadow:none}
+.pins .steps{display:flex;gap:8px;flex-wrap:wrap}.pins .steps .btn{flex:1 1 180px;justify-content:flex-start;background:var(--card);color:#a3afbb}.pins .steps .btn[aria-current]{background:var(--deep);color:#fff}
+.pins .cols{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.pins .cols>section{flex:1 1 420px;min-width:0}.pins .cols>.wide{flex:2 1 520px}
+.pins section{background:var(--card);border-radius:10px;padding:18px;display:grid;gap:14px;align-content:start}
+.pins .field{display:grid;gap:6px;font-size:13px;color:#a3afbb;margin:0}
+.pins select,.pins input[type=number]{background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:0 10px;min-height:44px;width:100%;color:var(--ink);font-size:15px}
+.pins .box{background:var(--bg);border-radius:8px;padding:14px;display:grid;gap:8px}.pins .box b{display:block}
+.pins .say{border-radius:8px;padding:12px 16px;font-weight:600;background:#14392a}.pins .say.bad{background:#5a1f1c;color:#fff}.pins .say.warn{background:#4a3a12;color:#fff}
+.pins progress{width:100%}
+.pins .map{overflow-x:auto}.pins .map>div{min-width:520px;display:grid;gap:8px}.pins .map .sides{display:flex;justify-content:space-between;gap:10px}
+.pins .map .side{display:grid;gap:4px}.pins .map .bottom{display:flex;gap:4px}
+.pins .chip{flex:1;background:var(--in);border:1.5px solid var(--line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:16px 10px}
+.pins .gpio{display:flex;align-items:center;justify-content:space-between;gap:4px;width:112px;height:32px;padding:0 8px;border-radius:6px;border:1.5px solid #3a4756;background:var(--bg);color:var(--ink);overflow:hidden}
+.pins .gpio span{font-size:11px;white-space:nowrap}.pins .gpio b{font-size:14px}.pins .gpio:hover:not(:disabled){background:var(--hi)}
+.pins .gpio:disabled{background:#0b1016;border-color:#1a232d;color:#7f8b97;cursor:not-allowed}
+.pins .gpio.on{background:var(--hi);border-color:var(--c)}.pins .gpio.clash{background:#5a1f1c;border-color:#ff8f88}.pins .gpio.sel{border-color:#fff}
+.pins .bottom .gpio{flex:1 1 0;min-width:0;width:auto;height:44px;flex-direction:column;justify-content:center;gap:1px;padding:0}
+.pins .sig{display:flex;align-items:center;gap:10px;border-radius:8px;padding:2px 4px}.pins .sig.sel{background:var(--hi)}
+.pins .sig>button{flex:1;min-width:0;min-height:44px;background:none;border:0;text-align:left;padding:2px 6px}.pins .sig small{display:block;font-size:12px;color:#a3afbb}.pins .sig small.bad{color:#ff9d97}
+.pins .sig select,.pins .sig input{width:150px;flex:none}
+.pins .check{display:flex;gap:12px;background:var(--bg);border-radius:8px;padding:12px 14px}.pins .check>b{flex:0 0 92px}.pins .check small{display:block;font-size:13px;color:#a3afbb}
