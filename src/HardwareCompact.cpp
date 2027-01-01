@@ -1,5 +1,6 @@
 // One-button boards other than Heltec V4: Heltec V3, Wireless Tracker and Vision Master E213, LilyGO T-Beam,
-// T-Beam Supreme, T3-S3 and T-LoRa, XIAO ESP32S3 + Wio-SX1262, Station G2, ThinkNode M2, ESP32-S3 + XC4392.
+// T-Beam Supreme, T3-S3 and T-LoRa, XIAO ESP32S3 + Wio-SX1262, Station G2, ThinkNode M2, ESP32-S3 + XC4392,
+// the custom board (its pins are settings: PinSetup.cpp).
 // The interface draws a 128x64 canvas (UiHeltec.cpp); this file puts it on the board's
 // screen, powers the peripherals and reads the button, battery and GPS.
 #include "Hardware.h"
@@ -23,6 +24,8 @@
 #include <Adafruit_SSD1351.h>
 #elif defined(MM_PANEL_EINK)
 #include "Eink.h"
+#elif defined(MM_BOARD_CUSTOM)
+#include "CustomPanel.h"
 #endif
 #if defined(MM_PMU)
 #include <XPowersLib.h>
@@ -65,9 +68,9 @@ uint16_t readBattery() {
   uint32_t sum=0;for(int i=0;i<6;i++)sum+=analogReadMilliVolts(pins::battery);return uint16_t((sum/6)*pins::batteryScale);
 }
 #if defined(MM_BOARD_HELTEC_TRACKER)
-GpsProbe gpsPort(pins::gpsRx,pins::gpsTx,115200);
+GpsProbe& gpsPort(){static GpsProbe p(pins::gpsRx,pins::gpsTx,115200);return p;}
 #else
-GpsProbe gpsPort(pins::gpsRx,pins::gpsTx,9600);
+GpsProbe& gpsPort(){static GpsProbe p(pins::gpsRx,pins::gpsTx,9600);return p;}
 #endif
 bool probe(TwoWire& bus,uint8_t address) {bus.beginTransmission(address);return bus.endTransmission()==0;}
 void output(int pin,int level) {if(pin<0)return;gpio_hold_dis(gpio_num_t(pin));pinMode(pin,OUTPUT);digitalWrite(pin,level);}
@@ -129,6 +132,8 @@ void Hardware::brightness(uint8_t level) {
   uint8_t current=level>>4;tft.sendCommand(SSD1351_CMD_CONTRASTMASTER,&current,1); // 16 steps of the segment current
 #elif defined(MM_PANEL_EINK)
   if(level)einkActive=millis(); // no light: the image stays; a wake (key, message) refreshes it without delay
+#elif defined(MM_BOARD_CUSTOM)
+  if(panel)customPanel::brightness(level);
 #else
   (void)level;
 #endif
@@ -139,12 +144,12 @@ void Hardware::setGps(bool enabled) {
 #if defined(MM_PMU)
   gpsRail(enabled);
 #endif
-  if(enabled)gpsPort.open(gps);else gpsPort.close();
+  if(enabled)gpsPort().open(gps);else gpsPort().close();
 }
 String Hardware::gpsTest() {
   if(pins::gpsRx<0)return "ERR no GPS pins on this board";
   String out="OK GPS switch "+String(gpsEnabled?"on":"off")+", bytes "+String(gpsBytes)+", sentences "+String(gps.passedChecksum());
-  gpsPort.close();
+  gpsPort().close();
   for(int pin:{pins::gpsRx,pins::gpsTx}) {
     if(pin<0)continue;
     // The pull-down tells an open or unpowered wire (low) from the idle level of a serial output (high).
@@ -160,7 +165,7 @@ String Hardware::gpsTest() {
     if(edges>=20)out+="data, "+String(edges)+" edges, about "+String(1000000UL/shortest)+" baud";
     else out+=high>samples/2?"high, no data":"low: not connected or no power";
   }
-  if(gpsEnabled)gpsPort.open(gps);
+  if(gpsEnabled)gpsPort().open(gps);
   return out;
 }
 void Hardware::begin() {
@@ -171,7 +176,7 @@ void Hardware::begin() {
   beginPmu();
 #endif
   output(pins::radioCs,HIGH);
-  SPI.begin(pins::spiClock,pins::spiMiso,pins::spiMosi);
+  if(pins::spiClock>=0)SPI.begin(pins::spiClock,pins::spiMiso,pins::spiMosi); // -1 would mean the core's own pins
   if(pins::sda>=0){Wire.begin(pins::sda,pins::scl,400000);Wire.setTimeOut(20);}
 #if defined(MM_PANEL_SSD1306) || defined(MM_PANEL_SH1106)
   // The panel answers on I2C only out of reset: Heltec V3 leaves its reset pin undriven.
@@ -189,6 +194,8 @@ void Hardware::begin() {
 #elif defined(MM_PANEL_SSD1351)
   // Write-only: a missing screen cannot be told from a fitted one, and is simply not seen.
   tftBus.begin(pins::tftClock,-1,pins::tftData,pins::tftCs);tft.begin(16000000);tft.fillScreen(0);panel=&tft;
+#elif defined(MM_BOARD_CUSTOM)
+  panel=customPanel::begin();
 #endif
   brightness(config.brightness);
   canvas=new GFXcanvas16(128,64);if(!canvas || !canvas->getBuffer()) {Serial.println("FATAL framebuffer");while(true)delay(1000);}
@@ -197,13 +204,16 @@ void Hardware::begin() {
   Serial.printf("E-ink %s\n",eink::model());
 #endif
   font.begin(*canvas);font.setFont(u8g2_font_6x13_t_cyrillic);font.setFontMode(1);canvas->fillScreen(0);
+#if defined(MM_BOARD_CUSTOM)
+  if(!customPanel::large()){text(0,13,"Manymesh");flush();}else
+#endif
 #if defined(MM_FULL_HOME)
-  full=new GFXcanvas16(128,128);if(!full||!full->getBuffer()){Serial.println("FATAL framebuffer");while(true)delay(1000);}
-  uiLogo();
+  {full=new GFXcanvas16(128,128);if(!full||!full->getBuffer()){Serial.println("FATAL framebuffer");while(true)delay(1000);}
+  uiLogo();}
 #else
   text(0,13,"Manymesh");flush();
 #endif
-  pinMode(pins::button,INPUT_PULLUP);
+  if(pins::button>=0)pinMode(pins::button,INPUT_PULLUP);
   if(pins::adcEnable>=0){pinMode(pins::adcEnable,INPUT);delay(2);adcActive=!digitalRead(pins::adcEnable);output(pins::adcEnable,!adcActive);} // the enable level differs between Heltec revisions
 #if defined(MM_BOARD_HELTEC_E213)
   adcActive=HIGH;output(pins::adcEnable,LOW); // Vision Master: HIGH connects the divider (MeshCore, Meshtastic)
@@ -220,7 +230,7 @@ void Hardware::begin() {
 }
 void Hardware::tick() {
   if(gpsEnabled) {
-    gpsBytes+=gpsPort.tick(gps);
+    gpsBytes+=gpsPort().tick(gps);
   }
 #if !defined(MM_EMULATOR) // QEMU builds: the emulator has no ADC and a conversion never completes
   // A switched divider (390k/100k on Heltec boards) is read 10 ms after it is connected, as Meshtastic and
@@ -243,6 +253,7 @@ void Hardware::tick() {
   }
 }
 int Hardware::readKey() {
+  if(pins::button<0)return 0;
   static bool held=false,longSent=false,veryLongSent=false;static uint32_t down=0;
   bool pressed=digitalRead(pins::button)==LOW;
   if(pressed && !held) {held=true;longSent=veryLongSent=false;down=millis();}
@@ -277,7 +288,9 @@ int Hardware::wakePin() const {
 }
 void Hardware::beep() {if(pins::buzzer>=0&&config.sound)tone(pins::buzzer,2200,60);}
 void Hardware::ping(uint16_t hz,uint16_t ms) {if(pins::buzzer>=0&&config.sound)tone(pins::buzzer,hz,ms);}
-#if defined(MM_FULL_HOME)
+#if defined(MM_BOARD_CUSTOM)
+void Hardware::flushFull() {customPanel::show(full->getBuffer(),0,128);fullShown=true;}
+#elif defined(MM_FULL_HOME)
 namespace {
 void pushRows(const uint16_t* px,int top,int rows) {
   // The interface draws with palette entries (Palette.h), 0 and 1 among them; emoji and the logo with larger RGB565 values.
@@ -291,6 +304,9 @@ void Hardware::flushFull() {pushRows(full->getBuffer(),0,128);fullShown=true;}
 void Hardware::flush() {
 #if defined(MM_PANEL_SSD1306) || defined(MM_PANEL_SH1106)
   if(!panel)return;oled.clearDisplay();for(int y=0;y<64;y++)for(int x=0;x<128;x++)if(canvas->getPixel(x,y))oled.drawPixel(x,y,1);oled.display();
+#elif defined(MM_BOARD_CUSTOM)
+  if(!panel)return;if(fullShown){customPanel::clearEdges();fullShown=false;}
+  customPanel::show(canvas->getBuffer(),customPanel::large()?32:0,64);
 #elif defined(MM_FULL_HOME)
   if(fullShown){tft.fillRect(0,0,128,32,0);tft.fillRect(0,96,128,32,0);fullShown=false;}
   pushRows(canvas->getBuffer(),32,64);

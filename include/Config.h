@@ -14,8 +14,15 @@ struct RadioProfile {
 };
 struct Config {
   char name[25]=MM_NODE_NAME;
+#if defined(MM_BOARD_CUSTOM)
+  // Constants until load(): `config` is constructed before the system starts, when reading a float variable is a
+  // coprocessor exception (the FPU is still off), so the chosen region's values cannot be used here.
+  float frequency=915.075f, bandwidth=125.f;
+  uint8_t sf=9, cr=5, hops=3, brightness=180;
+#else
   float frequency=MM_RADIO_FREQ, bandwidth=MM_RADIO_BW;
   uint8_t sf=MM_RADIO_SF, cr=MM_RADIO_CR, hops=3, brightness=180;
+#endif
   uint8_t pathHash=2; // bytes per hop in the path of our flood packets, 1..3 (MeshCore path hash mode + 1)
   int8_t power=10;
   bool relay=true, gps=true, sound=true, batteryVolts=false;

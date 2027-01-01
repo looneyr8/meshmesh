@@ -12,6 +12,9 @@
 using DeviceRadio=SX1262;
 #elif defined(MM_RADIO_SX1276)
 using DeviceRadio=SX1276;
+#elif defined(MM_RADIO_CHOSEN)
+#include "CustomRadio.h"
+using DeviceRadio=CustomRadio;
 #else
 using DeviceRadio=LR1110;
 #endif
@@ -88,7 +91,11 @@ class MeshRadio {
   // Region scope of a flood packet: false - none; channel: index in channelList, -1 for the other packets.
   bool scopeKey(int channel,uint8_t key[16]) const;
   String event="Ready";bool dirty=true;
+#if defined(MM_RADIO_CHOSEN)
+  MeshRadio() {} // the pins are not known yet: the radio is made by its begin()
+#else
   MeshRadio():radio(new Module(pins::radioCs,pins::radioIrq,pins::radioReset,pins::radioBusy,SPI)) {}
+#endif
   void begin();void tick();bool applyConfig();
   // The network search (NetFind.h): the transceiver on another profile, the settings unchanged; an unset profile
   // returns to the settings. applyConfig ends the search.

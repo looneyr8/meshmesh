@@ -96,6 +96,16 @@ constexpr int tftClock=9, tftData=8, tftReset=7, tftDc=6, tftCs=5;
 constexpr int battery=-1, adcEnable=-1, gpsRx=18, gpsTx=17, gpsEnable=-1, gpsOn=HIGH, gpsReset=-1, buzzer=-1;
 constexpr float batteryScale=1.f;
 constexpr int led=-1, ledOn=HIGH;
+#elif defined(MM_BOARD_CUSTOM)
+// Parts and pins chosen by the owner and kept in the settings: src/PinSetup.cpp fills these in before anything uses
+// them, -1 for what the board does not have. SX1276: radioIrq is DIO0, radioBusy DIO1.
+extern int spiClock, spiMiso, spiMosi, radioCs, radioIrq, radioReset, radioBusy, radioRxEn;
+extern float radioTcxo;
+extern int sda, scl, oledReset, button, tftClock, tftData, tftReset, tftDc, tftCs;
+extern int battery, gpsRx, gpsTx;
+extern float batteryScale;
+extern int led, ledOn;
+constexpr int vext=-1, vextOn=HIGH, adcEnable=-1, gpsEnable=-1, gpsOn=HIGH, gpsReset=-1, buzzer=-1;
 #elif defined(MM_BOARD_THINKNODE_M2)
 constexpr int spiClock=12, spiMiso=13, spiMosi=11, radioCs=10, radioIrq=3, radioReset=21, radioBusy=14, radioRxEn=-1;
 constexpr float radioTcxo=3.3f;

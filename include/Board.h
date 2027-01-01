@@ -85,6 +85,21 @@
 #define MM_AUSTRALIA 1
 #define MM_GPS_DEFAULT true
 #define MM_ABSENT 1,2,4,6,7, // GPS: optional module
+#elif defined(MM_BOARD_CUSTOM)
+// Any ESP32-S3 design: the radio, screen, GPS and their pins are settings (src/PinSetup.cpp, docs/en/custom-board.md),
+// and so are the region's frequencies, the radio profile of a new node and the highest power of the chosen radio.
+namespace customBoard {extern float frequency,bandwidth;extern unsigned char sf,cr;extern int maxPower;}
+#define MM_BOARD_ID "esp32s3_custom"
+#define MM_BOARD_NAME "Custom ESP32-S3 board"
+#define MM_BUTTON "button"
+#define MM_NODE_NAME "Custom"
+#define MM_MAX_POWER (customBoard::maxPower)
+#define MM_RADIO_FREQ (customBoard::frequency)
+#define MM_RADIO_BW (customBoard::bandwidth)
+#define MM_RADIO_SF (customBoard::sf)
+#define MM_RADIO_CR (customBoard::cr)
+#define MM_GPS_DEFAULT true
+#define MM_ABSENT 1,2,4,6,7,
 #elif defined(MM_BOARD_THINKNODE_M2)
 #define MM_BOARD_ID "thinknode_m2"
 #define MM_BOARD_NAME "Elecrow ThinkNode M2"
@@ -182,6 +197,8 @@
 // LoRa transceiver.
 #if defined(MM_BOARD_TLORA) || defined(MM_BOARD_ESP32S3_XC4392)
 #define MM_RADIO_SX1276 1
+#elif defined(MM_BOARD_CUSTOM)
+#define MM_RADIO_CHOSEN 1 // an SX1262 or an SX1276 (CustomRadio.h)
 #elif defined(MM_COMPACT) || defined(MM_BOARD_TDECK)
 #define MM_RADIO_SX1262 1
 #else
