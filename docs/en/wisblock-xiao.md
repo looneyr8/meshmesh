@@ -79,3 +79,5 @@ Bluetooth, a message to another node and back with its delivery mark, and the ba
 
 Checked on 28 December 2026: all three targets build; every language image of the two nRF52840 boards fits its 1 MB of
 flash; the images start at the addresses above and ask for the right SoftDevice. Nothing has run on a board or in an emulator.
+
+To measure the transmitter, for testing only: [transmit-test.md](transmit-test.md).

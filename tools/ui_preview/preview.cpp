@@ -72,10 +72,14 @@ uint32_t MeshRadio::sendProbe(const String&,uint64_t channel){txCount++;return c
 bool MeshRadio::sendPosition(){return hardware.gpsFix();}
 bool MeshRadio::selfTest(){return true;}
 bool MeshRadio::busy() const{return false;}
+// The test transmission (UiTxTest.inc): the real rule, no transceiver.
+bool MeshRadio::txTestHot() const{return config.power==20;}
+String MeshRadio::startTxTest(unsigned s){if(txTestHot()&&txTest.rest(millis()))return "the radio rests for "+String(txTest.rest(millis()))+" s after 20 dBm";txTest.start(millis(),TxTest::length(s,txTestHot()),txTestHot());return "";}
+void MeshRadio::stopTxTest(){txTest.stop(millis());}
 String MeshRadio::idText(uint64_t id) const{if(id==meshmesh::Broadcast)return "ALL";char b[17];snprintf(b,sizeof b,"%012llX",(unsigned long long)id);return b;}
 String MeshRadio::publicKeyText() const{return "5a1f0c9e77d24b0e8a41c3f2d9b6e0717a3c55e2b1d04f86c9e2a7b3d1f06e44";}
 unsigned MeshRadio::messageLimit(uint64_t d) const{return d==meshmesh::Broadcast?151-4:151;}
-void MeshRadio::tick(){compactHistoryTick();}
+void MeshRadio::tick(){if(txTest.due(millis()))stopTxTest();compactHistoryTick();}
 void MeshRadio::pathJson(JsonObject,const ChatMessage&){}
 void MeshRadio::pathRead(JsonObjectConst,ChatMessage&){}
 Peer* MeshRadio::contact(uint64_t id){for(unsigned i=0;i<peerCount;i++)if(peers[i].id==id)return &peers[i];return nullptr;}
@@ -212,7 +216,7 @@ int main(int argc,char** argv){
  quickSend::begin();people::begin();wardrive::begin();wishlistChecks();uiBegin();scenario();return 0;
 }
 #if defined(MM_FULL_HOME)
-bool previewHelpAsk();bool previewHelpStop();bool previewHelpPractice();const help::Alert* previewHelpShown();
+bool previewTxAsk();bool previewHelpAsk();bool previewHelpStop();bool previewHelpPractice();const help::Alert* previewHelpShown();
 #include "scenario_full.inc"
 #else
 #include "scenario.inc"

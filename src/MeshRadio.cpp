@@ -416,10 +416,48 @@ void MeshRadio::begin(){
  restoreHistory();if(ready&&core&&core->announce)autoHelloDue=millis()+3000+esp_random()%2000;
 }
 bool MeshRadio::busy() const{return transmitting||corePool.getOutboundTotal()>0;}
-void MeshRadio::flush(){if(core)core->flush();meshServer.flush();if(echoDue){echoDue=millis();tickEchoes();}}
+namespace {uint32_t recalAt=0;bool recalFailed=false;}
+bool MeshRadio::txTestHot() const{
+#if defined(MM_RADIO_SX1276)
+ return config.power==20;
+#else
+ return false;
+#endif
+}
+#if MM_TX_TEST
+String MeshRadio::startTxTest(unsigned seconds){
+ uint32_t now=millis();if(txTest.on())return "already on";
+ unsigned n=TxTest::length(seconds,txTestHot());if(!n)return "1.."+String(TxTest::MaxSeconds)+" seconds";
+ if(!ready)return "radio offline";
+#if MM_HELP
+ if(help::active())return "a help call is on";
+#endif
+ if(busy()||netfind::running()||regions::searching())return "radio busy; retry";
+ if(txTestHot()&&txTest.rest(now))return "the radio rests for "+String(txTest.rest(now))+" s after 20 dBm";
+ radio.clearPacketReceivedAction();
+#if defined(MM_RADIO_SX1276)
+ // The SX1276 sends a bare carrier in FSK continuous mode only. Without a deviation its data pin (DIO2) has no effect.
+ const RadioProfile r=config.radio();radioError=radio.beginFSK(r.frequency,4.8f,0.0f,125.0f,config.power,16,false);
+ if(!radioError)radioError=radio.setCurrentLimit(120); // beginFSK leaves 60 mA
+#else
+ radioError=radio.standby();
+#endif
+ if(!radioError)radioError=radio.transmitDirect();
+ if(radioError){String why="radio error "+String(radioError);radio.standby();recalAt=millis();recalFailed=!startRadio(true);return why;}
+ transmitting=true;txTest.start(millis(),n,txTestHot());event="Test transmit on";dirty=true;return "";
+}
+void MeshRadio::stopTxTest(){
+ if(!txTest.on())return;
+ radio.standby();transmitting=false;txTest.stop(millis());recalAt=millis();recalFailed=!startRadio(true); // LoRa again
+ if(ready)event="Test transmit off";dirty=true;
+}
+#else
+String MeshRadio::startTxTest(unsigned){return "not on this board";}
+void MeshRadio::stopTxTest(){}
+#endif
+void MeshRadio::flush(){stopTxTest();if(core)core->flush();meshServer.flush();if(echoDue){echoDue=millis();tickEchoes();}}
 void MeshRadio::sleep(){if(ready)radio.sleep();ready=false;}
 void MeshRadio::cancelPending(){for(auto& p:pending)if(p.active){status(p.message.id,ChatMessage::Failed);p.active=false;}while(corePool.getOutboundTotal()){auto* packet=corePool.removeOutboundByIdx(0);corePool.free(packet);}}
-namespace {uint32_t recalAt=0;bool recalFailed=false;}
 bool MeshRadio::applyConfig(){
  if(transmitting)return false;netfind::cancel();tuned=RadioProfile();cancelPending();return startRadio(false);
 }
@@ -463,6 +501,7 @@ bool MeshRadio::sendMessage(const String& text,uint64_t destination){return queu
 uint32_t MeshRadio::sendGame(const String& text,uint64_t destination){return channels::isChannel(destination)?0:queue(text,destination,true);}
 uint32_t MeshRadio::sendProbe(const String& text,uint64_t channel){return channels::isChannel(channel)?queue(text,channel,true,true):0;}
 uint32_t MeshRadio::sendHelp(const String& text,uint64_t channel,bool local,bool plain){
+ stopTxTest(); // a call for help never waits for a test
  uint32_t id=channels::isChannel(channel)?queue(text,channel,false):0;if(!id)return 0;
  // Every other one carries the node's own region, also on a channel without one.
  for(auto& p:pending)if(p.active&&p.message.id==id){p.local=local;if(plain)p.scoped=false;else if(!p.scoped&&config.region[0]){p.scoped=true;memcpy(p.scopeKey,config.regionKey,16);}}
@@ -540,6 +579,8 @@ void MeshRadio::tick(){
  if(unstamped&&clockSet())stampLate();
  tickEchoes();compactHistoryTick();
  uint32_t now=millis();
+ txTest.tick(now);if(txTest.due(now))stopTxTest();
+ if(txTest.on())return; // a bare carrier: the mesh waits
  if(recalFailed){if(now-recalAt>=5000)recalibrate();return;} // retried until the transceiver answers again
  if(ready&&!busy()&&now-lastRxAt>=600000&&now-recalAt>=600000)recalibrate();
  if(!ready)return;if(meshServer.running()){meshServer.tick();return;}if(!core)return;core->tick();remote::tick();regions::tick();netfind::tick();now=millis();

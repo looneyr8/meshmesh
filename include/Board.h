@@ -195,6 +195,11 @@
 #if defined(MM_COMPACT) && !defined(MM_JOYSTICK)
 #define MM_ONE_BUTTON 1
 #endif
+// A steady carrier to measure the transmitter (TxTest.h), for testing only: the boards of this fork. Not on boards with
+// a power amplifier, which may not take it.
+#if defined(MM_AUSTRALIA)
+#define MM_TX_TEST 1
+#endif
 // The call for help (Help.h): the PCB nodes, whose screen shows it.
 #if defined(MM_FULL_HOME)
 #define MM_HELP 1
