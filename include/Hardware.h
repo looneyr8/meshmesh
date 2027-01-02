@@ -26,6 +26,7 @@ class Hardware {
   Adafruit_ST7789 display;
 #endif
 #if defined(MM_FULL_HOME)
+  // nullptr on a custom board whose screen is not that size
   GFXcanvas16* full=nullptr; // 128x128: the logo and the home page of the XC3726 (UiFull.inc)
   bool fullShown=false;      // `full` is on the screen, not the 128x64 canvas
 #endif
@@ -70,7 +71,7 @@ class Hardware {
 #endif
   void brightness(uint8_t level);
   void setGps(bool enabled);
-#if defined(MM_COMPACT) && !defined(MM_NRF52)
+#if defined(MM_COMPACT) && !defined(MM_NRF52) && !defined(MM_HELTEC_V4)
   String gpsTest(); // what the GPS pins receive, for finding a wiring fault; holds the main loop for about 3 s
 #endif
   void beep();

@@ -82,6 +82,9 @@ appears — and copy `firmware.uf2` from the website onto it. Later updates: `py
 **ESP32-S3 with a Jaycar XC4392 shield (Australia, 915 MHz):** wiring and install are in
 [docs/en/esp32s3-xc4392.md](docs/en/esp32s3-xc4392.md). It starts on 915.075 MHz, BW 125 kHz, SF9, CR4/5.
 
+**Your own ESP32-S3 board:** choose its parts and pins in the Windows or Mac app, without compiling:
+[docs/en/custom-board.md](docs/en/custom-board.md).
+
 Default radio of the other boards: 868.731 MHz, BW 62.5 kHz, SF8, CR4/6 — change it in Settings → Radio; all nodes
 of a network must match. Follow your country's radio regulations.
 

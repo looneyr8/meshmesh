@@ -3,7 +3,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 const ANSWERS = ['state', 'prefs', 'location', 'wardriveLocationState', 'version', 'updateInfo', 'mapStorages', 'mapAreas', 'mapBegin', 'mapTile', 'mapFinish', 'mapDelete', 'mapTiles'];
 const CALLS = ['request', 'setAlerts', 'scan', 'stopScan', 'connect', 'disconnect', 'language', 'saveFile', 'wardriveLocation', 'locate', 'pasteContact', 'shareContact',
-  'scanQr', 'checkUpdate', 'installUpdate', 'flashFirmware'];
+  'scanQr', 'checkUpdate', 'installUpdate', 'flashFirmware', 'pins'];
 const api = {};
 for (const name of ANSWERS) api[name] = (...args) => ipcRenderer.sendSync('ask', name, args);
 for (const name of CALLS) api[name] = (...args) => ipcRenderer.send('call', name, args);

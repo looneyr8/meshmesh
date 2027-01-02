@@ -35,17 +35,24 @@
 #include "Storage.h"
 #endif
 #include <time.h>
+#if defined(MM_BOARD_CUSTOM)
+#include "PinSetup.h"
+#endif
 String statusJson() {
   StaticJsonDocument<3072> d;
   d["version"]=MESHMM_VERSION;d["revision"]=MESHMM_REVISION;
   d["board"]=MM_BOARD_ID;d["board_name"]=MM_BOARD_NAME;d["max_power"]=MM_MAX_POWER;
-  {JsonArray a=d.createNestedArray("bands");for(auto& b:bands){JsonArray r=a.createNestedArray();r.add(b.low);r.add(b.high);}} // MHz (Band.h)
+  {JsonArray a=d.createNestedArray("bands");for(int i=0;i<bandCount;i++){JsonArray r=a.createNestedArray();r.add(bands[i].low);r.add(bands[i].high);}} // MHz (Band.h)
 #if defined(MM_COMPACT)
   d["family"]="compact";d["button"]=MM_BUTTON;
 #else
   d["family"]="full";
 #endif
-  {static const int absent[]={MM_ABSENT -1};JsonArray a=d.createNestedArray("absent");for(int i:absent)if(i>=0)a.add(i);}
+  {static const int absent[]={MM_ABSENT -1};JsonArray a=d.createNestedArray("absent");for(int i:absent)if(i>=0)a.add(i);
+#if defined(MM_BOARD_CUSTOM)
+   if(pins::gpsRx<0)a.add(5);d["setup"]=pinSetup::stateName();
+#endif
+  }
   d["firmware"]=MESHMM_FIRMWARE;d["role"]=roleName(config.role);d["node"]=meshRadio.idText(meshRadio.nodeId);d["name"]=config.name;d["network"]=meshRadio.networkId;
   char buildHash[65];mesh::Utils::toHex(buildHash,esp_ota_get_app_description()->app_elf_sha256,32);d["build_sha256"]=buildHash;d["protocol"]="MeshCore";d["public_key"]=meshRadio.publicKeyText();d["channel"]="Public";d["channels"]=meshRadio.channelCount;d["public_message_limit"]=meshRadio.messageLimit();d["unix_time"]=int64_t(time(nullptr));d["clock_source"]=hardware.clockSource;d["clock_age_seconds"]=hardware.clockAge()/1000;d["clock_conflict"]=hardware.clockConflict;d["uptime"]=millis()/1000;d["boot"]=config.bootCounter;d["reset_reason"]=int(esp_reset_reason());d["heap"]=ESP.getFreeHeap();d["psram"]=ESP.getFreePsram();d["cpu_mhz"]=powerMhz();d["sleeps"]=powerSleeps();d["sleep_ms"]=powerSleptMs();d["slow_ms"]=powerSlowMs();
 #if !defined(MM_NRF52)
@@ -209,7 +216,7 @@ String applySettings(JsonObjectConst v) {
     } else return "ERR unknown setting: "+name;
   }
   if(!bandFits(next.frequency,next.bandwidth)&&next.bandwidth>=62.5f&&next.bandwidth<=500)return "ERR the whole signal must fit the band: "+bandText(next.bandwidth);
-  if(!next.valid())return "ERR invalid settings; frequency " MM_BAND_TEXT " MHz";
+  if(!next.valid())return "ERR invalid settings; frequency "+bandNames()+" MHz";
   if(!next.sameRadio(config.radio())){
     if(radioWrite==WriteTry){if(!config.trial.set())next.trial=config.radio();if(next.sameRadio(next.trial))next.trial=RadioProfile();}
     else if(radioWrite==WriteRevert)next.trial=RadioProfile();
@@ -324,7 +331,7 @@ String executeCommand(const String& input) {
     for(unsigned i=0;i<hex.length()/2;i++) {String part=hex.substring(i*2,i*2+2);char* end;unsigned long v=strtoul(part.c_str(),&end,16);if(*end || !isxdigit(part[0]) || !isxdigit(part[1]))return "ERR hex";bytes[i]=v;}
     return meshRadio.diagnosticIngest(bytes,hex.length()/2)?"OK diagnostic frame accepted (USB, not RF)":"ERR diagnostic frame rejected";
   }
-#if defined(MM_COMPACT) && !defined(MM_NRF52)
+#if defined(MM_COMPACT) && !defined(MM_NRF52) && !defined(MM_HELTEC_V4)
   if(line=="gps test")return hardware.gpsTest();
 #endif
   if(line=="recalibrate")return meshRadio.recalibrate()?"OK radio set up again":"ERR radio busy with a packet";

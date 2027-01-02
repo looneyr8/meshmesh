@@ -28,6 +28,7 @@ but their targets have not been added.
 | `xiao_s3_wio` | Seeed XIAO ESP32S3 + Wio-SX1262 | ESP32-S3, 8 MB / 8 MB | SX1262 | no screen, USER | web, BLE, USB; [guide](wisblock-xiao.md) |
 | `station_g2` | B&Q Station G2 | ESP32-S3, 16 MB / 8 MB | SX1262 + amplifier | OLED SH1106, USER; GPS — external module | like Heltec V4 |
 | `esp32s3_xc4392` | ESP32-S3-DevKitC-1 or another ESP32-S3-WROOM-1-N16R8 board + Jaycar XC4392 shield | ESP32-S3, 16 MB / 8 MB | SX1276, 915 MHz | OLED SSD1351 128×128 (Jaycar XC3726) if fitted, BOOT, optional GPS | like Heltec V4; [wiring](esp32s3-xc4392.md) |
+| `esp32s3_custom` | Your own ESP32-S3 board; its parts and pins are settings | ESP32-S3, 8 MB or more / any | SX1262 or SX1276 | SSD1306, SH1106, SSD1351 or none | like Heltec V4; [guide](custom-board.md) |
 | `thinknode_m2` | Elecrow ThinkNode M2 | ESP32-S3, 4 MB / — | SX1262 | OLED SH1106, button, buzzer | like Heltec V4 |
 | `heltec_e213` | Heltec Vision Master E213 | ESP32-S3, 16 MB / 8 MB | SX1262 | e-ink 2.13" 250×122, BOOT | like Heltec V4 (128×64, scaled up) |
 | `heltec_t096` | Heltec Mesh Node T096 | nRF52840, 1 MB / — | SX1262 + KCT8103L | TFT ST7735 160×80, USER; GPS UC6580 | like Heltec V4 (128×64 centred) |

@@ -5,14 +5,18 @@
 #include "Board.h"
 #include <Arduino.h>
 struct Band {uint16_t low,high;}; // MHz, the edges of the band
+#if defined(MM_BOARD_CUSTOM)
+extern Band bands[2];extern int bandCount; // the chosen region's band (src/PinSetup.cpp)
+#else
 #if defined(MM_BAND_915)
 constexpr Band bands[]={{915,928}};
-#define MM_BAND_TEXT "915-928"
 #else
 constexpr Band bands[]={{863,870},{915,928}};
-#define MM_BAND_TEXT "863-870 or 915-928"
 #endif
 constexpr int bandCount=sizeof bands/sizeof bands[0];
+#endif
+// "863-870 or 915-928"
+inline String bandNames(){String s;for(int i=0;i<bandCount;i++){if(i)s+=" or ";s+=String(bands[i].low)+"-"+String(bands[i].high);}return s;}
 // The whole signal stays inside the band, not only its centre: half the bandwidth is kept free at each end, and
 // BandGuard for the error of the radio's crystal (10 ppm is 9 kHz at 928 MHz). At 125 kHz the Australian band
 // runs 915.073-927.927 MHz, so the usual 915.075 MHz fits. The page (bandEdges) and tools/networks.py repeat it.

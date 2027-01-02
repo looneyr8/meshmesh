@@ -22,6 +22,9 @@
 #include "Dice.h"
 #include "Board.h"
 #include "Power.h"
+#if defined(MM_BOARD_CUSTOM)
+#include "PinSetup.h"
+#endif
 #include "Companion.h"
 #include "QuickSend.h"
 #include "Notifications.h"
@@ -167,6 +170,9 @@ static void bootWindow(){
 #define BOOT(step) do{}while(0)
 #endif
 void appSetup() {
+#if defined(MM_BOARD_CUSTOM)
+  pinSetup::begin();if(pinSetup::trial()){pinSetup::trialBegin();return;}
+#endif
   powerBootCheck(); // woken from power off by a short press: back to sleep
 #if defined(MM_NRF52)
   Serial.begin(115200);delay(300);
@@ -193,6 +199,9 @@ void appSetup() {
   Serial.println("READY: USB commands are available; type help");
 }
 void appLoop() {
+#if defined(MM_BOARD_CUSTOM)
+  if(pinSetup::trial()){pinSetup::trialLoop();return;}pinSetup::tick();
+#endif
   hardware.tick();meshRadio.tick();if(config.role==RoleNormal){chessNet.tick();duels.tick();tour::net.tick();ledger::exchange.tick();} // games wait for the normal mode
 #if !defined(MM_NO_WIFI)
   internet.tick();
@@ -224,6 +233,9 @@ void appLoop() {
         unsigned rate=command.substring(5).toInt();if(rate==115200||rate==460800||rate==921600){pendingBaud=rate;usbLine("OK USB baud switching");}else usbLine("ERR baud 115200/460800/921600");
 #endif
       }
+#if defined(MM_BOARD_CUSTOM)
+      else if(command=="pins"||command.startsWith("pins "))usbLine(pinSetup::command(command)); // only here: never over the air
+#endif
       else if(command=="screenshot")usbScreenshot();
       // Research: raw CSI lines ("CSI us rssi iqhex") while on; beacon frames per second.
       else if(command=="csistream on"||command=="csistream off"){radar.csiStream=command.endsWith("on");usbLine(radar.csiStream?"OK CSI stream on":"OK CSI stream off");}

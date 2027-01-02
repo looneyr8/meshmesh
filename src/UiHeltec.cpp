@@ -27,8 +27,14 @@
 #if defined(MM_HIRES)
 #include "UiIcons.h"
 #endif
-#if defined(MM_HIRES) || defined(MM_PANEL_ST7735) || defined(MM_PANEL_SSD1351)
+#if defined(MM_HIRES) || defined(MM_PANEL_ST7735) || defined(MM_PANEL_SSD1351) || defined(MM_BOARD_CUSTOM)
 #include "Palette.h" // colour screens: the palette, emoji colours too
+#endif
+// The 128x128 home page, logo and Nearby page: on a custom board only when that screen is the chosen one.
+#if defined(MM_BOARD_CUSTOM)
+#define MM_FULL_NOW (hardware.full!=nullptr)
+#else
+#define MM_FULL_NOW true
 #endif
 #if defined(MM_NRF52)
 #include <esp_system.h> // ESP.getFreeHeap(); Arduino.h provides it on the ESP32
@@ -83,7 +89,10 @@ int emojiGlyph(int x,int y,uint32_t cp,const uint8_t* f,uint16_t color,bool pain
  int e=emoji::find(cp);if(e<0)return -1;
  int s=f==small||f==u8g2_font_4x6_t_cyrillic?8:emoji::Size;uint8_t px[emoji::Size*emoji::Size];
  if(!paint||!emoji::decode(e,px))return s+1;
-#if defined(MM_PANEL_ST7735) || defined(MM_PANEL_SSD1351)
+#if defined(MM_BOARD_CUSTOM)
+ if(!hardware.full){emoji::mono(px);emoji::draw(px,x,y-s+1+s/12,s,[color](int a,int b,uint8_t){hardware.canvas->drawPixel(a,b,color);});return s+1;}
+#endif
+#if defined(MM_PANEL_ST7735) || defined(MM_PANEL_SSD1351) || defined(MM_BOARD_CUSTOM)
  (void)color;emoji::draw(px,x,y-s+1+s/12,s,[](int a,int b,uint8_t v){hardware.canvas->drawPixel(a,b,ColEmoji0+v-1);});
 #else
  emoji::mono(px);emoji::draw(px,x,y-s+1+s/12,s,[color](int a,int b,uint8_t){hardware.canvas->drawPixel(a,b,color);});
@@ -227,6 +236,9 @@ bool pageShown(int p){
  if(p==WardrivePage&&!MM_WARDRIVE)return false;
 #if defined(MM_NO_WIFI)
  if(p==Wifi)return false; // no Wi-Fi radio
+#endif
+#if defined(MM_FULL_HOME)
+ if(p==NearbyPage&&!MM_FULL_NOW)return false;
 #endif
  if((p==Chess&&!MM_CHESS)||(p==CheckersPage&&!MM_CHECKERS)||(p==SeaPage&&!MM_SEA)||(p==PetPage&&!MM_PET)||(p==DicePage&&!MM_DICE))return false; // modules left out of this image (Modules.h)
  return config.role==RoleNormal||p==Home||p==PetPage||p==DicePage||p==Gps||p==Wifi||p==Ble||p==Settings||p==Modules;} // the pet lives in every role
@@ -911,8 +923,8 @@ void drawFolderMono(){
 #if defined(MM_FULL_HOME)
 #include "UiFull.inc"
 bool logoShown=false;uint32_t logoAt=0;
-bool fullPin(){return page==Ble&&pairAt&&!menuOpen;}
-bool fullHome(){return page==Home&&config.role==RoleNormal;} // a server's home stays the 128x64 one with its passwords
+bool fullPin(){return MM_FULL_NOW&&page==Ble&&pairAt&&!menuOpen;}
+bool fullHome(){return MM_FULL_NOW&&page==Home&&config.role==RoleNormal;} // a server's home stays the 128x64 one with its passwords
 #endif
 void draw(){
 #if defined(MM_HIRES)
@@ -936,7 +948,7 @@ void draw(){
 #if defined(MM_FULL_HOME)
  if(fullPin()){full::drawPin();return;}
  if(fullHome()){full::drawHome();return;}
- if(page==NearbyPage){full::drawNearby();return;}
+ if(page==NearbyPage&&MM_FULL_NOW){full::drawNearby();return;}
 #endif
  switch(page){
  case PeoplePage:title=t("Quick counter","Быстрый счётчик");drawTallyMono();break;
@@ -1183,6 +1195,8 @@ void uiLogo(){full::drawLogo();logoShown=true;logoAt=millis();}
 void uiBegin(){
 #if !defined(MM_FULL_HOME) // the logo leads straight to the home page; the mode is chosen in Settings and the apps
  openRolePick(true);
+#elif defined(MM_BOARD_CUSTOM)
+ if(!MM_FULL_NOW)openRolePick(true);
 #endif
 chessSeen=chessNet.events;
 #if MM_DUEL
