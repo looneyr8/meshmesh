@@ -195,6 +195,12 @@
 #if defined(MM_COMPACT) && !defined(MM_JOYSTICK)
 #define MM_ONE_BUTTON 1
 #endif
+// The call for help (Help.h): the PCB nodes, whose screen shows it.
+#if defined(MM_FULL_HOME)
+#define MM_HELP 1
+#else
+#define MM_HELP 0
+#endif
 // Colour TFT at its own resolution under the 128x64 compact layout (HiresCanvas.h, Palette.h).
 #if defined(MM_BOARD_T114)
 #define MM_HIRES 1

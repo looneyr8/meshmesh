@@ -49,4 +49,5 @@ static void scenario(){
  key(0xa3);key(13);key(13);key(0xa3);for(int i=0;i<20;i++)tick();expect("stays on the node",on("\"nearby_at\":0"));
  key(0xa3);key(13);key(0xa3);expect("sharing off",!config.sharePosition);for(int i=0;i<20;i++)tick();
  while(!on("\"page\":\"gps\""))key(13);look("xc4392-gps");expect("GPS is centred",!top());
+#include "scenario_help.inc"
 }

@@ -18,6 +18,7 @@
 #include "Dice.h"
 #include "Duel.h"
 #include "Navigation.h"
+#include "Help.h"
 #include "Wire.h"
 #include <time.h>
 #include <string>
@@ -63,7 +64,9 @@ void Hardware::line(int y,const String& v,uint16_t color){text(
 // Radio
 static uint32_t nextId=900;
 bool MeshRadio::sendMessage(const String& text,uint64_t destination){ChatMessage m;m.source=nodeId;m.destination=destination;m.outgoing=true;m.status=ChatMessage::Queued;m.timestamp=time(nullptr);m.id=++nextId;strncpy(m.name,"M9",24);strncpy(m.text,text.c_str(),160);addMessage(m,true);event="Queued: waiting for delivery";return true;}
-bool MeshRadio::sendHello(){txCount++;return true;}
+struct HelpSent{std::string text;uint64_t to;bool local,plain;uint32_t at;};static std::vector<HelpSent> helpSent;static bool helpRefuse=false;static unsigned hellos=0; // the call for help
+uint32_t MeshRadio::sendHelp(const String& text,uint64_t to,bool local,bool plain){if(helpRefuse)return 0;helpSent.push_back({text.c_str(),to,local,plain,millis()});sendMessage(text,to);history[historyCount-1].session=config.bootCounter;return nextId;}
+bool MeshRadio::sendHello(){txCount++;hellos++;return true;}
 static uint32_t previewProbe=0;
 uint32_t MeshRadio::sendProbe(const String&,uint64_t channel){txCount++;return channels::isChannel(channel)?++previewProbe:0;}
 bool MeshRadio::sendPosition(){return hardware.gpsFix();}
@@ -209,6 +212,7 @@ int main(int argc,char** argv){
  quickSend::begin();people::begin();wardrive::begin();wishlistChecks();uiBegin();scenario();return 0;
 }
 #if defined(MM_FULL_HOME)
+bool previewHelpAsk();bool previewHelpStop();bool previewHelpPractice();const help::Alert* previewHelpShown();
 #include "scenario_full.inc"
 #else
 #include "scenario.inc"
