@@ -6689,6 +6689,96 @@
   "ru": "Нет GPS",
   "text": "Sem GPS"
  },
+ "c4ae4f94": {
+  "en": "Sharing",
+  "ru": "Передача",
+  "text": "Partilha"
+ },
+ "abe75596": {
+  "en": "Access point",
+  "ru": "Точка доступа",
+  "text": "Ponto de acesso"
+ },
+ "dadf0704": {
+  "en": "Network",
+  "ru": "Сеть",
+  "text": "Rede"
+ },
+ "1f6f4a2f": {
+  "en": "Password",
+  "ru": "Пароль",
+  "text": "Senha"
+ },
+ "7d7be33c": {
+  "en": "Screen off",
+  "ru": "Гасить",
+  "text": "Apagar"
+ },
+ "36d0512b": {
+  "en": "changed",
+  "ru": "изменено",
+  "text": "alterado"
+ },
+ "f8fa1d93": {
+  "en": "Running",
+  "ru": "Работает",
+  "text": "Ativo"
+ },
+ "c85ce447": {
+  "en": "boot",
+  "ru": "загр.",
+  "text": "início"
+ },
+ "3cfbff13": {
+  "en": "New message",
+  "ru": "Новое сообщение",
+  "text": "Nova mensagem"
+ },
+ "9f1e3faf": {
+  "en": "Heard",
+  "ru": "Слышен",
+  "text": "Ouvido"
+ },
+ "716aeeaa": {
+  "en": "Distance",
+  "ru": "Дальность",
+  "text": "Distância"
+ },
+ "4921dd58": {
+  "en": "Route",
+  "ru": "Путь",
+  "text": "Rota"
+ },
+ "ef717bee": {
+  "en": "No repeaters yet",
+  "ru": "Ретрансляторов нет",
+  "text": "Sem repetidores"
+ },
+ "339828cc": {
+  "en": "dB echo ",
+  "ru": "дБ эхо ",
+  "text": "dB eco "
+ },
+ "328a09d5": {
+  "en": "LED / screen / popup",
+  "ru": "LED / экран / окно",
+  "text": "LED / tela / aviso"
+ },
+ "3132d9df": {
+  "en": "  near ",
+  "ru": " рядом ",
+  "text": "  perto "
+ },
+ "d5d1dc19": {
+  "en": "USB power",
+  "ru": "Питание USB",
+  "text": "Energia USB"
+ },
+ "d1f0e683": {
+  "en": "  relay on",
+  "ru": "  ретрансляция",
+  "text": "  retransm. lig."
+ },
  "64af19bb": {
   "en": "queued",
   "ru": "очередь",
@@ -7978,36 +8068,6 @@
   "en": "  no fwd",
   "ru": "  без перес.",
   "text": "  sem retr."
- },
- "ef717bee": {
-  "en": "No repeaters yet",
-  "ru": "Ретрансляторов нет",
-  "text": "Sem repetidores"
- },
- "339828cc": {
-  "en": "dB echo ",
-  "ru": "дБ эхо ",
-  "text": "dB eco "
- },
- "328a09d5": {
-  "en": "LED / screen / popup",
-  "ru": "LED / экран / окно",
-  "text": "LED / tela / aviso"
- },
- "3132d9df": {
-  "en": "  near ",
-  "ru": " рядом ",
-  "text": "  perto "
- },
- "d5d1dc19": {
-  "en": "USB power",
-  "ru": "Питание USB",
-  "text": "Energia USB"
- },
- "d1f0e683": {
-  "en": "  relay on",
-  "ru": "  ретрансляция",
-  "text": "  retransm. lig."
  },
  "a6f65ca6": {
   "en": "No storage: menu",

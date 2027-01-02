@@ -6664,6 +6664,96 @@
   "ru": "Нет GPS",
   "text": "Tanpa GPS"
  },
+ "c4ae4f94": {
+  "en": "Sharing",
+  "ru": "Передача",
+  "text": "Berbagi"
+ },
+ "abe75596": {
+  "en": "Access point",
+  "ru": "Точка доступа",
+  "text": "Titik akses"
+ },
+ "dadf0704": {
+  "en": "Network",
+  "ru": "Сеть",
+  "text": "Jaringan"
+ },
+ "1f6f4a2f": {
+  "en": "Password",
+  "ru": "Пароль",
+  "text": "Kata sandi"
+ },
+ "7d7be33c": {
+  "en": "Screen off",
+  "ru": "Гасить",
+  "text": "Layar mati"
+ },
+ "36d0512b": {
+  "en": "changed",
+  "ru": "изменено",
+  "text": "diubah"
+ },
+ "f8fa1d93": {
+  "en": "Running",
+  "ru": "Работает",
+  "text": "Berjalan"
+ },
+ "c85ce447": {
+  "en": "boot",
+  "ru": "загр.",
+  "text": "boot"
+ },
+ "3cfbff13": {
+  "en": "New message",
+  "ru": "Новое сообщение",
+  "text": "Pesan baru"
+ },
+ "9f1e3faf": {
+  "en": "Heard",
+  "ru": "Слышен",
+  "text": "Terdengar"
+ },
+ "716aeeaa": {
+  "en": "Distance",
+  "ru": "Дальность",
+  "text": "Jarak"
+ },
+ "4921dd58": {
+  "en": "Route",
+  "ru": "Путь",
+  "text": "Rute"
+ },
+ "ef717bee": {
+  "en": "No repeaters yet",
+  "ru": "Ретрансляторов нет",
+  "text": "Tak ada repeater"
+ },
+ "339828cc": {
+  "en": "dB echo ",
+  "ru": "дБ эхо ",
+  "text": "dB gema "
+ },
+ "328a09d5": {
+  "en": "LED / screen / popup",
+  "ru": "LED / экран / окно",
+  "text": "LED / layar / jendela"
+ },
+ "3132d9df": {
+  "en": "  near ",
+  "ru": " рядом ",
+  "text": "  dekat "
+ },
+ "d5d1dc19": {
+  "en": "USB power",
+  "ru": "Питание USB",
+  "text": "Daya USB"
+ },
+ "d1f0e683": {
+  "en": "  relay on",
+  "ru": "  ретрансляция",
+  "text": "  relay aktif"
+ },
  "64af19bb": {
   "en": "queued",
   "ru": "очередь",
@@ -7952,36 +8042,6 @@
   "en": "  no fwd",
   "ru": "  без перес.",
   "text": "  tanpa relay"
- },
- "ef717bee": {
-  "en": "No repeaters yet",
-  "ru": "Ретрансляторов нет",
-  "text": "Tak ada repeater"
- },
- "339828cc": {
-  "en": "dB echo ",
-  "ru": "дБ эхо ",
-  "text": "dB gema "
- },
- "328a09d5": {
-  "en": "LED / screen / popup",
-  "ru": "LED / экран / окно",
-  "text": "LED / layar / jendela"
- },
- "3132d9df": {
-  "en": "  near ",
-  "ru": " рядом ",
-  "text": "  dekat "
- },
- "d5d1dc19": {
-  "en": "USB power",
-  "ru": "Питание USB",
-  "text": "Daya USB"
- },
- "d1f0e683": {
-  "en": "  relay on",
-  "ru": "  ретрансляция",
-  "text": "  relay aktif"
  },
  "a6f65ca6": {
   "en": "No storage: menu",

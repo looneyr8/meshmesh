@@ -6664,6 +6664,96 @@
   "ru": "Нет GPS",
   "text": "GPS未測位"
  },
+ "c4ae4f94": {
+  "en": "Sharing",
+  "ru": "Передача",
+  "text": "共有"
+ },
+ "abe75596": {
+  "en": "Access point",
+  "ru": "Точка доступа",
+  "text": "アクセスポイント"
+ },
+ "dadf0704": {
+  "en": "Network",
+  "ru": "Сеть",
+  "text": "ネットワーク"
+ },
+ "1f6f4a2f": {
+  "en": "Password",
+  "ru": "Пароль",
+  "text": "パスワード"
+ },
+ "7d7be33c": {
+  "en": "Screen off",
+  "ru": "Гасить",
+  "text": "画面オフ"
+ },
+ "36d0512b": {
+  "en": "changed",
+  "ru": "изменено",
+  "text": "変更あり"
+ },
+ "f8fa1d93": {
+  "en": "Running",
+  "ru": "Работает",
+  "text": "稼働"
+ },
+ "c85ce447": {
+  "en": "boot",
+  "ru": "загр.",
+  "text": "起動"
+ },
+ "3cfbff13": {
+  "en": "New message",
+  "ru": "Новое сообщение",
+  "text": "新着メッセージ"
+ },
+ "9f1e3faf": {
+  "en": "Heard",
+  "ru": "Слышен",
+  "text": "受信"
+ },
+ "716aeeaa": {
+  "en": "Distance",
+  "ru": "Дальность",
+  "text": "距離"
+ },
+ "4921dd58": {
+  "en": "Route",
+  "ru": "Путь",
+  "text": "経路"
+ },
+ "ef717bee": {
+  "en": "No repeaters yet",
+  "ru": "Ретрансляторов нет",
+  "text": "リピーターなし"
+ },
+ "339828cc": {
+  "en": "dB echo ",
+  "ru": "дБ эхо ",
+  "text": "dB エコー "
+ },
+ "328a09d5": {
+  "en": "LED / screen / popup",
+  "ru": "LED / экран / окно",
+  "text": "LED / 画面 / 表示"
+ },
+ "3132d9df": {
+  "en": "  near ",
+  "ru": " рядом ",
+  "text": "  付近 "
+ },
+ "d5d1dc19": {
+  "en": "USB power",
+  "ru": "Питание USB",
+  "text": "USB給電"
+ },
+ "d1f0e683": {
+  "en": "  relay on",
+  "ru": "  ретрансляция",
+  "text": "  中継オン"
+ },
  "64af19bb": {
   "en": "queued",
   "ru": "очередь",
@@ -7952,36 +8042,6 @@
   "en": "  no fwd",
   "ru": "  без перес.",
   "text": "  中継なし"
- },
- "ef717bee": {
-  "en": "No repeaters yet",
-  "ru": "Ретрансляторов нет",
-  "text": "リピーターなし"
- },
- "339828cc": {
-  "en": "dB echo ",
-  "ru": "дБ эхо ",
-  "text": "dB エコー "
- },
- "328a09d5": {
-  "en": "LED / screen / popup",
-  "ru": "LED / экран / окно",
-  "text": "LED / 画面 / 表示"
- },
- "3132d9df": {
-  "en": "  near ",
-  "ru": " рядом ",
-  "text": "  付近 "
- },
- "d5d1dc19": {
-  "en": "USB power",
-  "ru": "Питание USB",
-  "text": "USB給電"
- },
- "d1f0e683": {
-  "en": "  relay on",
-  "ru": "  ретрансляция",
-  "text": "  中継オン"
  },
  "a6f65ca6": {
   "en": "No storage: menu",
