@@ -25,7 +25,7 @@
 #include <algorithm>
 #include <math.h>
 #include <time.h>
-#if defined(MM_HIRES)
+#if defined(MM_HIRES) || defined(MM_FULL_HOME)
 #include "UiIcons.h"
 #endif
 #if defined(MM_HIRES) || defined(MM_PANEL_ST7735) || defined(MM_PANEL_SSD1351)
@@ -981,7 +981,11 @@ void draw(){
 #endif
  if(helpUi::draw())return;
 #endif
- if(rolePick){drawRolePick();return;}if(radioEdit){drawRadioEdit();return;}
+ if(rolePick){drawRolePick();return;}if(radioEdit){
+#if defined(MM_FULL_HOME)
+  full::drawRadio();return;
+#endif
+  drawRadioEdit();return;}
 #if defined(MM_JOYSTICK)
  if(composing){drawCompose();return;}
 #endif
@@ -992,7 +996,11 @@ void draw(){
 #if defined(MM_FULL_HOME)
  if(fullHome())popupAt=0; // this page shows the new message itself
 #endif
- if(popupAt&&millis()-popupAt<8000&&last&&!last->outgoing){drawPopup(*last);hardware.flush();return;}
+ if(popupAt&&millis()-popupAt<8000&&last&&!last->outgoing){
+#if defined(MM_FULL_HOME)
+  full::drawPopupPage(*last);return;
+#endif
+  drawPopup(*last);hardware.flush();return;}
  popupAt=0;
  if(chessPopupAt&&millis()-chessPopupAt<8000){drawChessPopup();hardware.flush();return;}
  chessPopupAt=0;String title;
@@ -1000,6 +1008,7 @@ void draw(){
  if(fullPin()){full::drawPin();return;}
  if(fullHome()){full::drawHome();return;}
  if(page==NearbyPage){full::drawNearby();return;}
+ if(full::drawPage())return;
 #endif
  switch(page){
  case PeoplePage:title=t("Quick counter","Быстрый счётчик");drawTallyMono();break;

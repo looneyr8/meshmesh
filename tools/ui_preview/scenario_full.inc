@@ -14,7 +14,7 @@ static void scenario(){
  for(int i=0;i<4;i++)tick();shot("xc4392-long-2");
  key(0xa3);if(on("\"menu\":true")){shot("xc4392-menu");key(0x86);}else shot("xc4392-notice");
  for(int i=0;i<12;i++)tick();
- while(!on("\"page\":\"messages\""))key(13);shot("xc4392-messages");expect("another page is centred",!top());
+ while(!on("\"page\":\"messages\""))key(13);shot("xc4392-messages");expect("messages over the whole screen",top());
  key(0x86);for(int i=0;i<2;i++)tick();shot("xc4392-read");expect("read",on("\"unread\":0")&&top());
  meshRadio.ready=false;meshRadio.radioError=-2;meshRadio.dirty=true;shot("xc4392-fault");meshRadio.ready=true;
  config.role=RoleRepeater;meshRadio.dirty=true;shot("xc4392-repeater");expect("a repeater's home is centred",!top());config.role=RoleNormal;
@@ -48,7 +48,23 @@ static void scenario(){
  key(13);key(0xa3);expect("sharing on",config.sharePosition);look("xc4392-nearby-shared");
  key(0xa3);key(13);key(13);key(0xa3);for(int i=0;i<20;i++)tick();expect("stays on the node",on("\"nearby_at\":0"));
  key(0xa3);key(13);key(0xa3);expect("sharing off",!config.sharePosition);for(int i=0;i<20;i++)tick();
- while(!on("\"page\":\"gps\""))key(13);look("xc4392-gps");expect("GPS is centred",!top());
+ while(!on("\"page\":\"gps\""))key(13);look("xc4392-gps");expect("GPS over the whole screen",top());
+ // The everyday pages, each state; the games and tools are still centred.
+ auto go=[&](const char* name){std::string want=std::string("\"page\":\"")+name+"\"";for(int i=0;i<40&&!on(want.c_str());i++)key(13);expect(name,on(want.c_str()));for(int i=0;i<5;i++)tick();};
+ auto whole=[&](const char* name){look(name);expect(name,top());};
+ sky.location.valid=false;look("xc4392-gps-wait");sky.sentences=0;look("xc4392-gps-nodata");config.gps=false;look("xc4392-gps-off");config.gps=true;sky.sentences=120;sky.location.valid=true;
+ go("nodes");for(unsigned i=0;i<meshRadio.peerCount;i++){whole(("xc4392-node-"+std::to_string(i)).c_str());key(0xa3);if(!i)whole("xc4392-node-menu");key(0xa3);if(!i)whole("xc4392-node-menu-next");for(int k=0;k<12;k++)tick();expect("menu closed",on("\"menu\":false"));} // the first action: the next node
+ {unsigned had=meshRadio.peerCount;meshRadio.peerCount=0;whole("xc4392-nodes-none");meshRadio.peerCount=had;}
+ {auto& m=meshRadio.history[meshRadio.historyCount++];m=ChatMessage();m.outgoing=true;m.source=meshRadio.nodeId;m.destination=peerId(0);m.status=ChatMessage::Delivered;strcpy(m.name,"Manymesh-Node-1");strcpy(m.text,"Loud and clear. On my way up now.");m.timestamp=time(nullptr);m.id=++nextId;}
+ go("messages");whole("xc4392-message-sent");meshRadio.history[meshRadio.historyCount-1].status=ChatMessage::Failed;whole("xc4392-message-failed");
+ key(0xa3);whole("xc4392-messages-menu");for(int i=0;i<5;i++)key(13);whole("xc4392-messages-menu-2");for(int i=0;i<12;i++)tick();
+ go("nodes");config.notifyPopup=1;incoming("Alex","Can you hear me on channel 2? Signal is good up here.",meshRadio.nodeId);whole("xc4392-popup");expect("the popup",on("\"popup\":true"));for(int i=0;i<9;i++)tick();whole("xc4392-node-mail");
+ go("quick");whole("xc4392-quick-closed");key(0xa3);whole("xc4392-quick-to");key(0xa3);whole("xc4392-quick-targets");key(13);whole("xc4392-quick-targets-2");key(0xa3);key(13);whole("xc4392-quick-first");for(int i=0;i<3;i++)key(13);whole("xc4392-quick-later");
+ while(!on(("\"quick_row\":"+std::to_string(quickSend::Count+1)).c_str()))key(13);whole("xc4392-quick-exit");key(0xa3);expect("out of quick send",on("\"app_open\":false"));
+ bleOn=false;go("ble");whole("xc4392-ble-off");bleOn=true;whole("xc4392-ble");wifiOn=false;go("wifi");whole("xc4392-wifi-off");wifiOn=true;whole("xc4392-wifi");wifiOn=false;
+ go("modules");whole("xc4392-modules");go("settings");whole("xc4392-settings");key(0xa3);whole("xc4392-settings-menu");
+ key(0xa3);expect("the radio editor",on("\"page\":\"radio\""));whole("xc4392-radio");key(0xa3);key(13);whole("xc4392-radio-freq");key(0xa3);key(0xa3);key(0xa3);key(0xa3);expect("digits done",on("\"radio_editing\":false"));
+ key(13);key(13);key(0xa3);key(13);whole("xc4392-radio-sf");key(0xa3);while(!on("\"radio_row\":13"))key(13);whole("xc4392-radio-end");key(0xa3);expect("left without saving",on("\"page\":\"settings\""));
 #include "scenario_help.inc"
 #include "scenario_txtest.inc"
 }

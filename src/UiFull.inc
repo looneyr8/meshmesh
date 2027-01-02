@@ -1,5 +1,6 @@
 // Included by UiHeltec.cpp for a 128x128 colour screen (MM_FULL_HOME, the XC3726): the logo while the board starts and
-// the home page drawn over the whole screen. The other pages stay the 128x64 interface centred on it (Hardware::flush).
+// the home and Nearby pages drawn over the whole screen, and the everyday pages (UiFullPages.inc). The other pages stay the
+// 128x64 interface centred on it (Hardware::flush).
 #include "Logo.h"
 #include "Version.h"
 #if MM_HELP
@@ -25,9 +26,9 @@ void drawLogo(){
  say((128-width(MESHMM_VERSION,tiny))/2,126,MESHMM_VERSION,tiny,ColFaint);
  hardware.flushFull();
 }
-// Up to three rows of 20 columns; a longer text turns a page every four seconds.
-void message(const String& value,uint16_t color,int top=93){
- constexpr unsigned Cols=20,Rows=3;String rows[24];unsigned at=0,count=0;
+// Up to Rows rows of 20 columns; a longer text turns a page every four seconds.
+void message(const String& value,uint16_t color,int top=93,unsigned Rows=3){
+ constexpr unsigned Cols=20;String rows[24];unsigned at=0,count=0;
  while(at<value.length()&&count<24){unsigned n=0,end=at,space=0;
   while(end<value.length()&&value[end]!='\n'){unsigned next=end;uint32_t cp=utf8Next(value,next);if(n+glyphCells(cp)>Cols)break;n+=glyphCells(cp);end=next;if(cp==' ')space=end;}
   if(end<value.length()&&value[end]!='\n'&&value[end]!=' '&&space>at)end=space;
@@ -50,14 +51,9 @@ void drawPin(){
  centre(110,"PIN",bold,ColAccent);
  hardware.flushFull();
 }
-// The menu and a short notice are those of the 128x64 interface, laid over the middle.
-void overlay(){
- int from=0,to=0;auto& c=*hardware.canvas;
- if(menuOpen){c.fillScreen(0);drawMenu();if(menuOpen){from=12;to=64;}}
- if(action.length()&&millis()-actionAt<3500){if(!to){c.fillScreen(0);from=36;to=56;}c.fillRect(0,36,128,20,0);c.drawRect(0,36,128,20,1);say(3,50,clipped(action,20));}
- if(to)memcpy(hardware.full->getBuffer()+(32+from)*128,c.getBuffer()+from*128,size_t(to-from)*128*2);
- hardware.flushFull();
-}
+#include "UiFullPages.inc"
+// The open menu and a short notice over a whole-screen page.
+void overlay(){Target target;if(menuOpen)menuPage();toast();hardware.flushFull();}
 void drawHome(){
  {Target target;auto& c=*hardware.canvas;c.fillScreen(ColBar);
 #if MM_HELP
@@ -86,7 +82,7 @@ void drawNearby(){
  {Target target;auto& c=*hardware.canvas;c.fillScreen(ColBar);constexpr int X=64,Y=57,R=43;constexpr uint16_t Ring=0x2287,Edge=0x2B6B;
   static NearbyNode list[MAX_CONTACTS];bool fix=hardware.gpsFix();unsigned n=nearbyNodes(list);int sel=nearbyShown(list,n);
   float range=100;if(sel>=0){const float step[]={2,2.5f,2};for(unsigned i=0;range<list[sel].metres&&i<16;i++)range*=step[i%3];}
-  say(2,10,fitted(t("Nearby","Рядом"),60,bold),bold,ColAccent);
+  strong(1,11,t("Nearby","Рядом"),60,ColAccent,titleFont);
   if(sel<0)sayRight(126,9,fitted(fix?t("GPS OK","GPS есть"):t("No GPS lock","Нет GPS"),68,tiny),tiny,fix?ColGood:ColWarn);
   else sayRight(126,9,range<1000?String(int(range))+t(" m"," м"):String(int(range/1000))+t(" km"," км"),tiny,ColDim);
   for(int r:{14,28,R})c.drawCircle(X,Y,r,r==R?Edge:Ring);c.drawFastHLine(X-R,Y,2*R+1,Ring);c.drawFastVLine(X,Y-R,2*R+1,Ring);
